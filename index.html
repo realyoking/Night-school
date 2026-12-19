@@ -1233,7 +1233,7 @@ let crowbarMesh=null,crateMesh=null,recorderMesh=null,recorderCd=0,walkieMesh=nu
 const hideSpots=[],trapMeshes=[],ventSpots=[],toySpots=[],gateMeshes=[];
 let gateCollider=null,fuseMesh=null,fuseGlow=null,panelPos={x:13.85,z:-3.55},statueCollider=null;
 let labSkeleton=null,wheelchairState=null,pianoNoteT=16,authGateOpen=true;
-let statueAvatar=null,statueState={x:-26.5,z:0,moveT:2.4,cooldown:0,seenT:0};
+let statueAvatar=null,statueState={x:-26.5,z:2.8,moveT:2.4,cooldown:0,seenT:0};
 const KEY_POS=[[-20.2,-12],[-5.2,12],[8.8,-12],[48,20.5],[48,-18]]; // 圖書館/美術室/實驗室/禮堂缺口後/校長室（紅門後）
 const BAT_POS=[[-26,2.6],[-12.4,-9.5],[1.8,9.5],[12.6,-2.6],[36,2.6],[48,-2.6],[60,9.5],[7,2.6]];
 const doors=[],questItems=[],bots=[];
@@ -1459,12 +1459,12 @@ function loadModels(){
   const loader=new THREE.GLTFLoader();
   /* v13：優先序 + 最多 6 個平行——大堂/角色先到，唔好 80 個一齊塞爆網絡拖慢登入同 Firebase。
      未載入嘅用後備方塊，載到自動換真模型（原有機制），唔降質、唔刪模型。 */
-  const PRIORITY=["char-student","char-jiawu","char-clown","char-robot","char-king","ghost","principal","nun",
+  const PRIORITY=["principal","nun","char-student","char-jiawu","char-clown","char-robot","char-king","ghost",
     "bench-out","ceiling-lamp","piano","mannequin","skeleton","lantern","candle","clock","exit-sign",
     "chalkboard","bookshelf-old","locker","vending","extinguisher","coffin","rug","key","door"];
   const rank=k=>{const i=PRIORITY.indexOf(k);return i<0?100:i;};
   const queue=Object.entries(MODEL_FILES).sort((a,b)=>rank(a[0])-rank(b[0]));
-  let inFlight=0;
+  let inFlight=0,retryInFlight=0;
   const pump=()=>{
     while(inFlight<6&&queue.length){
       const item=queue.shift();inFlight++;
@@ -1488,8 +1488,15 @@ function loadModels(){
       const n=(attempt||0)+1;
       if(n===5&&!failedModelKeys.includes(key)){failedModelKeys.push(key);modelsFailed++;status();notifyModels();}
       if(done)done(); // 釋放平行載入位，唔好塞住其他模型
-      const delay=Math.min(30000,1600*Math.pow(2,Math.min(n-1,5)))+Math.random()*900;
-      setTimeout(()=>loadOne([key,url],null,n),delay);
+      // v17：重試並發上限 2（boss 優先插隊），唔好幾十個一齊重試塞爆網絡/CPU；永遠繼續試
+      const isBoss=key==="principal"||key==="nun";
+      const delay=(isBoss?Math.min(8000,1200*Math.pow(2,Math.min(n-1,3)))
+        :Math.min(45000,2500*Math.pow(2,Math.min(n-1,5))))+Math.random()*1200;
+      setTimeout(()=>{
+        if(retryInFlight>=(isBoss?3:2)){setTimeout(()=>loadOne([key,url],null,n-1),2500);return;}
+        retryInFlight++;
+        loadOne([key,url],()=>{retryInFlight--;},n);
+      },delay);
     });
   pump();
 }
@@ -1637,7 +1644,17 @@ function wallRun(x1,z1,x2,z2,opts){
     const id=model+"|"+(opts.variant||"in");
     const set=getTileSet(id,model,{tint:opts.tint,shadow:false,roughVar:true});
     addTile(id,model,{tint:opts.tint,shadow:false,roughVar:true},cx,y0,cz,ry,model==="wall"?3:1.6,h/2.4,w/2);
-    box(set.fallback,cx,y0+h/2,cz,alongX?w:.34,h,alongX?.34:w,mat(opts.fallbackColor||0x39434e,.95),false);
+    // v17：門口磚後備唔可以成幅牆封住入口——兩邊牆身 + 門楣，中間留空
+    if(opts.gap&&Math.abs(cx-(x1+x2)/2)<w*.51&&Math.abs(cz-(z1+z2)/2)<w*.51){
+      const side=(w-opts.gap)/2,lintelH=Math.max(.5,h-2.25);
+      [-1,1].forEach(sg=>{
+        const ox=alongX?sg*(opts.gap/2+side/2):0,oz=alongX?0:sg*(opts.gap/2+side/2);
+        box(set.fallback,cx+ox,y0+h/2,cz+oz,alongX?side:.34,h,alongX?.34:side,
+          mat(opts.fallbackColor||0x39434e,.95),false);});
+      box(set.fallback,cx,y0+2.25+lintelH/2,cz,alongX?opts.gap:.34,lintelH,alongX?.34:opts.gap,
+        mat(opts.fallbackColor||0x39434e,.95),false);
+    }else
+      box(set.fallback,cx,y0+h/2,cz,alongX?w:.34,h,alongX?.34:w,mat(opts.fallbackColor||0x39434e,.95),false);
   }
   if(opts.collider!==false&&y0===0){
     const aabb=(ax,az,bx,bz)=>({minX:Math.min(ax,bx)-(alongX?0:.17),maxX:Math.max(ax,bx)+(alongX?0:.17),
@@ -1829,9 +1846,10 @@ function buildSchool(){
      冇重 HDRI、冇 lightmap 烘焙、冇重後製，FPS 低自動降級。 */
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance",preserveDrawingBuffer:true}); // preserveDrawingBuffer：iOS in-app browser 合成/截圖層唔保留 drawing buffer 會將 canvas 顯示成全黑
   renderer.setSize(innerWidth,innerHeight);
-  qualityTier=matchMedia("(pointer:coarse)").matches?1:2;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,qualityTier===2?1.35:1.1));
-  renderer.shadowMap.enabled=true;
+  qualityTier=save.quality==="low"?0:save.quality==="high"?2
+    :(matchMedia("(pointer:coarse)").matches?1:2);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,qualityTier===2?1.5:qualityTier===1?1.15:.8));
+  renderer.shadowMap.enabled=qualityTier>0;
   try{
     const gl=renderer.getContext(),ext=gl.getExtension("WEBGL_debug_renderer_info");
     const gpu=ext?String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)):"";
@@ -2084,7 +2102,7 @@ function buildSchool(){
   fenceRun(-36,2.1,-36,20);
   fenceRun(-56,-20,-30,-20);
   fenceRun(-56,20,-30,20);
-  fenceRun(-56,-20,-56,20);
+  fenceRun(-56,-20,-56,-3.2);fenceRun(-56,3.2,-56,20); // v17 馬路位留空，唔好欄住去商場條路
   [-2.45,2.45].forEach(z=>{
     addProp("column",-36,0,z,0,3.15,"h",{tint:0xb07a5e,fallbackColor:0x5d4038});
     addProp("lantern-glass",-36,3.18,z,0,.58,"h",{emissive:0xffa63c,emissiveIntensity:1.2,shadow:false,fallbackColor:0xffc93c});
@@ -2803,7 +2821,9 @@ function makeAvatar(skinId,isGhost,name,modelOverride,opts){
   const av={group:g,fallback:fb,armL:armL,armR:armR,legL:legL,legR:legR,walkPhase:Math.random()*6,
     isGhost:!!isGhost,statue:!!opts.statue,modelKey:modelOverride||(isGhost?(opts.statue?"ghost":"principal"):(sk.model||"char-student")),
     model:null,mixer:null,actions:null,currentAction:null,mascot:null,attackT:0};
-  if(isGhost&&opts.statue)av.mascot=addMascotParts(g,true); // 真校長模型唔再套藍色吉祥物部件，雕像保留石像造型
+  // v17：boss（校長/修女/雕像）唔出方塊後備——真模型未載到就隱藏，載到先出現
+  if(av.modelKey==="principal"||av.modelKey==="nun"||opts.statue)fb.visible=false;
+  // v17：雕像唔再套舊藍色長臂吉祥物部件（Ali 話 remove old boss）
   liveAvatars.add(av);
   tryAttachAvatar(av);
   return av;
@@ -2904,26 +2924,33 @@ function moveEntity(e,dx,dz,r){
 let pathGridCache=null;
 function findPath(sx,sz,tx,tz,opts){
   if(window.__v15Route){const r=window.__v15Route(sx,sz,tx,tz);if(r)return r;}
-  const W=128,H=52,ox=-58,oz=-26;
+  // v17：尋路格跟樓層（之前 2/3樓座標俾夾去地面格邊，修女/隊友喺樓上行唔到）
+  const oz=sz>290?298:sz>190?198:-26, ox=oz===-26?-58:-36;
+  const W=oz===-26?128:72,H=52;
   const cell=(x,z)=>[Math.max(0,Math.min(W-1,Math.floor(x-ox))),Math.max(0,Math.min(H-1,Math.floor(z-oz)))];
-  if(!pathGridCache){
-    // 靜態碰撞格預先計好（地圖大咗都唔使每格掃晒所有 collider）
-    pathGridCache=new Uint8Array(W*H);
+  if(!pathGridCache)pathGridCache={};
+  if(!pathGridCache[oz]){
+    const grid=new Uint8Array(W*H);
     for(let cz=0;cz<H;cz++)for(let cx=0;cx<W;cx++){
-      const x=ox+cx+.5,z=oz+cz+.5;let hit=x<-55.6||x>65.85||z<-23.6||z>23.6;
+      const x=ox+cx+.5,z=oz+cz+.5;
+      let hit=oz===-26?(x<-55.6||x>65.85||z<-23.6||z>23.6)
+        :(x<-32.5||x>32.5||z<oz+1.5||z>oz+50.5);
       if(!hit)for(const c of colliders){
         if(c.dynamic||c.disabled)continue;
+        if(c.maxZ<oz||c.minZ>oz+H)continue;
         if(x>c.minX-.36&&x<c.maxX+.36&&z>c.minZ-.36&&z<c.maxZ+.36){hit=true;break;}
       }
-      pathGridCache[cz*W+cx]=hit?1:0;
+      grid[cz*W+cx]=hit?1:0;
     }
+    pathGridCache[oz]=grid;
   }
+  const gridCache=pathGridCache[oz];
   const doorColliders=new Set(doors.map(d=>d.collider));
   const dynamicColliders=colliders.filter(c=>c.dynamic&&!doorColliders.has(c));
   // 鎖門：巡邏校長同 AI 隊友唔可以穿門尋路（會卡死喺門口）；追逐/調查校長會撞開，先准穿
   const lockedDoors=(opts&&opts.throughLocked)?[]:doors.filter(d=>d.locked).map(d=>d.collider);
   const blocked=(cx,cz)=>{
-    if(pathGridCache[cz*W+cx])return true;
+    if(gridCache[cz*W+cx])return true;
     const x=ox+cx+.5,z=oz+cz+.5;
     for(const c of dynamicColliders){
       if(c.disabled)continue;
@@ -3475,8 +3502,8 @@ function resetWorld(){
   if(gateCollider)gateCollider.disabled=false;
   trapMeshes.forEach(t=>{t.sprung=false;t.resetT=0;t.anim=0;
     t.jaws.forEach(j=>j.pivot.rotation.x=j.side*1.18);});
-  statueState={x:-26.5,z:0,moveT:2.4,cooldown:0,seenT:0};
-  if(statueAvatar){statueAvatar.group.position.set(-26.5,.42,0);
+  statueState={x:-26.5,z:2.8,moveT:2.4,cooldown:0,seenT:0};
+  if(statueAvatar){statueAvatar.group.position.set(-26.5,.42,2.8);
     statueAvatar.group.rotation.y=Math.PI/2;statueAvatar.group.visible=false;}
   if(shadowFigure){disposeAvatar(shadowFigure);shadowFigure=null;}
   $("vignette").style.opacity=0;
@@ -3513,7 +3540,7 @@ function updateBots(dt){
     if(!G.entered){
       // 未入校之前隊友跟住你，唔會自己衝入去拎晒鎖匙
       tx=G.x;tz=G.z;
-      if(Math.hypot(tx-b.x,tz-b.z)<2.8)tx=null;
+      if(Math.hypot(tx-b.x,tz-b.z)<3.4)tx=null; // v17 唔好貼鏡頭
     }else if(ghostDist<7.5){
       // 逃跑：去最近匿櫃位方向，跑快啲
       let best=null,bd=1e9;
@@ -3540,7 +3567,7 @@ function updateBots(dt){
       }else{
         // 冇鎖匙可拎就跟住玩家
         tx=G.x;tz=G.z;
-        if(Math.hypot(tx-b.x,tz-b.z)<2.6)tx=null;
+        if(Math.hypot(tx-b.x,tz-b.z)<3.4)tx=null;
       }
     }
     if(tx==null){animateAvatar(b.av,0,dt);b.av.group.position.set(b.x,0,b.z);return;}
@@ -3572,11 +3599,12 @@ function setupSolo(){
   G.x=-52.5;G.z=0;G.yaw=-Math.PI/2;G.pendingPlay=true;
   if(aiGhost)disposeAvatar(aiGhost.av);
   // 校長一開始就喺西翼走廊東端巡邏（之前 spawn 喺東翼，閘未開成局都見唔到佢郁）
-  aiGhost={av:makeAvatar("ghost",true,"長臂校長"),x:11,z:0,yaw:Math.PI/2,path:[],pathI:0,repath:0,
+  // v17 spawn：走廊空位，離門口/閘一段距離，唔塞門（之前 x=11 貼住東翼閘）
+  aiGhost={av:makeAvatar("ghost",true,"長臂校長"),x:-2,z:0,yaw:Math.PI/2,path:[],pathI:0,repath:0,
     active:false,delay:1.5,state:"dormant",stateT:0,detect:0,loseT:0,
-    targetX:11,targetZ:0,lastSeenX:11,lastSeenZ:0,stepT:0,giggleT:9,hearT:0,
-    atkCd:0,atkWindup:0,stuckT:0,lastX:11,lastZ:0,stuckCount:0};
-  aiGhost.av.group.position.set(11,0,0);
+    targetX:-2,targetZ:0,lastSeenX:-2,lastSeenZ:0,stepT:0,giggleT:9,hearT:0,
+    atkCd:0,atkWindup:0,stuckT:0,lastX:-2,lastZ:0,stuckCount:0};
+  aiGhost.av.group.position.set(-2,0,0);
   aiGhost.av.group.visible=false;
   setupBots();
   ["menuScr","shopScr","tutScr","lobbyScr","endScr"].forEach(id=>$(id).classList.add("hidden"));
@@ -3674,17 +3702,17 @@ function respawnAtGate(){
   $("hideSlats").classList.remove("on");$("crawlOverlay").classList.remove("on");
   trapMeshes.forEach(t=>{t.sprung=false;t.resetT=0;t.anim=0;
     t.jaws.forEach(j=>j.pivot.rotation.x=j.side*1.18);});
-  statueState={x:-26.5,z:0,moveT:2.4,cooldown:6,seenT:0};
-  if(statueAvatar){statueAvatar.group.position.set(-26.5,.42,0);
+  statueState={x:-26.5,z:2.8,moveT:2.4,cooldown:6,seenT:0};
+  if(statueAvatar){statueAvatar.group.position.set(-26.5,.42,2.8);
     statueAvatar.group.rotation.y=Math.PI/2;statueAvatar.group.visible=true;}
   if(aiGhost){
-    aiGhost.x=11;aiGhost.z=0;aiGhost.state="patrol";aiGhost.detect=0;aiGhost.active=true;
-    aiGhost.path=[];aiGhost.repath=0;aiGhost.targetX=11;aiGhost.targetZ=0;aiGhost.stuckCount=0;
+    aiGhost.x=-2;aiGhost.z=0;aiGhost.state="patrol";aiGhost.detect=0;aiGhost.active=true;
+    aiGhost.path=[];aiGhost.repath=0;aiGhost.targetX=-2;aiGhost.targetZ=0;aiGhost.stuckCount=0;
     aiGhost.atkCd=0;aiGhost.atkWindup=0;pickPatrolPoint();
-    aiGhost.av.group.position.set(11,0,0);
+    aiGhost.av.group.position.set(-2,0,0);
   }
   bots.forEach((b,i)=>{
-    b.alive=true;b.x=-52.5;b.z=i===0?-2.4:2.4;b.targetKey=-1;b.path=[];b.repath=0;
+    b.alive=true;b.x=-54.5;b.z=i===0?-3.6:3.6;b.targetKey=-1;b.path=[];b.repath=0;
     b.av.group.position.set(b.x,0,b.z);b.av.group.visible=true;
   });
   updateHUD();updatePlayerList();
@@ -4143,7 +4171,7 @@ function updateStatue(dt){
     if(!G.gateOpen&&G.x<14.5)statueState.x=Math.min(12.4,statueState.x);
     if(!G.gateOpen&&G.x>14.5)statueState.x=Math.max(16.6,statueState.x);
     statueState.z=0;statueState.cooldown=7;
-    statueAvatar.group.position.set(statueState.x,.42,0);
+    statueAvatar.group.position.set(statueState.x,.42,statueState.z);
     sScrape(panTo(statueState.x,0),.05);
     return;
   }
@@ -4159,7 +4187,7 @@ function updateStatue(dt){
     toast("你一擰轉頭，佢已經企到咁近…望實佢，唔好眨眼！");
     makeNoise(14,G.x,G.z);
     statueState.x=-26.5;statueState.z=0;statueState.cooldown=16;
-    statueAvatar.group.position.set(-26.5,.42,0);
+    statueAvatar.group.position.set(-26.5,.42,2.8);
     statueAvatar.group.rotation.y=Math.PI/2;
     return;
   }
@@ -4180,6 +4208,25 @@ function segmentClear(x1,z1,x2,z2,r){
 }
 function moveGhostToward(tx,tz,speed,dt){
   const gh=aiGhost;
+  // v17：目標喺另一層（追人上樓/巡邏返地面）經樓梯節點，唔好直線撞牆
+  const gz=gh.z>290?3:gh.z>190?2:1, tz2=tz>290?3:tz>190?2:1;
+  if(gz!==tz2&&window.__v15Route){
+    const route=window.__v15Route(gh.x,gh.z,tx,tz);
+    if(route&&route.length){
+      const wp=route[0];
+      if(Math.hypot(gh.x-wp.x,gh.z-wp.z)<1.15&&route[1]){
+        gh.x=route[1].x;gh.z=route[1].z;gh.path=[];gh.repath=0;
+        gh.av.group.position.set(gh.x,0,gh.z);
+      }else{
+        const d0=Math.hypot(wp.x-gh.x,wp.z-gh.z);
+        if(d0>.05){moveEntity(gh,(wp.x-gh.x)/d0*speed*dt,(wp.z-gh.z)/d0*speed*dt,.36);
+          gh.yaw=Math.atan2(-(wp.x-gh.x),-(wp.z-gh.z));}
+        gh.av.group.position.set(gh.x,0,gh.z);gh.av.group.rotation.y=gh.yaw;
+        animateAvatar(gh.av,speed,dt);
+        return Math.hypot(G.x-gh.x,G.z-gh.z);
+      }
+    }
+  }
   gh.repath-=dt;
   if(gh.repath<=0){
     gh.path=findPath(gh.x,gh.z,tx,tz,{throughLocked:gh.state!=="patrol"});gh.pathI=1;
@@ -4307,13 +4354,13 @@ function updateSoloGhost(dt,now){
     const gf={x:-Math.sin(gh.yaw),z:-Math.cos(gh.yaw)};
     const toP={x:(G.x-gh.x)/(dist||1),z:(G.z-gh.z)/(dist||1)};
     const inFov=(gf.x*toP.x+gf.z*toP.z)>.28||dist<3.4;
-    const viewRange=G.crouch?7.5:(G.torchOn&&G.battery>0?15.5:10.5);
+    const viewRange=G.crouch?8.5:(G.torchOn&&G.battery>0?19:13);
     if(los&&inFov&&dist<viewRange){
-      const rate=(1.75-dist/viewRange*1.25)*(G.crouch?.55:1)*(G.torchOn?1.15:.8);
+      const rate=(2.4-dist/viewRange*1.5)*(G.crouch?.55:1)*(G.torchOn?1.2:.85);
       gh.detect=Math.min(1,gh.detect+dt*Math.max(.22,rate));
       gh.lastSeenX=G.x;gh.lastSeenZ=G.z;
-      if(gh.detect>=1)setGhostChase();
-      else if(gh.detect>.45&&gh.state==="patrol")setGhostInvestigate(G.x,G.z,true);
+      if(gh.detect>=1||dist<7.5)setGhostChase(); // v17：近距離見到即追，唔好慢慢儲偵測
+      else if(gh.detect>.4&&gh.state==="patrol")setGhostInvestigate(G.x,G.z,true);
     }else if(gh.state!=="chase"){
       gh.detect=Math.max(0,gh.detect-dt*.16);
     }
@@ -4349,11 +4396,11 @@ function updateSoloGhost(dt,now){
         toast("佢睇唔到你喇，喺附近搵緊…靜啲。");
       }
     }
-    speed=Math.min(4.08,3.78+G.keys*.06);
+    speed=Math.min(4.5,4.25+G.keys*.05); // v17 追人快過玩家行路，跑先甩到
     const ct=clampGhostTarget(los&&!G.hidden?G.x:gh.lastSeenX,los&&!G.hidden?G.z:gh.lastSeenZ);
     moveGhostToward(ct[0],ct[1],speed,dt);
   }else if(gh.state==="investigate"){
-    speed=3.45;
+    speed=3.8;
     const d=moveGhostToward(gh.targetX,gh.targetZ,speed,dt);
     if(Math.hypot(gh.x-gh.targetX,gh.z-gh.targetZ)<.8){
       gh.stateT-=dt;animateAvatar(gh.av,0,dt);
@@ -4368,8 +4415,9 @@ function updateSoloGhost(dt,now){
       gh.yaw+=dt*1.25;gh.av.group.rotation.y=gh.yaw;
       if(gh.stateT<=0){setGhostPatrol();toast("佢行開咗…而家先好郁。");}
     }
-  }else{ // patrol
-    speed=2.62;
+  }else{ // patrol（校長守地面：追完上樓，巡邏就返地面）
+    speed=2.85;
+    if(gh.z>90){gh.targetX=-2;gh.targetZ=0;}
     moveGhostToward(gh.targetX,gh.targetZ,speed,dt);
     if(Math.hypot(gh.x-gh.targetX,gh.z-gh.targetZ)<.9){
       gh.stateT-=dt;animateAvatar(gh.av,0,dt);
@@ -4418,22 +4466,33 @@ function updateSoloGhost(dt,now){
 
 /* ================= 主循環 ================= */
 let lastT=performance.now(),menuAngle=0,syncTimer=0;
+let dynResScale=1; // v17：低畫質都仲慢就再降解像度（自動模式）
 function applyQualityTier(){
   if(!renderer)return;
   const names=["低（保流暢）","中","高"];
-  renderer.setPixelRatio(qualityTier===2?Math.min(devicePixelRatio,1.35)
-    :qualityTier===1?Math.min(devicePixelRatio,1.1):.75);
-  renderer.shadowMap.enabled=qualityTier>0;
+  const basePr=qualityTier===2?Math.min(devicePixelRatio,1.5)
+    :qualityTier===1?Math.min(devicePixelRatio,1.15):Math.min(devicePixelRatio,1)*.8;
+  renderer.setPixelRatio(Math.max(.5,basePr*dynResScale));
+  // v17：shadowMap 開關要通知材質重新編譯先真生效（之前低畫質陰影其實仲喺度）
+  const wantShadow=qualityTier>0;
+  if(renderer.shadowMap.enabled!==wantShadow){
+    renderer.shadowMap.enabled=wantShadow;
+    if(scene)scene.traverse(o=>{if(o.material)(Array.isArray(o.material)?o.material:[o.material])
+      .forEach(m=>m.needsUpdate=true);});
+  }
   if(flash){
     flash.castShadow=qualityTier>0;
-    const sz=qualityTier===2?1024:768;
+    const sz=qualityTier===2?1024:512;
     if(flash.shadow.mapSize.x!==sz){
       flash.shadow.mapSize.set(sz,sz);
       if(flash.shadow.map){flash.shadow.map.dispose();flash.shadow.map=null;}
     }
   }
+  if(camera){camera.far=qualityTier===2?200:qualityTier===1?170:150;camera.updateProjectionMatrix();}
   const grain=$("grain");
-  if(grain)grain.style.display=qualityTier===0?"none":"block";
+  if(grain){grain.style.display=qualityTier===0?"none":"block";
+    grain.style.animation=qualityTier===2?"":"none";} // 中畫質 grain 唔郁，慳合成
+  const nt=$("nightTint");if(nt)nt.style.display=qualityTier===0?"none":"block";
   const el=$("qualityStatus");
   if(el)el.textContent="畫質：自動 · 而家「"+names[qualityTier]+"」約 "+Math.round(fpsAvg)
     +" FPS（ACES 色調 · 軟陰影 · 程序環境光 · 冇重後製，Google Sites 嵌入都行）";
@@ -4445,10 +4504,14 @@ function loop(now){
   // FPS 自動畫質縮放：持續低 FPS 降級，流暢返先慢慢升返
   if(rawDt>0&&rawDt<1){
     fpsFrames++;fpsTime+=rawDt;qualityCooldown-=rawDt;
-    if(fpsTime>=2.5){
+    if(fpsTime>=2){
       fpsAvg=fpsFrames/fpsTime;fpsFrames=0;fpsTime=0;
       if(qualityCooldown<=0&&(!save.quality||save.quality==="auto")){
-        if(fpsAvg<34&&qualityTier>0){qualityTier--;qualityCooldown=6;applyQualityTier();}
+        if(fpsAvg<42&&qualityTier>0){qualityTier--;qualityCooldown=5;applyQualityTier();}
+        else if(fpsAvg<30&&qualityTier===0&&dynResScale>.62){
+          dynResScale=Math.max(.62,dynResScale-.14);qualityCooldown=5;applyQualityTier();}
+        else if(fpsAvg>57&&dynResScale<1){dynResScale=Math.min(1,dynResScale+.14);
+          qualityCooldown=8;applyQualityTier();}
         else if(fpsAvg>57&&qualityTier<(matchMedia("(pointer:coarse)").matches?1:2)){
           qualityTier++;qualityCooldown=10;applyQualityTier();
         }else{
@@ -4616,9 +4679,10 @@ function step(dt,now){
   else if(G.crouch){G.noiseRadius=1.1;G.noiseLabel="好靜";}
   else if(running){G.noiseRadius=11.5;G.noiseLabel="好嘈！";}
   else{G.noiseRadius=4.6;G.noiseLabel="有聲";}
-  const noiseEl=$("noiseLabel");
-  noiseEl.textContent=G.noiseLabel;
-  noiseEl.className=G.noiseRadius>8?"loud":(G.noiseRadius>2.5?"mid":"");
+  if(G._noiseShown!==G.noiseLabel){G._noiseShown=G.noiseLabel;
+    const noiseEl=$("noiseLabel");
+    noiseEl.textContent=G.noiseLabel;
+    noiseEl.className=G.noiseRadius>8?"loud":(G.noiseRadius>2.5?"mid":"");}
   // 腳步聲 + 地板吱呀（隨機一腳特別響，會引佢嚟）
   G.bobPhase=(G.bobPhase||0)+dt*(moving?(running?11:(G.crouch?5.2:8)):0);
   if(moving){
@@ -4692,8 +4756,10 @@ function step(dt,now){
     }else{flash.intensity=0;playerGlow.intensity=G.hidden?1.15:.8;}
   }
   $("grain").style.opacity=G.chasing?.13:(G.blackoutT>0?.11:.075);
-  $("batFill").style.width=G.battery+"%";$("batFill").className=G.battery<25?"low":"";
-  $("batPct").textContent=Math.round(G.battery)+"%";
+  const batR=Math.round(G.battery);
+  if(G._batR!==batR){G._batR=batR;
+    $("batFill").style.width=batR+"%";$("batFill").className=batR<25?"low":"";
+    $("batPct").textContent=batR+"%";}
   const ot=objectiveText();
   if($("objective").textContent!==ot)$("objective").textContent=ot;
   if(G.firstMatch)$("tutHint").textContent="教學提示："+(
@@ -4709,7 +4775,8 @@ function step(dt,now){
     toast(G.mode==="solo"?"你入咗學校…走廊尾好似有人笑。":"你入咗學校，小心長臂校長！");
   }
   refreshInteractPrompt();
-  $("stamFill").style.width=G.stamina+"%";
+  const stamR=Math.round(G.stamina);
+  if(G._stamR!==stamR){G._stamR=stamR;$("stamFill").style.width=stamR+"%";}
 
   /* --- pickups --- */
   if(G.alive&&G.role==="student"&&!G.hidden&&G.crawlT<=0&&!G.caughtFreeze){
@@ -6176,7 +6243,7 @@ function buildFloor(cz,floor,rooms){
   });
   sign(0,2.9,cz-3.6,0,floor===2?"二 樓":"三 樓",floor===2?"修女喺度巡邏…":"唔好開電腦");
   [-28,28].forEach(x=>{
-    addProp("staircase",x,0,cz,Math.PI/2,3.2,"h",{shadow:false,fallbackColor:0x5d4a33});
+    addProp("staircase",x+(x<0?1.2:-1.2),0,cz+(x<0?-3:3),Math.PI/2,2.3,"w",{shadow:false,fallbackColor:0x5d4a33});
     sign(x,2.7,cz+3.6,Math.PI,"樓 梯","撳互動上落");
   });
 }
@@ -6379,7 +6446,7 @@ function buildWorld(){
     {name:"教員室",prop:"table"},{name:"檔案室",prop:"bookshelf-old",electronic:true}]);
   buildCity();
   // 地下樓梯口標示
-  [-27,27].forEach(x=>{addProp("staircase",x,0,0,Math.PI/2,3,"h",{shadow:false,fallbackColor:0x5d4a33});
+  [-27,27].forEach(x=>{addProp("staircase",x+(x<0?1.2:-1.2),0,x<0?-3:3,Math.PI/2,2.3,"w",{shadow:false,fallbackColor:0x5d4a33});
     sign(x,2.7,3.6,Math.PI,"樓 梯","上二樓");});
   makeNun();
 }
@@ -6393,8 +6460,9 @@ function makeNun(){
   const tex=canvasTex(256,56,c=>{c.font="bold 34px sans-serif";c.textAlign="center";c.shadowColor="#000";c.shadowBlur=6;c.fillStyle="#ffb3ab";c.fillText("修女",128,40);});
   const label=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
   label.scale.set(1.5,.33,1);label.position.y=2.75;g.add(label);
-  nun={group:g,fallback:fb,model:null,x:0,z:F2,yaw:0,active:false,state:"patrol",tx:0,tz:F2,atkCd:0,patrolT:0,phase:0,syncT:0};
-  g.position.set(0,0,F2);g.visible=false;
+  fb.visible=false; // v17：修女唔出方塊後備，真模型載到先出現
+  nun={group:g,fallback:fb,model:null,x:-14,z:F2,yaw:0,active:false,state:"patrol",tx:-14,tz:F2,atkCd:0,patrolT:0,phase:0,syncT:0,repath:0,path:null,pathI:0,chasing:false,loseT:0};
+  g.position.set(-14,0,F2);g.visible=false;
 }
 function attachNun(){
   if(!nun||nun.model||!loadedModels.nun)return;
@@ -6548,7 +6616,7 @@ updateBots=function(dt){
         if(Math.hypot(tx-b.x,tz-b.z)<1.8){door.locked=false;setDoor(door,true);
           const it=questItems.find(i=>i.kind===b.carryKind);if(it){it.state="used";it.group.visible=false;}
           b.carryKind=null;toast(b.name+" 開咗"+door.name+"！");updateQuestHUD();tx=null;}}
-      else{tx=G.x;tz=G.z;if(Math.hypot(tx-b.x,tz-b.z)<2.6)tx=null;}
+      else{tx=G.x;tz=G.z;if(Math.hypot(tx-b.x,tz-b.z)<3.4)tx=null;}
     }
     if(tx==null)return; // 交返原邏輯（跟隨/金鎖匙）
     handled=true;
@@ -6581,7 +6649,7 @@ function updateAiPrincipal(dt){
   // 1 boss 玩家揀修女時，校長由 AI 控制（host 模擬+同步；單人校長本身已係 AI）
   const need=G.playing&&G.mode==="mp"&&G.bossKind==="nun"&&Object.keys(window.__v15BossKinds||{}).length===1;
   if(!need){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}
-  if(!aiPrincipal){aiPrincipal={av:makeAvatar("ghost",true,"長臂校長（AI）"),x:36,z:0,yaw:0,atkCd:0,syncT:0};}
+  if(!aiPrincipal){aiPrincipal={av:makeAvatar("ghost",true,"長臂校長（AI）"),x:44,z:0,yaw:0,atkCd:0,syncT:0,repath:0,path:null,pathI:0};}
   if(!G.isHost){aiPrincipal.av.group.visible=true;return;}
   aiPrincipal.av.group.visible=true;aiPrincipal.atkCd=Math.max(0,aiPrincipal.atkCd-dt);
   const targets=nunTargets().sort((a,b)=>Math.hypot(a.x-aiPrincipal.x,a.z-aiPrincipal.z)-Math.hypot(b.x-aiPrincipal.x,b.z-aiPrincipal.z));
@@ -6591,8 +6659,13 @@ function updateAiPrincipal(dt){
   const route=window.__v15Route(aiPrincipal.x,aiPrincipal.z,t.x,t.z);
   let wx=t.x,wz=t.z;
   if(route&&route.length){wx=route[0].x;wz=route[0].z;}
-  else{const path=findPath(aiPrincipal.x,aiPrincipal.z,t.x,t.z,{throughLocked:true});
-    if(path&&path.length>1){wx=path[1].x;wz=path[1].z;}}
+  else{aiPrincipal.repath=(aiPrincipal.repath||0)-dt;
+    if(aiPrincipal.repath<=0||!aiPrincipal.path){
+      aiPrincipal.path=findPath(aiPrincipal.x,aiPrincipal.z,t.x,t.z,{throughLocked:true});
+      aiPrincipal.pathI=1;aiPrincipal.repath=.5;}
+    if(aiPrincipal.path&&aiPrincipal.pathI<aiPrincipal.path.length){
+      wx=aiPrincipal.path[aiPrincipal.pathI].x;wz=aiPrincipal.path[aiPrincipal.pathI].z;
+      if(Math.hypot(aiPrincipal.x-wx,aiPrincipal.z-wz)<.6)aiPrincipal.pathI++;}}
   const d=Math.hypot(wx-aiPrincipal.x,wz-aiPrincipal.z),speed=3.9;
   if(d>.08){moveEntity(aiPrincipal,(wx-aiPrincipal.x)/d*speed*dt,(wz-aiPrincipal.z)/d*speed*dt,.36);
     aiPrincipal.yaw=Math.atan2(-(wx-aiPrincipal.x),-(wz-aiPrincipal.z));}
@@ -6617,22 +6690,40 @@ function updateNun(dt){
     nun.group.rotation.y=nun.yaw;return;
   }
   if(!shouldRun)return;
-  if(!nun.active){nun.active=true;nun.x=0;nun.z=F2;
+  if(!nun.active){nun.active=true;nun.x=-14;nun.z=F2;nun.tx=-14;nun.tz=F2;
     setTimeout(()=>{if(G.playing)toast("二樓傳嚟好輕嘅拖地聲…修女醒咗。");},4000);}
   nun.atkCd=Math.max(0,nun.atkCd-dt);nun.phase+=dt;
   const targets=nunTargets().sort((a,b)=>Math.hypot(a.x-nun.x,a.z-nun.z)-Math.hypot(b.x-nun.x,b.z-nun.z));
   const t=targets[0];
-  let tx=nun.tx,tz=nun.tz,speed=2.2;
-  if(t&&Math.hypot(t.x-nun.x,t.z-nun.z)<26){tx=t.x;tz=t.z;speed=3.35;} // 比校長慢少少
-  else{nun.patrolT-=dt;if(nun.patrolT<=0){nun.patrolT=6;nun.tx=-24+Math.random()*48;nun.tz=F2+(Math.random()<.5?-8:8);}tx=nun.tx;tz=nun.tz;}
-  const st=STAIRS.find(s=>Math.hypot(nun.x-s.x,nun.z-s.z)<1.1&&zoneOf(tx,tz)!==zoneOf(nun.x,nun.z));
-  if(st){nun.x=st.tx;nun.z=st.tz;}
+  let tx=nun.tx,tz=nun.tz,speed=2.4;
+  // v17：修女守 2 樓巡邏；同層見到人即追，追緊先跟落樓，甩咗就返 2 樓（地面唔好兩隻 boss）
+  const sameZone=t&&zoneOf(t.x,t.z)===zoneOf(nun.x,nun.z);
+  if(t&&((sameZone&&Math.hypot(t.x-nun.x,t.z-nun.z)<30)||nun.chasing)){
+    tx=t.x;tz=t.z;speed=3.95;nun.chasing=true;
+    if(sameZone&&Math.hypot(t.x-nun.x,t.z-nun.z)<34)nun.loseT=0;
+    else{nun.loseT=(nun.loseT||0)+dt;if(nun.loseT>5){nun.chasing=false;nun.loseT=0;}}
+  }else{
+    nun.chasing=false;
+    if(zoneOf(nun.x,nun.z)!==2){tx=-14;tz=F2;speed=3.2;} // 返 2 樓守
+    else{nun.patrolT-=dt;
+      if(nun.patrolT<=0){nun.patrolT=7;nun.tx=-22+Math.random()*44;nun.tz=F2;}
+      tx=nun.tx;tz=nun.tz;}
+  }
+  const st=STAIRS.find(s=>Math.hypot(nun.x-s.x,nun.z-s.z)<1.15&&zoneOf(tx,tz)!==zoneOf(nun.x,nun.z));
+  if(st){nun.x=st.tx;nun.z=st.tz;nun.path=null;nun.repath=0;}
   const route=window.__v15Route(nun.x,nun.z,tx,tz);
   let wx=tx,wz=tz;
   if(route&&route.length){wx=route[0].x;wz=route[0].z;}
   else if(zoneOf(nun.x,nun.z)===zoneOf(tx,tz)){
-    const path=findPath(nun.x,nun.z,tx,tz,{throughLocked:true});
-    if(path&&path.length>1){wx=path[1].x;wz=path[1].z;}
+    // v17：唔好每幀 A*，0.5 秒重算一次
+    nun.repath=(nun.repath||0)-dt;
+    if(nun.repath<=0||!nun.path){nun.path=findPath(nun.x,nun.z,tx,tz,{throughLocked:true});
+      nun.pathI=1;nun.repath=.5;}
+    if(nun.path&&nun.pathI<nun.path.length){
+      wx=nun.path[nun.pathI].x;wz=nun.path[nun.pathI].z;
+      if(Math.hypot(nun.x-wx,nun.z-wz)<.6)nun.pathI++;
+    }
+    if(Math.hypot(nun.x-tx,nun.z-tz)<5){wx=tx;wz=tz;}
   }
   const d=Math.hypot(wx-nun.x,wz-nun.z);
   if(d>.08){moveEntity(nun,(wx-nun.x)/d*speed*dt,(wz-nun.z)/d*speed*dt,.36);
@@ -6667,7 +6758,7 @@ function finishEscape(){
 const _reset=resetWorld;
 resetWorld=function(){_reset();G.downs=0;G.downed=false;G.downT=0;G.dead=false;G.gateFinalOpen=false;escapeCine=0;cancelChannel();
   bots.forEach(b=>{b.downs=0;b.downed=false;b.carryKind=null;b.av.group.rotation.z=0;});
-  if(nun){nun.x=0;nun.z=F2;nun.active=false;nun.atkCd=0;nun.group.visible=false;}
+  if(nun){nun.x=-14;nun.z=F2;nun.tx=-14;nun.tz=F2;nun.active=false;nun.atkCd=0;nun.chasing=false;nun.group.visible=false;}
   $id("v15down").style.display="none";$id("v15spec").style.display="none";$id("v15cine").style.display="none";};
 $id("v15specBtn").onclick=()=>{
   const list=G.mode==="solo"?bots.filter(b=>b.alive):Object.values(remotes).filter(p=>p.alive);
@@ -6728,5 +6819,148 @@ window.__v15={zoneOf:zoneOf,STAIRS:STAIRS,downPlayer:downPlayer,revivePlayer:rev
 })();
 </script>
 
+
+<script>
+/* ================= v17 效能：區域剔除 + 燈光上限 + 距離剔除 + 碰撞格 =================
+   根源實測（v16）：3244 meshes / 47 燈（43 point）/ 大堂 2320 draw calls。
+   地面+2樓+3樓+禮堂+城市全部同一 scene 每幀一齊 render，point light 全部計入 shader。
+   v17：唔喺同一區域嘅物件唔 render；point light 只開最近 N 盞；遠 prop 隱藏。 */
+(function(){
+"use strict";
+let classified=false,lastCull=0,lastClassify=0;
+const pointLights=[];
+function zoneOfPos(x,z){return z>290?3:z>190?2:z>90?9:x<-36?0:1;} // 0城市 1地面 2/3樓 9禮堂
+function dynamicSet(){
+  const set=new Set();
+  if(typeof liveAvatars!=="undefined")liveAvatars.forEach(av=>set.add(av.group));
+  if(window.__v15&&window.__v15.nun)set.add(window.__v15.nun.group);
+  [keyMeshes,batteryMeshes,medkitMeshes,questItems].forEach(list=>
+    (list||[]).forEach(it=>{if(it.group)set.add(it.group);}));
+  (doors||[]).forEach(d=>{(d.leaves||[]).forEach(l=>set.add(l.pivot));});
+  return set;
+}
+function classify(){
+  if(!scene)return;
+  const dyn=dynamicSet();
+  pointLights.length=0;
+  scene.children.forEach(ch=>{
+    if(ch.userData.v17zone&&ch.userData.v17zone!=="dyn"&&!ch.isLight)return; // 已分類唔重計 bbox
+    if(ch.isLight){
+      ch.userData.v17zone="light";
+      if(ch.isPointLight&&ch!==playerGlow)pointLights.push(ch);
+      return;
+    }
+    if(dyn.has(ch)){ch.userData.v17zone="dyn";return;}
+    if(ch.isSprite){ch.userData.v17zone="always";return;}
+    const p=ch.position;
+    if(Math.abs(p.x)<.01&&Math.abs(p.z)<.01){
+      // 位置喺原點：tile instanced / 後備組 / 天空星月——用包圍盒中心判斷
+      try{
+        const bb=new THREE.Box3().setFromObject(ch);
+        const c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+        if(sz.x>180||sz.z>180){ch.userData.v17zone="always";return;} // 天空/星
+        if(!isFinite(c.x)||(Math.abs(c.x)<.01&&Math.abs(c.z)<.01)){
+          ch.userData.v17zone=1;return;} // instanced tile（地面/牆磚）
+        ch.userData.v17zone=zoneOfPos(c.x,c.z);return;
+      }catch(e){ch.userData.v17zone=1;return;}
+    }
+    ch.userData.v17zone=zoneOfPos(p.x,p.z);
+  });
+  classified=true;lastClassify=performance.now();
+}
+function cull(now){
+  if(!scene||!camera)return;
+  if(!classified||now-lastClassify>4000)classify();
+  const cx=camera.position.x,cz=camera.position.z;
+  const czone=zoneOfPos(cx,cz);
+  const propDist=qualityTier===2?58:qualityTier===1?44:32;
+  if(!cull._propSet||cull._propLen!==(propSpots||[]).length){
+    cull._propSet=new Set((propSpots||[]).map(sp=>sp.group));cull._propLen=(propSpots||[]).length;}
+  const propSet=cull._propSet;
+  // 中/低畫質：prop 唔投陰影（電筒 shadow pass 唔使再畫幾百件傢俬），角色/門保留
+  if(cull._shadowTier!==qualityTier){cull._shadowTier=qualityTier;
+    (propSpots||[]).forEach(sp=>sp.group.traverse(o=>{
+      if(o.isMesh)o.castShadow=qualityTier===2&&sp.opts.shadow!==false;}));}
+  scene.children.forEach(ch=>{
+    const z=ch.userData.v17zone;
+    if(z===undefined||z==="dyn"||z==="light"||z==="always")return;
+    let vis;
+    if(czone===9)vis=(z===9);
+    else if(czone===2)vis=(z===2);
+    else if(czone===3)vis=(z===3);
+    else{ // 地面/城市
+      if(z===9||z===2||z===3)vis=false;
+      else if(z===0)vis=cx<14;        // 入到校舍深處唔使 render 城市
+      else vis=cx>-82;                // 去到商場唔使 render 校舍
+    }
+    if(vis&&propSet.has(ch)){
+      const dx=ch.position.x-cx,dz=ch.position.z-cz;
+      if(dx*dx+dz*dz>propDist*propDist)vis=false;
+    }
+    if(ch.visible!==vis)ch.visible=vis;
+  });
+  // point light 上限：只開最近 N 盞（數目固定，shader 唔使重編）
+  const cap=qualityTier===2?10:qualityTier===1?7:4;
+  if(pointLights.length>cap){
+    const sorted=pointLights.slice().sort((a,b)=>{
+      const da=(a.position.x-cx)**2+(a.position.z-cz)**2;
+      const db=(b.position.x-cx)**2+(b.position.z-cz)**2;
+      return da-db;});
+    sorted.forEach((l,i)=>{const v=i<cap;if(l.visible!==v)l.visible=v;});
+  }
+}
+const _renderFrame=renderFrame;
+renderFrame=function(){
+  const now=performance.now();
+  if(now-lastCull>220){lastCull=now;try{cull(now);}catch(e){}}
+  _renderFrame();
+};
+/* 碰撞空間格：473 個 collider 唔好每幀全掃 */
+let colGrid=null,colGridLen=-1,colGridT=0;
+function buildColGrid(){
+  colGrid=new Map();colGridLen=colliders.length;colGridT=performance.now();
+  colliders.forEach(c=>{
+    const x0=Math.floor((c.minX-.6)/4),x1=Math.floor((c.maxX+.6)/4);
+    const z0=Math.floor((c.minZ-.6)/4),z1=Math.floor((c.maxZ+.6)/4);
+    for(let gx=x0;gx<=x1;gx++)for(let gz=z0;gz<=z1;gz++){
+      const k=gx+","+gz;
+      if(!colGrid.has(k))colGrid.set(k,[]);
+      colGrid.get(k).push(c);
+    }
+  });
+}
+collide=function(x,z,r){
+  r=r||.36;
+  if(!colGrid||colGridLen!==colliders.length||performance.now()-colGridT>6000)buildColGrid();
+  const list=colGrid.get(Math.floor(x/4)+","+Math.floor(z/4))||[];
+  for(const c of list){
+    if(c.disabled)continue;
+    if(x>c.minX-r&&x<c.maxX+r&&z>c.minZ-r&&z<c.maxZ+r)return true;
+  }
+  const inSchool=!(x<-127.5||x>65.85||z<-23.6||z>23.6);
+  const inHall=x>=-14.5&&x<=14.5&&z>=105.5&&z<=134.5;
+  const inF2=x>=-32.5&&x<=32.5&&z>=199.5&&z<=248.5;
+  const inF3=x>=-32.5&&x<=32.5&&z>=299.5&&z<=348.5;
+  return !inSchool&&!inHall&&!inF2&&!inF3;
+};
+/* 視線：先用包圍盒快速篩走唔相交嘅牆 */
+hasLOS=function(x1,z1,x2,z2){
+  const minX=Math.min(x1,x2),maxX=Math.max(x1,x2),minZ=Math.min(z1,z2),maxZ=Math.max(z1,z2);
+  for(const b of sightBlockers){
+    if(b.disabled)continue;
+    if(b.maxX<minX||b.minX>maxX||b.maxZ<minZ||b.minZ>maxZ)continue;
+    const inBox=(x,z)=>x>b.minX&&x<b.maxX&&z>b.minZ&&z<b.maxZ;
+    if(inBox(x1,z1)||inBox(x2,z2))continue;
+    if(segHitsBox(x1,z1,x2,z2,b))return false;
+  }
+  return true;
+};
+window.__v17={cull:cull,classify:classify,
+  stats:()=>({pointLights:pointLights.length,
+    lightsOn:pointLights.filter(l=>l.visible).length,
+    visibleChildren:scene?scene.children.filter(c=>c.visible).length:0,
+    children:scene?scene.children.length:0})};
+})();
+</script>
 </body>
 </html>
