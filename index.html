@@ -5746,7 +5746,7 @@ window.__nsLobbySyncOnline=function(users){
 let dragId=null,dragX=0,dragY=0;
 document.addEventListener("pointerdown",e=>{
   if(!lobbyActive()||panelOpen())return;
-  if(e.target.closest("button,input,select,.lobby-side,.ns-card,#joy,#btnFullscreen"))return;
+  if(e.target.closest("button,input,select,.lobby-side,.ns-card,#joy"))return;
   if(dragId!==null)return;
   dragId=e.pointerId;dragX=e.clientX;dragY=e.clientY;
 });
