@@ -1233,7 +1233,9 @@ let crowbarMesh=null,crateMesh=null,recorderMesh=null,recorderCd=0,walkieMesh=nu
 const hideSpots=[],trapMeshes=[],ventSpots=[],toySpots=[],gateMeshes=[];
 let gateCollider=null,fuseMesh=null,fuseGlow=null,panelPos={x:13.85,z:-3.55},statueCollider=null;
 let labSkeleton=null,wheelchairState=null,pianoNoteT=16,authGateOpen=true;
-let statueAvatar=null,statueState={x:-26.5,z:2.8,moveT:2.4,cooldown:0,seenT:0};
+/* v18：雕像搬離入口，企東翼走廊盡頭南角底座（唔擋入口/走廊中線/逃生門） */
+const STATUE_HOME={x:63.8,z:2.95};
+let statueAvatar=null,statueState={x:STATUE_HOME.x,z:STATUE_HOME.z,moveT:2.4,cooldown:0,seenT:0};
 const KEY_POS=[[-20.2,-12],[-5.2,12],[8.8,-12],[48,20.5],[48,-18]]; // 圖書館/美術室/實驗室/禮堂缺口後/校長室（紅門後）
 const BAT_POS=[[-26,2.6],[-12.4,-9.5],[1.8,9.5],[12.6,-2.6],[36,2.6],[48,-2.6],[60,9.5],[7,2.6]];
 const doors=[],questItems=[],bots=[];
@@ -1568,8 +1570,9 @@ function tryAttachAvatar(av){
     obj.position.y-=bb2.min.y;
     obj.traverse(o=>{if(o.isMesh)o.frustumCulled=false;}); // 長手大頭，唔好俾視錐裁走
   }else{
-    fitModel(obj,av.isGhost?2.72:1.72,"h");
-    if(av.isGhost)obj.scale.x*=.62,obj.scale.z*=.62;
+    /* v18 雕像正常比例：2.05m 等比縮放（玩家 1.72m、門 2.12m），唔壓窄唔拉長 */
+    fitModel(obj,av.statue?2.05:av.isGhost?2.72:1.72,"h");
+    if(av.isGhost&&!av.statue)obj.scale.x*=.62,obj.scale.z*=.62;
   }
   styleModel(obj,av.statue?{tint:0x77879a,opacity:1}
     :isPrincipal?{tint:0xffffff} // 啞面舊化，唔染藍、唔加自發光（紅瞳除外）
@@ -2701,9 +2704,10 @@ function buildSchool(){
     trapMeshes.push({group:g,jaws:jaws,x:p[0],z:p[1],sprung:false,resetT:0,anim:0});
   });
 
-  /* ---- 長臂校長雕像（唔望住佢，佢就郁） ---- */
-  addProp("table",statueState.x,0,statueState.z,0,.42,"h",{tint:0x5a6470,fallbackColor:0x39434e});
-  signBoard(statueState.x,.24,statueState.z-.58,Math.PI,1.1,.3,(g,w,h)=>{
+  /* ---- 校長雕像（唔望住佢，佢就郁）：v18 搬去東翼走廊盡頭南角，入口完全暢通 ---- */
+  box(scene,statueState.x,.21,statueState.z,1.15,.42,1.15,mat(0x4a545f,.92)); // 石底座
+  box(scene,statueState.x,.45,statueState.z,1.3,.07,1.3,mat(0x5d6874,.9),false);
+  signBoard(statueState.x-.62,.26,statueState.z,-Math.PI/2,1.05,.3,(g,w,h)=>{
     g.fillStyle="#10141c";g.fillRect(0,0,w,h);g.fillStyle="#c9d6e8";
     g.font="bold 48px sans-serif";g.textAlign="center";g.fillText("唔好眨眼",w/2,h/2+17);
   },0x39434e);
@@ -2711,7 +2715,7 @@ function buildSchool(){
   statueAvatar.group.position.set(statueState.x,.42,statueState.z);
   statueAvatar.group.rotation.y=Math.PI/2;
   statueAvatar.group.visible=false;
-  statueCollider={minX:statueState.x-.46,maxX:statueState.x+.46,minZ:-.46,maxZ:.46,disabled:true,dynamic:true};
+  statueCollider={minX:statueState.x-.58,maxX:statueState.x+.58,minZ:statueState.z-.58,maxZ:statueState.z+.58,disabled:true,dynamic:true};
   colliders.push(statueCollider);sightBlockers.push(statueCollider);
 
   // 走廊大鐘（JaaLyy）：停喺 11:59，秒針都差唔多到 12
@@ -2861,14 +2865,14 @@ function animateAvatar(av,speed,dt){
     }
     if(act)act.timeScale=want==="attack"?1.55:want==="idle"?1:Math.max(.7,Math.min(1.7,speed/(want==="run"?3.9:3.1)));
     av.mixer.update(dt);
-    if(av.statue)av.group.position.y=.42;
-    else if(av.isGhost)av.group.position.y=speed>.25?Math.abs(Math.sin(av.walkPhase))*.045:0;
+    /* v18 雕像高度由 updateStatue 控制（底座 .42 / 地面 0），呢度唔覆寫 */
+    if(!av.statue&&av.isGhost)av.group.position.y=speed>.25?Math.abs(Math.sin(av.walkPhase))*.045:0;
     return;
   }
   av.walkPhase+=dt*(2+speed*2.6);
   const sw=speed>.25?Math.sin(av.walkPhase)*.65:Math.sin(av.walkPhase)*.04;
   av.armL.rotation.x=sw;av.armR.rotation.x=-sw;av.legL.rotation.x=-sw;av.legR.rotation.x=sw;
-  av.group.position.y=av.statue?.42:(speed>.25?Math.abs(Math.sin(av.walkPhase))*.05:0);
+  if(!av.statue)av.group.position.y=speed>.25?Math.abs(Math.sin(av.walkPhase))*.05:0;
 }
 </script>
 <script>
@@ -3502,8 +3506,8 @@ function resetWorld(){
   if(gateCollider)gateCollider.disabled=false;
   trapMeshes.forEach(t=>{t.sprung=false;t.resetT=0;t.anim=0;
     t.jaws.forEach(j=>j.pivot.rotation.x=j.side*1.18);});
-  statueState={x:-26.5,z:2.8,moveT:2.4,cooldown:0,seenT:0};
-  if(statueAvatar){statueAvatar.group.position.set(-26.5,.42,2.8);
+  statueState={x:STATUE_HOME.x,z:STATUE_HOME.z,moveT:2.4,cooldown:0,seenT:0};
+  if(statueAvatar){statueAvatar.group.position.set(STATUE_HOME.x,.42,STATUE_HOME.z);
     statueAvatar.group.rotation.y=Math.PI/2;statueAvatar.group.visible=false;}
   if(shadowFigure){disposeAvatar(shadowFigure);shadowFigure=null;}
   $("vignette").style.opacity=0;
@@ -3702,8 +3706,8 @@ function respawnAtGate(){
   $("hideSlats").classList.remove("on");$("crawlOverlay").classList.remove("on");
   trapMeshes.forEach(t=>{t.sprung=false;t.resetT=0;t.anim=0;
     t.jaws.forEach(j=>j.pivot.rotation.x=j.side*1.18);});
-  statueState={x:-26.5,z:2.8,moveT:2.4,cooldown:6,seenT:0};
-  if(statueAvatar){statueAvatar.group.position.set(-26.5,.42,2.8);
+  statueState={x:STATUE_HOME.x,z:STATUE_HOME.z,moveT:2.4,cooldown:6,seenT:0};
+  if(statueAvatar){statueAvatar.group.position.set(STATUE_HOME.x,.42,STATUE_HOME.z);
     statueAvatar.group.rotation.y=Math.PI/2;statueAvatar.group.visible=true;}
   if(aiGhost){
     aiGhost.x=-2;aiGhost.z=0;aiGhost.state="patrol";aiGhost.detect=0;aiGhost.active=true;
@@ -4167,11 +4171,11 @@ function updateStatue(dt){
   // 同校長閘唔同區 / 太遠：喺你唔望嗰陣換位去你嗰區走廊
   const sameZone=G.gateOpen||((G.x<14.5)===(statueState.x<14.5));
   if(!sameZone||d>27){
-    statueState.x=G.x<14.5?Math.max(-27,G.x-13):Math.min(63,G.x+13);
+    statueState.x=G.x<14.5?Math.max(-19,G.x-13):Math.min(63,G.x+13); // v18 唔好喺入口出現
     if(!G.gateOpen&&G.x<14.5)statueState.x=Math.min(12.4,statueState.x);
     if(!G.gateOpen&&G.x>14.5)statueState.x=Math.max(16.6,statueState.x);
     statueState.z=0;statueState.cooldown=7;
-    statueAvatar.group.position.set(statueState.x,.42,statueState.z);
+    statueAvatar.group.position.set(statueState.x,0,statueState.z);
     sScrape(panTo(statueState.x,0),.05);
     return;
   }
@@ -4186,8 +4190,8 @@ function updateStatue(dt){
     bigMsg("雕像喺你後面！","#ff5545",1800);
     toast("你一擰轉頭，佢已經企到咁近…望實佢，唔好眨眼！");
     makeNoise(14,G.x,G.z);
-    statueState.x=-26.5;statueState.z=0;statueState.cooldown=16;
-    statueAvatar.group.position.set(-26.5,.42,2.8);
+    statueState.x=STATUE_HOME.x;statueState.z=STATUE_HOME.z;statueState.cooldown=16;
+    statueAvatar.group.position.set(STATUE_HOME.x,.42,STATUE_HOME.z);
     statueAvatar.group.rotation.y=Math.PI/2;
     return;
   }
@@ -4197,7 +4201,7 @@ function updateStatue(dt){
   const stepLen=Math.min(1.45,wd);
   statueState.x+=(wp.x-statueState.x)/wd*stepLen;
   statueState.z+=(wp.z-statueState.z)/wd*stepLen;
-  statueAvatar.group.position.set(statueState.x,.42,statueState.z);
+  statueAvatar.group.position.set(statueState.x,0,statueState.z); // 離開底座落地滑行
   statueAvatar.group.rotation.y=Math.atan2(-(G.x-statueState.x),-(G.z-statueState.z));
   sScrape(panTo(statueState.x,statueState.z),distVol(d,20,.11));
 }
@@ -6011,6 +6015,17 @@ function buildLobbyHall(){
   addProp("coffin",cx-12.2,0,cz-11.8,.35,2.2,"w",{});
   colliders.push({minX:cx-13.2,maxX:cx-11.2,minZ:cz-12.6,maxZ:cz-11});
   addProp("rug",cx,.04,cz-6.4,0,6,"w",{tint:0x7a2432,shadow:false,fallbackColor:0x4a1420});
+  /* v18 禮堂側邊雕像：西牆邊舞台角，2.05m 等比（玩家1.72m）企 .42m 石底座，
+     唔放入口、唔擋中央走道同長椅 */
+  box(scene,cx-11.9,.21,cz-6,1.15,.42,1.15,mat(0x4a545f,.92));
+  box(scene,cx-11.9,.45,cz-6,1.3,.07,1.3,mat(0x5d6874,.9),false);
+  addProp("ghost",cx-11.9,.42,cz-6,Math.PI/2,2.05,"h",
+    {tint:0x77879a,fallbackColor:0x5f6d7d,shadow:false});
+  signBoard(cx-11.25,.26,cz-6,Math.PI/2,1.05,.3,(g,w,h)=>{
+    g.fillStyle="#10141c";g.fillRect(0,0,w,h);g.fillStyle="#c9d6e8";
+    g.font="bold 48px sans-serif";g.textAlign="center";g.fillText("唔好眨眼",w/2,h/2+17);
+  },0x39434e);
+  colliders.push({minX:cx-12.55,maxX:cx-11.25,minZ:cz-6.65,maxZ:cz-5.35});
 }
 function myDisplayName(){
   try{return save.name||(currentAccount?currentAccount.username:"學生");}catch(e){return "學生";}
@@ -6222,29 +6237,91 @@ function sign(x,y,z,ry,text,sub){
   if(sub){g.font="30px sans-serif";g.fillStyle="#ffb3ab";g.fillText(sub,w/2,h/2+42);}},0x5d2a24);
 }
 function buildFloor(cz,floor,rooms){
+  /* v18 remake：門洞闊 2.1m 同雙葉門(1.98m/高2.12m)對齊、門楣封到天花、門框貼牆；
+     房間傢俬跟地面比例（枱.78/椅.92/書櫃1.95/黑板貼後牆/窗貼外牆），
+     中央留門口通道，物件有碰撞唔擋門唔浮沉。物件全部 shadow:false + 區域剔除，唔加燈。 */
   const floorM=box(scene,0,-.06,cz,64,.12,48,mat(floor===2?0x4a3826:0x333c46,.95),false);floorM.receiveShadow=true;
-  box(scene,0,.02,cz,62,.04,7,mat(0x5d1620,.95),false); // 走廊紅毯
+  box(scene,0,.02,cz,62,.04,5.4,mat(0x5d1620,.95),false); // 走廊紅毯（唔貼牆）
+  box(scene,0,3.48,cz,64,.16,48,mat(0x1c2129,.98),false); // 天花
   wall(0,cz-24,64,.5);wall(0,cz+24,64,.5);wall(-32,cz,.5,48);wall(32,cz,.5,48);
-  // 走廊牆連門洞：南北各 4 間房
+  // 走廊天花燈（模型+自發光，唔加 point light 保效能）
+  [-24,-8,8,24].forEach(x=>addProp("ceiling-lamp",x,3.3,cz,0,1.45,"w",
+    {tiltX:Math.PI,emissive:0xffd9a0,emissiveIntensity:.85,emissiveWhiteOnly:true,shadow:false,fallbackColor:0xdfe8ee,fbH:.12}));
+  sign(0,2.9,cz-3.72,0,floor===2?"二 樓":"三 樓",floor===2?"修女喺度巡邏…":"唔好開電腦");
+  const PROP_FIT={desk:.85,mannequin:1.78,piano:1.3,"bookshelf-old":1.95,box:.9,chair:.92,
+    table:.78,computer:.62,skeleton:1.75,laptop:.5};
   rooms.forEach((r,i)=>{
     const north=i<4,rx=-24+(i%4)*16,rz=cz+(north?-14:14),wz=cz+(north?-4:4);
-    wall(rx-5.5,wz,5,.45,0x46525f);wall(rx+5.5,wz,5,.45,0x46525f);
-    if(i%4)wall(rx-8,rz,.45,20,0x46525f);
+    const face=north?0:Math.PI,dir=north?-1:1; // dir: 房深處方向
+    const bz=cz+dir*23.72; // 後牆內面
+    // 走廊牆：門洞正中 rx，闊 2.1（門葉 1.98 + 門框），兩邊牆段貼門框
+    wall(rx-4.525,wz,6.95,.45,0x46525f);wall(rx+4.525,wz,6.95,.45,0x46525f);
+    // 門楣：門頂 2.2 至天花 3.4 封實（純視覺，唔加碰撞擋門）
+    box(scene,rx,2.8,wz,2.1,1.2,.45,mat(0x46525f,.95),false);
+    // 護牆板（走廊面，避開門洞）
+    [-4.525,4.525].forEach(off=>box(scene,rx+off,.55,wz-dir*.26,6.95,1.1,.07,mat(0x33413a,.95),false));
+    if(i%4)wall(rx-8,rz,.45,20,0x46525f); // 房間間隔牆（走廊牆至後牆，唔穿走廊）
     const door=makeDoor(rx,wz,"x",r.name,{swing:north?-1:1,lock:r.lock||null});
     door.floor=floor;door.electronic=!!r.electronic;
-    sign(rx,2.75,wz+(north?.35:-.35),north?0:Math.PI,r.name,floor+" 樓");
-    // 房內簡單傢俬（重用模型，唔複製重資產）
-    addProp(r.prop||"desk",rx-3,0,rz+(north?-3:3),north?0:Math.PI,1,"h",{shadow:false});
-    addProp("bookshelf-old",rx+4.5,0,rz+(north?-7:7),north?0:Math.PI,1.9,"h",{shadow:false});
-    addProp("ceiling-lamp",rx,3.25,rz,0,1.3,"w",{tiltX:Math.PI,emissive:0xffd9a0,emissiveIntensity:.8,emissiveWhiteOnly:true,shadow:false});
+    // 房牌闊 2.0 同門同寬，貼門楣走廊面
+    signBoard(rx,2.72,wz-dir*.3,north?0:Math.PI,2.0,.5,(g,w,h)=>{
+      g.fillStyle="#160a0c";g.fillRect(0,0,w,h);g.strokeStyle="#d9a441";g.lineWidth=6;g.strokeRect(5,5,w-10,h-10);
+      g.fillStyle="#ffd76a";g.font="bold 58px sans-serif";g.textAlign="center";
+      g.fillText(r.name,w/2,h/2+6);
+      g.font="30px sans-serif";g.fillStyle="#ffb3ab";g.fillText(floor+" 樓",w/2,h/2+44);},0x5d2a24);
+    // 房內地毯 + 黑板貼後牆 + 窗貼後牆（跟地面房比例）
+    addProp("rug",rx,.035,rz,i%2?Math.PI/2:0,4.6,"w",{tint:floor===2?0x5d3a4a:0x2c4a5e,shadow:false,fallbackColor:0x333333});
+    addProp("chalkboard",rx,.92,bz,north?Math.PI:0,1.9,"h",
+      {tint:0xe8f0e8,fallbackColor:0x1d3329,shadow:false,fbW:6.4,fbD:.18});
+    const chalk=canvasTex(512,128,(g)=>{g.fillStyle="#1d3329";g.fillRect(0,0,512,128);
+      g.fillStyle="rgba(230,240,235,.85)";g.font="34px sans-serif";g.fillText(r.name+" · 唔好夜晚返嚟",26,54);
+      g.font="24px sans-serif";g.fillStyle="rgba(230,240,235,.55)";g.fillText("修女喺走廊，唔好出聲…",26,96);});
+    const bp=new THREE.Mesh(new THREE.PlaneGeometry(6.7,1.68),new THREE.MeshBasicMaterial({map:chalk}));
+    bp.position.set(rx,1.87,bz-dir*.14);if(!north)bp.rotation.y=Math.PI;scene.add(bp);
+    addProp("window-old",rx+4.8,1.02,bz-dir*.16,north?0:Math.PI,1.62,"h",
+      {tint:0xcfd8dc,fallbackColor:0x39434e,shadow:false,fbW:1.3,fbD:.16});
+    addProp("clock",rx-4.8,2.42,bz-dir*.14,north?0:Math.PI,.64,"h",
+      {tiltX:Math.PI/2,tint:0xf0ece2,fallbackColor:0xd8d2c0,shadow:false,fbW:.64,fbD:.08});
+    // 書櫃貼後牆兩角（背貼牆，碰撞跟真尺寸）
+    [-6.4,6.4].forEach(off=>{
+      addProp("bookshelf-old",rx+off,0,bz-dir*.3,face,1.95,"h",
+        {tint:0xd8c8b0,fallbackColor:0x4a3826,shadow:false});
+      colliders.push({minX:rx+off-.65,maxX:rx+off+.65,
+        minZ:Math.min(bz-dir*.3,bz)-.05,maxZ:Math.max(bz-dir*.3,bz)+.05});
+    });
+    // 主傢俬（房身份）放深處偏側，唔擋門口中線；尺寸跟 PROP_FIT 正常比例
+    const mainZ=rz+dir*4.5;
+    if(r.prop&&r.prop!=="desk"){
+      addProp(r.prop,rx-3.6,0,mainZ,face,PROP_FIT[r.prop]||1,"h",{shadow:false});
+      colliders.push({minX:rx-4.3,maxX:rx-2.9,minZ:mainZ-.6,maxZ:mainZ+.6});
+    }
+    if(r.pc){ // 電腦枱：枱+電腦，唔浮空
+      addProp("table",rx-3.6,0,mainZ,face,.78,"h",{shadow:false});
+      addProp("computer",rx-3.6,.79,mainZ,face,.62,"w",{emissive:0x1c5e3a,emissiveIntensity:1,shadow:false});
+      colliders.push({minX:rx-4.6,maxX:rx-2.6,minZ:mainZ-.55,maxZ:mainZ+.55});
+    }
+    if(r.safe)addProp("box",rx+3.6,0,mainZ,0,1.1,"h",{tint:0x2c343c,fallbackColor:0x2c343c,shadow:false});
+    // 學生枱椅 2x2（枱連椅模型 .85m，避開門口中央通道 x=rx±1.4）
+    [-2.7,2.7].forEach(off=>[-5,-1.5,2.2,5.9].forEach(dz=>{
+      const dx2=rx+off,dz2=rz+dir*dz;
+      addProp(Math.abs(Math.round(dx2*3+dz2*5))%2?"desk":"desk2",dx2,0,dz2,
+        face+(Math.abs(Math.round(dx2*3+dz2*5))%2?-.75:Math.PI),.85,"h",
+        {tint:0xe6ded2,shadow:false});
+      colliders.push({minX:dx2-.5,maxX:dx2+.5,minZ:dz2-.54,maxZ:dz2+.54});
+    }));
+    // 老師枱貼黑板前偏側
+    addProp("table",rx+3.4,0,bz-dir*2.2,face,.78,"h",{shadow:false});
+    colliders.push({minX:rx+2.4,maxX:rx+4.4,minZ:bz-dir*2.2-.55,maxZ:bz-dir*2.2+.55});
+    addProp("ceiling-lamp",rx,3.28,rz,0,1.45,"w",
+      {tiltX:Math.PI,emissive:0xffd9a0,emissiveIntensity:.8,emissiveWhiteOnly:true,shadow:false,fallbackColor:0xdfe8ee,fbH:.12});
     if(i%2===0){const pl=new THREE.PointLight(0xffc98a,3.2,13,1.8);pl.position.set(rx,2.8,rz);scene.add(pl);flickerLights.push({light:pl,base:3.2,seed:floor*10+i});}
-    if(r.pc)addProp("computer",rx,0.79,rz+(north?-5:5),north?0:Math.PI,.7,"w",{emissive:0x1c5e3a,emissiveIntensity:1,shadow:false});
-    if(r.safe)addProp("box",rx+3,0,rz-5,0,1.1,"h",{tint:0x2c343c,fallbackColor:0x2c343c});
   });
-  sign(0,2.9,cz-3.6,0,floor===2?"二 樓":"三 樓",floor===2?"修女喺度巡邏…":"唔好開電腦");
+  // 樓梯：模型貼走廊端牆邊（唔擋走廊中線/傳送點），牌貼牆
   [-28,28].forEach(x=>{
-    addProp("staircase",x+(x<0?1.2:-1.2),0,cz+(x<0?-3:3),Math.PI/2,2.3,"w",{shadow:false,fallbackColor:0x5d4a33});
-    sign(x,2.7,cz+3.6,Math.PI,"樓 梯","撳互動上落");
+    const sz=cz+(x<0?-2.9:2.9);
+    addProp("staircase",x+(x<0?-.9:.9),0,sz,Math.PI/2,2.3,"w",{shadow:false,fallbackColor:0x5d4a33});
+    colliders.push({minX:x+(x<0?-2.1:.1),maxX:x+(x<0?-.1:2.1),minZ:sz-1.15,maxZ:sz+1.15});
+    sign(x,2.7,cz+(x<0?-3.72:3.72),x<0?0:Math.PI,"樓 梯","撳互動上落");
   });
 }
 function buildCity(){
