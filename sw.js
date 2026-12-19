@@ -1,7 +1,7 @@
-/* 夜校 Night School service worker v14
+/* 夜校 Night School service worker v15
    index: network-first（永遠拎最新版，唔卡舊版）；assets/模型/icon: cache-first（第二次開快好多）。
    改版時 bump CACHE 名，舊 cache 自動清。 */
-const CACHE = "night-school-v14";
+const CACHE = "night-school-v15";
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys =>
