@@ -1,1 +1,263 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>夜校 Night School</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="game"></div>
 
+<div id="grain"></div>
+<div id="hideSlats"></div>
+<div id="crawlOverlay">爬 緊 通 風 管 …</div>
+<div id="hud" class="hidden">
+  <div id="darkVignette"></div><div id="vignette"></div><div id="nightTint"></div><div id="cross"></div>
+  <div class="hud-top">
+    <div class="hud-box" id="hudKeys"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd76a" stroke-width="2"><circle cx="8" cy="15" r="5"/><path d="M11.5 11.5 21 2M16 7l3.5 3.5M13 10l2.5 2.5"/></svg><span id="keySlots"><i></i><i></i><i></i><i></i><i></i></span><span id="keyCount">0/5</span></div>
+    <div class="hud-box student" id="hudRole">學生 · 逃出去</div>
+    <div class="hud-box" id="hudCoins"><svg class="coin-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#d9a441" stroke="#8a6408" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffe89a" stroke-width="1.6"/></svg><span id="coinNum">0</span></div>
+  </div>
+  <div id="objective">由校門入學校，搵齊 5 條鎖匙</div>
+  <div id="timerBox">10:00</div>
+  <div id="questList"></div>
+  <div id="carryBox"></div>
+  <div id="detectWrap"><div class="eye">佢 望 緊 你</div><div id="detectBar"><i id="detectFill"></i></div></div>
+  <div id="hudPlayers"></div>
+  <button id="interactPrompt" class="hidden"></button>
+  <div id="bigMsg"></div>
+  <div id="tutHint" class="hidden"></div>
+  <div id="meters">
+    <div class="mlabel"><span>電筒電量</span><span id="batPct">100%</span></div>
+    <div class="meter"><i id="batFill" style="width:100%"></i></div>
+    <div class="mlabel"><span>體力</span><span></span></div>
+    <div class="meter" style="margin-bottom:5px"><i id="stamFill" style="width:100%"></i></div>
+    <div class="mlabel"><span>你嘅聲音</span><span id="noiseLabel">安靜</span></div>
+  </div>
+  <div id="hint">WASD 移動 · 拖動望四周 · Shift 跑（好嘈）· C 蹲低靜行 · E 互動 · F 電筒</div>
+  <div id="joy"><div id="joyKnob"></div></div>
+  <button class="tbtn" id="btnRun">跑</button>
+  <button class="tbtn" id="btnTorch">電筒</button>
+  <button class="tbtn" id="btnCrouch">蹲低</button>
+  <button class="tbtn" id="btnInteract">互動</button>
+  <button class="tbtn" id="btnAttack">攻擊</button>
+  <button class="tbtn" id="btnDrop">放低</button>
+</div>
+<div id="clawSlash" aria-hidden="true"><svg viewBox="0 0 520 420"><g stroke="#ff2a22" stroke-width="17" stroke-linecap="round" fill="none"><path d="M120 30 Q190 200 130 390"/><path d="M250 16 Q330 200 262 404"/><path d="M382 30 Q452 200 392 390"/></g><g stroke="#ffd7d4" stroke-width="5" stroke-linecap="round" fill="none"><path d="M120 30 Q190 200 130 390"/><path d="M250 16 Q330 200 262 404"/><path d="M382 30 Q452 200 392 390"/></g></svg></div>
+
+<div id="scare" aria-hidden="true">
+  <div class="scare-face">
+  <img id="scareImg" alt="" class="hidden">
+  <svg id="scareSvg" viewBox="0 0 520 560" role="img" aria-label="長臂校長貼面 jumpscare">
+    <path d="M58 150 Q6 330 42 528" stroke="#2745a8" stroke-width="46" fill="none" stroke-linecap="round"/>
+    <path d="M462 150 Q514 330 478 528" stroke="#2745a8" stroke-width="46" fill="none" stroke-linecap="round"/>
+    <circle cx="44" cy="532" r="30" fill="#ffd23c"/><circle cx="476" cy="532" r="30" fill="#ffd23c"/>
+    <ellipse cx="260" cy="252" rx="158" ry="226" fill="#2f55c4"/>
+    <ellipse cx="260" cy="252" rx="158" ry="226" fill="none" stroke="#12265e" stroke-width="7"/>
+    <ellipse cx="260" cy="300" rx="112" ry="158" fill="#f4e7c8"/>
+    <ellipse cx="196" cy="190" rx="43" ry="62" fill="#fff"/>
+    <ellipse cx="324" cy="190" rx="43" ry="62" fill="#fff"/>
+    <ellipse cx="196" cy="202" rx="19" ry="34" fill="#050505"/>
+    <ellipse cx="324" cy="202" rx="19" ry="34" fill="#050505"/>
+    <circle cx="196" cy="210" r="6" fill="#ff1a1a"/><circle cx="324" cy="210" r="6" fill="#ff1a1a"/>
+    <path d="M132 292 Q260 438 388 292 Q372 404 260 420 Q148 404 132 292Z" fill="#160505"/>
+    <path d="M150 306 l18 34 l18-30 l18 34 l18-30 l18 34 l18-30 l18 34 l18-30 l18 34 l18-30 l18 34 l16-26" stroke="#fff8e6" stroke-width="9" fill="none" stroke-linejoin="round"/>
+    <path d="M176 398 l16-26 l16 24 l16-26 l16 24 l16-26 l16 24 l16-26 l16 24 l16-26" stroke="#e8dfc8" stroke-width="7" fill="none" stroke-linejoin="round"/>
+    <path d="M260 478 L196 446 L196 510Z M260 478 L324 446 L324 510Z" fill="#d92b31"/>
+    <circle cx="260" cy="478" r="17" fill="#8f141b"/>
+  </svg>
+  </div>
+  <div class="scare-flash"></div>
+  <div class="scare-glitch"></div>
+</div>
+
+<div id="cine" class="hidden">
+  <div class="cine-bar top"></div><div class="cine-bar bottom"></div>
+  <div id="cineCaption"></div>
+  <div id="cineProg"><i id="cineProgFill"></i></div>
+  <button id="btnSkipCine">跳過 ▸▸</button>
+  <div id="cineFade"></div>
+</div>
+
+
+<!-- 登入閘門：未登入唔入得主頁 -->
+<div class="screen" id="authScr">
+  <div class="auth-fog" aria-hidden="true"></div>
+  <form class="auth-panel" id="authForm" novalidate>
+    <svg class="auth-claws" viewBox="0 0 86 118" aria-hidden="true"><path d="M14 4 Q24 58 10 114" stroke="#c1272d" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M42 2 Q52 58 38 116" stroke="#a3161e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M70 4 Q78 56 66 112" stroke="#7d1016" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+    <div class="auth-head">
+      <svg class="auth-person" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21.4c.9-4.5 4.3-6.8 8.4-6.8s7.5 2.3 8.4 6.8c.1.6-.4 1.1-1 1.1H4.6c-.6 0-1.1-.5-1-1.1Z"/></svg>
+      <div class="auth-div" aria-hidden="true"></div>
+      <div>
+        <div class="auth-title"><span class="blood">夜校</span>帳戶</div>
+        <div class="auth-sub">登入 / 註冊 · <span class="r">佢已經記住你個名</span></div>
+      </div>
+    </div>
+    <div class="auth-fields">
+      <input type="text" id="authId" placeholder="Email 或用戶名" autocomplete="username" maxlength="40" aria-label="Email 或用戶名">
+      <div class="auth-pw">
+        <input type="password" id="authPw" placeholder="密碼" autocomplete="current-password" maxlength="64" aria-label="密碼">
+        <button type="button" id="btnEye" class="off" aria-label="顯示密碼" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.2 12 5.2 21.5 12 21.5 12 18 18.8 12 18.8 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="slash" d="M4 4l16 16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="auth-meta">
+      <div class="auth-terms">* 註冊即代表你接受《夜校》<b>校規</b>，同埋夜晚聽到腳步聲唔准回頭。</div>
+      <button type="button" id="btnForgot">忘記密碼？</button>
+    </div>
+    <div class="auth-msg" id="authMsg" role="alert"></div>
+    <div class="auth-btns">
+      <button type="submit" class="btn btn-blue" id="btnLogin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/><path d="M3 12h12M11 7l5 5-5 5"/></svg><span>登入</span></button>
+      <button type="button" class="btn btn-gold" id="btnSignup"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="10" cy="7.6" r="4.2"/><path d="M2.2 21c.8-4.3 4-6.5 7.8-6.5 2 0 3.8.6 5.1 1.9L13.4 18c-.9-.7-2-1-3.4-1-2.7 0-4.9 1.5-5.5 4Z"/><path d="M18.6 14.6v3.2h3.2v2.4h-3.2v3.2h-2.4v-3.2h-3.2v-2.4h3.2v-3.2Z"/></svg><span>註冊</span></button>
+    </div>
+    <p class="auth-creep">帳戶會記住你嘅<span class="r">金幣、角色同電筒</span>。<br>密碼唔好話俾長臂校長知。</p>
+  </form>
+</div>
+<script src="js/auth-gate.js"></script>
+
+<!-- MENU -->
+<div class="screen hidden" id="menuScr">
+  <div class="menu-wrap">
+    <header class="hero">
+      <div class="eyebrow">深 夜 校 園 · 逃 生 遊 戲</div>
+      <h1>夜校<span class="en">NIGHT SCHOOL</span></h1>
+      <p class="tagline">Piggy 式逃生：<b>14 間房</b>、彩色鎖匙、士巴拿、木板、鎚、密碼紙，逐步解開逃生門 —<br>但<span class="r">長臂校長</span>會推門入嚟捉你，掂到唔算，要佢<b>揮爪打中</b>先捉到。<br>單人有 AI 隊友；多人最多 <b>12 人</b>，隨機 1–2 個做校長。</p>
+      <div class="preview">
+        <img id="menuPreview" alt="你嘅角色模型預覽">
+        <div>
+          <div class="who">你嘅角色</div>
+          <div class="nm" id="menuSkinName">學生</div>
+          <button id="btnHeroShop">換角色 / 解鎖新皮膚 →</button>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-ghost btn-small" id="btnCine">▶ 故事開場</button>
+        <button class="btn btn-ghost btn-small" id="btnHow">新手教學</button>
+      </div>
+    </header>
+    <section class="panel menu-panel">
+      <div class="account-bar">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21.4c.9-4.5 4.3-6.8 8.4-6.8s7.5 2.3 8.4 6.8c.1.6-.4 1.1-1 1.1H4.6c-.6 0-1.1-.5-1-1.1Z"/></svg>
+        <div class="who"><div class="lab">已 登 入 帳 戶</div><div class="nm" id="accountName">—</div></div>
+        <button class="btn btn-main" id="btnLogout">登出</button>
+      </div>
+      <label class="f" for="nameIn">你嘅名</label>
+      <input type="text" id="nameIn" maxlength="12" placeholder="例如：阿明" autocomplete="off">
+      <button class="btn btn-main" id="btnSolo">單人模式 · 入校探險</button>
+      <button class="btn btn-ghost" id="btnBotsToggle">AI 隊友：開（2 個同學一齊搵鎖匙）</button>
+      <div class="divider">多 人 連 線 · 最 多 12 人</div>
+      <label class="f" for="roomIn">房間號（同朋友入同一個號）</label>
+      <div class="row">
+        <input type="text" id="roomIn" maxlength="6" placeholder="房間號" autocomplete="off" style="text-transform:uppercase;text-align:center;letter-spacing:.3em;font-weight:900">
+        <button class="btn btn-ghost" id="btnDice" style="margin-top:0;flex:0 0 92px">隨機號</button>
+      </div>
+      <div class="row">
+        <button class="btn btn-gold" id="btnCreate">建立房間</button>
+        <button class="btn btn-ghost" id="btnJoin">加入房間</button>
+      </div>
+      <div class="coins-bar"><span>金幣</span><span id="menuCoins">0</span></div>
+      <button class="btn btn-ghost" id="btnShop">商店 · 解鎖角色同電筒</button>
+      <div class="status" id="fbStatus">連線狀態檢查中…</div>
+      <div class="status" id="modelStatus">3D 模型載入中…</div>
+      <div class="status" id="qualityStatus">畫質：自動（ACES 色調 · 軟陰影 · 環境光，FPS 低自動降級，學校電腦都行）</div>
+      <p class="credits">3D 模型：Kenney（kenney.nl）CC0 模型包（Mini Characters / Building / Furniture / Graveyard / Nature / City Roads）<br>Sketchfab 原版模型（CC 授權）：「School Desk」by barism09（CC BY）、「Chinese High School Desk Chair」by renderedbyzhai、「Skeleton」by diegoluga、「Wheel Chair」by Mohamed_Zain、「Saloon Piano」by addddy（CC BY-NC）、「CCTV Camera」by Smoggybeard、「Medkit」by bumstrum、「Crowbar」by SuperiorOne、「H4n Pro Audio Recorder」by Lillya、「1980s Walky Talky」by sketchgod<br>長臂校長：玩家提供嘅 rigged 3D 模型（idle／walk／run／attack 動作）</p>
+    </section>
+  </div>
+</div>
+
+<!-- SHOP -->
+<div class="screen hidden" id="shopScr">
+  <div class="panel" style="width:min(560px,100%)">
+    <div class="shop-head">
+      <div><h2>商店</h2><p class="sub" style="margin:0">贏一局 +100 · 拎鎖匙 +20 · 捉到人 +30</p></div>
+      <div class="coins-bar"><span>金幣</span><span id="shopCoins">0</span></div>
+    </div>
+    <div class="sec-t">角色皮膚（真模型預覽）</div>
+    <div class="shop-grid" id="skinGrid"></div>
+    <div class="sec-t">電筒光色</div>
+    <div class="shop-grid" id="torchGrid"></div>
+    <button class="btn btn-ghost" id="btnShopBack">返主選單</button>
+  </div>
+</div>
+
+<!-- TUTORIAL -->
+<div class="screen hidden" id="tutScr">
+  <div class="panel tut-panel">
+    <div class="tut-kicker" id="tutKicker">新 手 教 學 · 1 / 6</div>
+    <div class="tut-icon" id="tutIcon"></div>
+    <h2 id="tutTitle"></h2>
+    <p class="tut-body" id="tutBody"></p>
+    <div class="tut-dots" id="tutDots"></div>
+    <div class="tut-nav">
+      <button class="btn btn-ghost" id="btnTutBack">上一步</button>
+      <button class="btn btn-main" id="btnTutNext" style="font-size:16px;padding:14px">下一步</button>
+    </div>
+    <button class="tut-skip" id="btnTutSkip">跳過教學</button>
+  </div>
+</div>
+
+<!-- LOBBY -->
+<div class="screen hidden" id="lobbyScr">
+  <div class="panel">
+    <h2 style="text-align:center">Piggy 大堂 · <span id="lobbyCount">1 / 12</span></h2>
+    <p class="sub" style="text-align:center">將房間號俾朋友，最多 12 人一齊玩。撳「準備」話俾房主知你 ready。<br>開局隨機抽校長（8 人或以上自動 2 個校長），其餘人合作解鎖逃生門；限時 10 分鐘。</p>
+    <div class="roomcode" id="lobbyCode">----</div>
+    <ul class="plist" id="lobbyList"></ul>
+    <button class="btn btn-gold" id="btnReady">準備 Ready</button>
+    <select class="boss-sel hidden" id="bossCountSel" aria-label="校長數量">
+      <option value="auto">校長數量：自動（8 人或以上 = 2 個）</option>
+      <option value="1">校長數量：1 個</option>
+      <option value="2">校長數量：2 個</option>
+    </select>
+    <button class="btn btn-main hidden" id="btnStart">開始遊戲（隨機抽校長）</button>
+    <p class="sub hidden" id="lobbyWait" style="text-align:center">等房主開始遊戲…</p>
+    <button class="btn btn-ghost" id="btnLeave">離開房間</button>
+  </div>
+</div>
+
+<!-- END -->
+<div class="screen hidden" id="endScr">
+  <div class="panel">
+    <img id="endImg" alt="">
+    <h2 id="endTitle" style="text-align:center">成功逃走！</h2>
+    <p class="sub" id="endDesc" style="text-align:center"></p>
+    <div class="earn" id="endEarn"></div>
+    <button class="btn btn-main" id="btnAgain">再玩一局</button>
+    <button class="btn btn-gold" id="btnEndShop">去商店解鎖新嘢</button>
+    <button class="btn btn-ghost" id="btnEndMenu">返主選單</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="errBox"></div>
+<script src="js/vendor/three.bundle.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/save-auth.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/models.js"></script>
+<script src="js/map.js"></script>
+<script src="js/items.js"></script>
+<script src="js/build-school.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/game-state.js"></script>
+<script src="js/player.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/boss-attack.js"></script>
+<script src="js/viewmodel.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/solo.js"></script>
+<script src="js/boss.js"></script>
+<script src="js/main-loop.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/multiplayer.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
