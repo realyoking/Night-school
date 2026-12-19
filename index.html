@@ -7,6 +7,27 @@
 <link rel="icon" href="data:,">
 <title>夜校 Night School</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preload" href="assets/three.min.js" as="script">
+<link rel="preload" href="assets/key-art.jpg" as="image">
+<link rel="preload" href="assets/icons/coin.png" as="image">
+<link rel="preload" href="assets/icons/play.png" as="image">
+<script>
+/* v13：Firebase SDK 一開頁就平行下載（async=false 保證執行次序），唔好等撳登入先逐個串行載 */
+window.__nsFbScripts=(function(){
+  var urls=["https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
+            "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
+            "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"];
+  return Promise.all(urls.map(function(src){return new Promise(function(res,rej){
+    var sc=document.createElement("script");sc.src=src;sc.async=false;
+    var t=setTimeout(function(){rej(new Error("timeout"));},12000);
+    sc.onload=function(){clearTimeout(t);res();};
+    sc.onerror=function(){clearTimeout(t);rej(new Error("load failed"));};
+    document.head.appendChild(sc);
+  });}));
+  window.__nsFbScripts.catch(function(){}); // 失敗由 ensureFirebase 出警告，唔好 unhandled
+})();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070608;--ink:#f0e9dc;--mut:#b8a894;--red:#c1272d;--red2:#ff4438;--gold:#d9a441;--gold2:#ffd76a;--plate:rgba(12,9,10,.82);--line:rgba(217,164,65,.35);--green:#4dff88}
@@ -94,10 +115,10 @@ kbd{background:#241a12;border:1px solid rgba(217,164,65,.5);border-bottom-width:
 .roomcode{font-size:38px;font-weight:900;letter-spacing:.35em;text-align:center;color:var(--gold2);background:rgba(0,0,0,.55);border:1px dashed var(--gold);border-radius:13px;padding:12px 0 12px .35em;margin:12px 0;font-family:"Noto Serif TC","Songti TC","PMingLiU","Microsoft JhengHei",serif}
 #endImg{width:150px;height:150px;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.8))}
 .earn{text-align:center;font-size:17px;font-weight:900;color:var(--gold2);margin:10px 0}
-#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-90px);z-index:60;background:rgba(14,8,9,.95);border:1px solid var(--gold);color:#fff;padding:11px 18px;font-weight:700;font-size:14.5px;transition:transform .3s;max-width:92vw;text-align:center;pointer-events:none;box-shadow:0 14px 40px rgba(0,0,0,.7)}
-#toast.show{transform:translateX(-50%) translateY(0)}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-16px);opacity:0;z-index:60;background:rgba(14,8,9,.95);border:1px solid var(--gold);color:#fff;padding:11px 18px;font-weight:700;font-size:14.5px;transition:transform .3s,opacity .3s;max-width:92vw;text-align:center;pointer-events:none;box-shadow:0 14px 40px rgba(0,0,0,.7)}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 /* 載入失敗通知橫額：邊部分（模型/Firebase/引擎）載入唔到，一眼睇到 */
-#netBanner{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;width:min(680px,94vw);background:rgba(58,13,13,.96);border:1.5px solid #ff6a55;border-radius:12px;color:#ffe9e4;padding:12px 44px 12px 14px;font-size:14px;font-weight:700;line-height:1.6;box-shadow:0 16px 44px rgba(0,0,0,.8)}
+#netBanner{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));max-height:32dvh;overflow-y:auto;transform:translateX(-50%);z-index:95;width:min(680px,94vw);background:rgba(58,13,13,.96);border:1.5px solid #ff6a55;border-radius:12px;color:#ffe9e4;padding:12px 44px 12px 14px;font-size:14px;font-weight:700;line-height:1.6;box-shadow:0 16px 44px rgba(0,0,0,.8)}
 #netBannerMsgs div+div{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.18)}
 #netBannerClose{position:absolute;top:6px;right:6px;min-height:36px;min-width:36px;border:0;border-radius:9px;background:rgba(255,255,255,.14);color:#fff;font-weight:900;font-size:15px}
 /* HUD */
@@ -380,7 +401,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 <div id="hud" class="hidden">
   <div id="darkVignette"></div><div id="vignette"></div><div id="nightTint"></div><div id="cross"></div>
   <div class="hud-top">
-    <div class="hud-box" id="hudKeys"><img class="ic-hud" src="assets/icons/key.png" alt="鎖匙"><span id="keySlots"><i></i><i></i><i></i><i></i><i></i></span><span id="keyCount">0/5</span></div>
+    <div class="hud-box" id="hudKeys"><img loading="lazy" decoding="async" class="ic-hud" src="assets/icons/key.png" alt="鎖匙"><span id="keySlots"><i></i><i></i><i></i><i></i><i></i></span><span id="keyCount">0/5</span></div>
     <div class="hud-box student" id="hudRole">學生 · 逃出去</div>
     <div class="hud-box" id="hudCoins"><img class="ic-hud" src="assets/icons/coin.png" alt="金幣"><span id="coinNum">0</span></div>
   </div>
@@ -481,10 +502,28 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   </form>
 </div>
 <script>
-/* 閘門先行：有登入 session 就直入主頁，冇就停喺登入畫面（主程式會再驗證） */
+/* 閘門先行（v13）：登入卡即刻可撳——主程式未載完就排隊，載完自動執行，唔好撳咗冇反應等十幾秒 */
 (function(){try{
+  window.__nsPendingAuth=null;
+  function queue(isSignup){
+    var id=document.getElementById("authId").value.trim(),pw=document.getElementById("authPw").value;
+    var m=document.getElementById("authMsg");
+    function msg(t){m.textContent=t;m.className="auth-msg show err";}
+    if(!id){msg("入咗你個 Email 或者用戶名先，校長要點名。");return;}
+    if(!pw){msg("入埋密碼先。");return;}
+    if(window.__nsDoAuth){window.__nsDoAuth(isSignup);return;}
+    window.__nsPendingAuth=isSignup;
+    var btn=document.getElementById(isSignup?"btnSignup":"btnLogin");
+    var lab=btn&&btn.querySelector("span");if(lab)lab.textContent=isSignup?"註冊緊…":"登入緊…";
+    if(btn)btn.disabled=true;
+    m.textContent="連接緊…";m.className="auth-msg show info";
+  }
   var f=document.getElementById("authForm");
-  if(f)f.addEventListener("submit",function(e){e.preventDefault();});
+  if(f)f.addEventListener("submit",function(e){e.preventDefault();queue(false);});
+  var bs=document.getElementById("btnSignup");
+  if(bs)bs.addEventListener("click",function(){queue(true);});
+  var eye=document.getElementById("btnEye");
+  if(eye)eye.addEventListener("click",function(){var pw=document.getElementById("authPw");pw.type=pw.type==="password"?"text":"password";});
   if(localStorage.getItem("nightSchoolSessionV1")){
     document.getElementById("authScr").classList.add("hidden");
     document.getElementById("menuScr").classList.remove("hidden");
@@ -505,7 +544,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
           <div id="onlineList"><div class="online-empty">連線中…</div></div>
         </div>
       </div>
-      <div class="lobby-coins"><img class="ic-coin" src="assets/icons/coin.png" alt="金幣"><span id="menuCoins">0</span></div>
+      <div class="lobby-coins"><img decoding="async" class="ic-coin" src="assets/icons/coin.png" alt="金幣"><span id="menuCoins">0</span></div>
     </div>
     <div class="lobby-mid">
       <div class="lobby-center">
@@ -518,13 +557,13 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
     </div>
     <div id="lobbyHint">WASD／搖桿行路 · 拖動轉鏡頭 · Shift 跑</div>
     <div class="lobby-bottom">
-      <button id="btnPlay" type="button"><img class="ic-play" src="assets/icons/play.png" alt="Play">開始遊戲 Play</button>
+      <button id="btnPlay" type="button"><img decoding="async" class="ic-play" src="assets/icons/play.png" alt="Play">開始遊戲 Play</button>
       <div class="icon-row">
-        <button class="icon-btn" id="btnInv" type="button"><img class="ic-img" src="assets/icons/backpack.png" alt="背包">背包</button>
-        <button class="icon-btn" id="btnHeroShop" type="button"><img class="ic-img" src="assets/icons/character.png" alt="角色">角色</button>
-        <button class="icon-btn" id="btnTasks" type="button"><img class="ic-img" src="assets/icons/task.png" alt="任務">任務</button>
-        <button class="icon-btn" id="btnShop" type="button"><img class="ic-img" src="assets/icons/shop.png" alt="商店">商店</button>
-        <button class="icon-btn" id="btnSettings" type="button"><img class="ic-img" src="assets/icons/settings.png" alt="設定">設定</button>
+        <button class="icon-btn" id="btnInv" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/backpack.png" alt="背包">背包</button>
+        <button class="icon-btn" id="btnHeroShop" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/character.png" alt="角色">角色</button>
+        <button class="icon-btn" id="btnTasks" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/task.png" alt="任務">任務</button>
+        <button class="icon-btn" id="btnShop" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/shop.png" alt="商店">商店</button>
+        <button class="icon-btn" id="btnSettings" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/settings.png" alt="設定">設定</button>
       </div>
     </div>
   </div>
@@ -538,11 +577,11 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
     <h2>今晚點玩？</h2>
     <div class="mode-grid">
       <button class="mode-card mode-solo" id="btnModeSolo" type="button">
-        <img class="mode-ic" src="assets/icons/moon.png" alt="單人模式"><span class="big">單人模式</span>
+        <img decoding="async" class="mode-ic" src="assets/icons/moon.png" alt="單人模式"><span class="big">單人模式</span>
         <span class="desc">AI 校長巡邏追殺你，AI 隊友幫手搵鎖匙。一個人都要逃出去。</span>
       </button>
       <button class="mode-card mode-friends" id="btnModeFriends" type="button">
-        <img class="mode-ic" src="assets/icons/friends.png" alt="同朋友玩"><span class="big">同朋友玩</span>
+        <img decoding="async" class="mode-ic" src="assets/icons/friends.png" alt="同朋友玩"><span class="big">同朋友玩</span>
         <span class="desc">最多 12 人，隨機 1–2 個做校長。開房出代碼，入房後邀請在線玩家。</span>
       </button>
     </div>
@@ -555,15 +594,15 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   <div class="ns-card">
     <button class="ns-close" id="btnFriendsClose" type="button" aria-label="閂">✕</button>
     <div class="eyebrow">多 人 連 線 · 最 多 12 人</div>
-    <h2><img class="ic-sm" src="assets/icons/friends.png" alt="同朋友玩">同朋友玩</h2>
+    <h2><img loading="lazy" decoding="async" class="ic-sm" src="assets/icons/friends.png" alt="同朋友玩">同朋友玩</h2>
     <label class="f" for="roomIn">房間號（同朋友入同一個號）</label>
     <div class="row">
       <input type="text" id="roomIn" maxlength="6" placeholder="房間號" autocomplete="off" style="text-transform:uppercase;text-align:center;letter-spacing:.3em;font-weight:900">
       <button class="btn btn-ghost" id="btnDice" style="margin-top:0;flex:0 0 92px">隨機號</button>
     </div>
     <div class="row">
-      <button class="btn btn-gold" id="btnCreate"><img class="ic-sm" src="assets/icons/door.png" alt="建立房間">建立房間</button>
-      <button class="btn btn-ghost" id="btnJoin"><img class="ic-sm" src="assets/icons/key.png" alt="加入房間">加入房間</button>
+      <button class="btn btn-gold" id="btnCreate"><img loading="lazy" decoding="async" class="ic-sm" src="assets/icons/door.png" alt="建立房間">建立房間</button>
+      <button class="btn btn-ghost" id="btnJoin"><img loading="lazy" decoding="async" class="ic-sm" src="assets/icons/key.png" alt="加入房間">加入房間</button>
     </div>
     <p class="sub" style="text-align:center">建立房間之後，喺房間大堂入面邀請在線玩家。</p>
   </div>
@@ -574,8 +613,8 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   <div class="ns-card">
     <button class="ns-close" id="btnInvClose" type="button" aria-label="閂">✕</button>
     <div class="eyebrow">背 包</div>
-    <h2><img class="ic-sm" src="assets/icons/backpack.png" alt="背包">我嘅嘢</h2>
-    <div class="coins-bar"><span><img class="ic-coin" src="assets/icons/coin.png" alt="金幣"> 金幣</span><span id="invCoins">0</span></div>
+    <h2><img loading="lazy" decoding="async" class="ic-sm" src="assets/icons/backpack.png" alt="背包">我嘅嘢</h2>
+    <div class="coins-bar"><span><img decoding="async" class="ic-coin" src="assets/icons/coin.png" alt="金幣"> 金幣</span><span id="invCoins">0</span></div>
     <div class="sec-t">已解鎖角色（撳裝備）</div>
     <div class="shop-grid" id="invSkinGrid"></div>
     <div class="sec-t">已解鎖電筒顏色（撳裝備）</div>
@@ -588,7 +627,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   <div class="ns-card">
     <button class="ns-close" id="btnTasksClose" type="button" aria-label="閂">✕</button>
     <div class="eyebrow">每 日 任 務</div>
-    <h2><img class="ic-sm" src="assets/icons/task.png" alt="每日任務">今日任務</h2>
+    <h2><img loading="lazy" decoding="async" class="ic-sm" src="assets/icons/task.png" alt="每日任務">今日任務</h2>
     <p class="sub">每日凌晨重置。完成撳「領取」，金幣即刻入帳。</p>
     <div id="taskList"></div>
   </div>
@@ -599,7 +638,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   <div class="ns-card">
     <button class="ns-close" id="btnSettingsClose" type="button" aria-label="閂">✕</button>
     <div class="eyebrow">設 定</div>
-    <h2><img class="ic-sm" src="assets/icons/settings.png" alt="設定">設定</h2>
+    <h2><img loading="lazy" decoding="async" class="ic-sm" src="assets/icons/settings.png" alt="設定">設定</h2>
     <label class="f" for="nameIn">你嘅名（遊戲入面顯示）</label>
     <input type="text" id="nameIn" maxlength="12" placeholder="例如：阿明" autocomplete="off">
     <div class="set-row"><span class="lab">畫質</span>
@@ -633,7 +672,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 <div class="ns-overlay hidden" id="inviteScr" role="dialog" aria-label="房間邀請" style="z-index:80">
   <div class="ns-card" style="width:min(440px,100%);text-align:center">
     <div class="eyebrow">房 間 邀 請</div>
-    <h2><img class="ic-sm" src="assets/icons/door.png" alt="房間邀請">有人邀請你</h2>
+    <h2><img loading="lazy" decoding="async" class="ic-sm" src="assets/icons/door.png" alt="房間邀請">有人邀請你</h2>
     <p class="sub" id="inviteText" style="font-size:16px;color:#f3e8d2">—</p>
     <div class="row">
       <button class="btn btn-gold" id="btnInviteAccept">接受入房</button>
@@ -646,8 +685,8 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 <div class="screen hidden" id="shopScr">
   <div class="panel" style="width:min(560px,100%)">
     <div class="shop-head">
-      <div><h2><img class="ic-sm" src="assets/icons/shop.png" alt="商店">商店</h2><p class="sub" style="margin:0">贏一局 +100 · 拎鎖匙 +20 · 捉到人 +30</p></div>
-      <div class="coins-bar"><span><img class="ic-coin" src="assets/icons/coin.png" alt="金幣"> 金幣</span><span id="shopCoins">0</span></div>
+      <div><h2><img loading="lazy" decoding="async" class="ic-sm" src="assets/icons/shop.png" alt="商店">商店</h2><p class="sub" style="margin:0">贏一局 +100 · 拎鎖匙 +20 · 捉到人 +30</p></div>
+      <div class="coins-bar"><span><img decoding="async" class="ic-coin" src="assets/icons/coin.png" alt="金幣"> 金幣</span><span id="shopCoins">0</span></div>
     </div>
     <div class="sec-t">角色皮膚（真模型預覽）</div>
     <div class="shop-grid" id="skinGrid"></div>
@@ -789,7 +828,7 @@ function cloudSaveNow(){
     tutDone:!!save.tutDone,playedOnce:!!save.playedOnce,quality:save.quality||"auto",sound:save.sound!==false,daily:save.daily||{date:"",solo:0,escape:0,keys:0,claimed:{}},updatedAt:Date.now()
   }).catch(()=>{});}catch(e){}
 }
-function persist(){try{
+function persist(){try{if(currentAccount&&currentAccount.uid)cacheCloudSave(currentAccount.uid,save);
   if(currentAccount&&!currentAccount.uid){const accs=loadAccounts();if(accs[currentAccount.key]){accs[currentAccount.key].save=JSON.parse(JSON.stringify(save));saveAccounts(accs);}}
   else localStorage.setItem("nightSchoolSaveV1",JSON.stringify(save));
   if(currentAccount&&currentAccount.uid){clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(cloudSaveNow,700);}
@@ -798,7 +837,7 @@ function skinOf(id){return SKINS.find(s=>s.id===id)||SKINS[0];}
 function torchOf(id){return TORCHES.find(t=>t.id===id)||TORCHES[0];}
 const $=id=>document.getElementById(id);
 let toastTimer=null;
-function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3200);}
+function toast(msg,ms){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),ms||3000);}
 
 /* ================= 帳戶系統（登入閘門） =================
    主路：Firebase Auth Email/Password（用戶名映射做
@@ -850,7 +889,7 @@ function enterHome(welcome){
   $("authScr").classList.add("hidden");
   showScr("menuScr");
   applySaveToUI();
-  if(welcome)toast(welcome);
+  /* v13：歡迎/成功通知直接移除，唔好停喺大堂頂部（Ali 要求） */
 }
 function showGate(){
   authGateOpen=true;
@@ -875,16 +914,34 @@ function fbAuthError(e,isSignup){
   if(c==="auth/operation-not-allowed")return "Firebase 未開 Email/Password 登入（要喺 Console → Authentication 開啟）。而家用本機帳戶頂住先。";
   return "登入出咗啲問題（"+(c||"未知錯誤")+"），再試一次。";
 }
-async function loadCloudSave(uid,fallbackSave){
-  try{
-    const snap=await Promise.race([
-      db.ref("users/"+uid).once("value"),
-      new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),7000))
-    ]);
+const CLOUD_CACHE_KEY="nightSchoolCloudCacheV1";
+function cachedCloudSave(uid){
+  try{const c=JSON.parse(localStorage.getItem(CLOUD_CACHE_KEY)||"null");
+    if(c&&c.uid===uid&&c.save)return c.save;}catch(e){}
+  return null;
+}
+function cacheCloudSave(uid,sv){
+  try{localStorage.setItem(CLOUD_CACHE_KEY,JSON.stringify({uid:uid,save:sv}));}catch(e){}
+}
+/* v13：雲端存檔唔阻塞入大堂——先用本機快取入，背景拎到雲端再合併刷新 */
+function syncCloudSaveInBackground(uid){
+  if(!db||!uid)return;
+  db.ref("users/"+uid).once("value").then(snap=>{
     const v=snap.val();
-    if(v&&typeof v==="object")return v;
-  }catch(e){}
-  return fallbackSave||null;
+    if(v&&typeof v==="object"){
+      cacheCloudSave(uid,v);
+      if(currentAccount&&currentAccount.uid===uid){
+        save=Object.assign(JSON.parse(JSON.stringify(SAVE_DEFAULTS)),v);
+        if(!Array.isArray(save.skins)||!save.skins.length)save.skins=["student"];
+        if(!Array.isArray(save.torches)||!save.torches.length)save.torches=["white"];
+        if(!save.name)save.name=displayNameOf(currentAccount.username);
+        applySaveToUI();
+      }
+    }else cloudSaveNow(); // 雲端未有存檔就建立一份
+  }).catch(()=>{});
+}
+async function loadCloudSave(uid,fallbackSave){
+  return cachedCloudSave(uid)||fallbackSave||null; // 即刻回，唔等網絡
 }
 const LocalAuth={
   async signUp(id,pw){
@@ -923,7 +980,8 @@ const AuthProvider={
     if(await ensureFirebase({quiet:true})){
       try{
         const cred=await firebase.auth().signInWithEmailAndPassword(emailFor(id),pw);
-        const cloud=await loadCloudSave(cred.user.uid,null);
+        const cloud=cachedCloudSave(cred.user.uid);
+        setTimeout(()=>syncCloudSaveInBackground(cred.user.uid),0);
         return{key:"fb:"+cred.user.uid,uid:cred.user.uid,username:id,save:cloud,cloud:true};
       }catch(e){
         if(!isFbNetworkErr(e))throw new Error(fbAuthError(e,false));
@@ -970,8 +1028,12 @@ function logout(){
   showGate();toast("已登出，返到校門口。");
 }
 function initAuth(){
-  $("authForm").addEventListener("submit",e=>{e.preventDefault();doAuth(false);});
-  $("btnSignup").onclick=()=>doAuth(true);
+  window.__nsDoAuth=doAuth; // v13：早期排隊嘅登入/註冊而家執行
+  if(window.__nsPendingAuth!==null&&window.__nsPendingAuth!==undefined){
+    const p=window.__nsPendingAuth;window.__nsPendingAuth=null;
+    $("btnLogin").disabled=false;$("btnSignup").disabled=false;
+    doAuth(p);
+  }
   $("btnForgot").onclick=async()=>{
     const id=$("authId").value.trim();
     if(!id){authMsg("入咗你個 Email 或者用戶名先，我先知你係邊個。","info");return;}
@@ -1009,28 +1071,25 @@ function enterWithSave(account,rawSave){
   enterHome("");
 }
 async function restoreSession(){
-  // 記住登入：先試 Firebase Auth session，唔得先用本機 session，冇就守住閘門
+  // v13：本機 session 即刻入大堂；Firebase session 背景驗證，唔好等網絡先俾入
+  let ses=null;try{ses=JSON.parse(localStorage.getItem(SES_KEY)||"null");}catch(e){}
+  const acc=ses&&ses.key&&ses.key.indexOf("fb:")!==0?loadAccounts()[ses.key]:null;
+  if(acc){enterWithSave({key:ses.key,username:acc.username},acc.save);ensureFirebase({quiet:true});return;}
   if(await ensureFirebase({quiet:true})){
     const user=await new Promise(res=>{
       let done=false;
       const unsub=firebase.auth().onAuthStateChanged(u=>{if(!done){done=true;unsub();res(u);}});
-      setTimeout(()=>{if(!done){done=true;try{unsub();}catch(e){}res(null);}},6000);
+      setTimeout(()=>{if(!done){done=true;try{unsub();}catch(e){}res(null);}},2500);
     });
     if(user){
       const username=(user.email||"").replace(/@night-school\.app$/,"");
-      const cloud=await loadCloudSave(user.uid,null);
-      enterWithSave({key:"fb:"+user.uid,username:username,uid:user.uid},cloud);
-      persist(); // 雲端未有存檔就即刻建立一份
+      enterWithSave({key:"fb:"+user.uid,username:username,uid:user.uid},cachedCloudSave(user.uid));
+      syncCloudSaveInBackground(user.uid);
       return;
     }
   }
-  let ses=null;try{ses=JSON.parse(localStorage.getItem(SES_KEY)||"null");}catch(e){}
-  const acc=ses&&ses.key&&ses.key.indexOf("fb:")!==0?loadAccounts()[ses.key]:null;
-  if(acc)enterWithSave({key:ses.key,username:acc.username},acc.save);
-  else{
-    if(ses)try{localStorage.removeItem(SES_KEY);}catch(e){}
-    showGate();
-  }
+  if(ses)try{localStorage.removeItem(SES_KEY);}catch(e){}
+  showGate();
 }
 function refreshCoins(){$("menuCoins").textContent=save.coins;$("shopCoins").textContent=save.coins;$("coinNum").textContent=save.coins;}
 function addCoins(n){save.coins+=n;persist();refreshCoins();}
@@ -1384,31 +1443,34 @@ function loadModels(){
     window.netBanner("models","⚠️ 通知：模型載入好慢或者被擋住（已完成 "+(modelsDone+modelsFailed)+" / "+total+"，成功 "+modelsDone+" 個，仲載入緊）——學校網絡可能擋咗 GitHub Pages。而家用簡化方塊後備頂住，照樣玩得；如果數字長時間唔郁，影低呢個畫面俾我知。");
   },2000);
   const loader=new THREE.GLTFLoader();
-  const DEFERRED=new Set(["desk","desk2","skeleton","chair","books","computer","keyboard","laptop","table",
-    "plant","trashcan","box","coffin","candle","rug","ceiling-fan","coat-rack","bench","wheelchair","piano","cctv","medkit","crowbar","recorder","walkie",
-    "toilet","cafeteria","extinguisher","vending","exit-sign","mannequin","stage","basketball","staircase","dirty-wall","window-old","chalkboard","bookshelf-old","clock"]);
-  const loadOne=([key,url],attempt)=>loader.load(modelUrl(url),gltf=>{
+  /* v13：優先序 + 最多 6 個平行——大堂/角色先到，唔好 80 個一齊塞爆網絡拖慢登入同 Firebase。
+     未載入嘅用後備方塊，載到自動換真模型（原有機制），唔降質、唔刪模型。 */
+  const PRIORITY=["char-student","char-jiawu","char-clown","char-robot","char-king","ghost","principal",
+    "bench-out","ceiling-lamp","piano","mannequin","skeleton","lantern","candle","clock","exit-sign",
+    "chalkboard","bookshelf-old","locker","vending","extinguisher","coffin","rug","key","door"];
+  const rank=k=>{const i=PRIORITY.indexOf(k);return i<0?100:i;};
+  const queue=Object.entries(MODEL_FILES).sort((a,b)=>rank(a[0])-rank(b[0]));
+  let inFlight=0;
+  const pump=()=>{
+    while(inFlight<6&&queue.length){
+      const item=queue.shift();inFlight++;
+      loadOne(item,()=>{inFlight--;pump();});
+    }
+  };
+  const loadOne=([key,url],done,attempt)=>loader.load(modelUrl(url),gltf=>{
       loadedModels[key]=gltf;modelsDone++;status();notifyModels();
       propSpots.forEach(tryAttachProp);
       liveAvatars.forEach(tryAttachAvatar);
       Object.values(tileSets).forEach(set=>{if(set.model===key)buildTileSet(set);});
       makeThumb(key);
+      if(done)done();
     },undefined,err=>{
-      // 載入失敗自動重試兩次（學校網絡唔穩／一時擠塞唔好即刻變方塊）
-      if((attempt||0)<2){setTimeout(()=>loadOne([key,url],(attempt||0)+1),1600);return;}
+      if((attempt||0)<2){setTimeout(()=>loadOne([key,url],done,(attempt||0)+1),1600);return;}
       console.warn("模型載入唔到:",key,err);
       failedModelKeys.push(key);modelsFailed++;status();notifyModels();
+      if(done)done();
     });
-  const entries=Object.entries(MODEL_FILES);
-  entries.filter(([k])=>!DEFERRED.has(k)).forEach(loadOne);
-  const deferred=entries.filter(([k])=>DEFERRED.has(k));
-  let di=0;
-  const loadNextDeferred=()=>{
-    if(di>=deferred.length)return;
-    loadOne(deferred[di++]);
-    setTimeout(loadNextDeferred,140);
-  };
-  setTimeout(loadNextDeferred,1600);
+  pump();
 }
 /* 長臂校長吉祥物部件：大頭笑臉 + 拖地長手 + 紅煲呔（套喺 CC0 鬼模型上面） */
 function mascotFaceTex(statue){
@@ -1660,6 +1722,17 @@ function makeDoor(x,z,axis,name,opts){
   addProp("door-frame",x,0,z,axis==="x"?0:Math.PI/2,2.2,"h",
     {tint:opts.lock?{red:0xff8a7a,blue:0x8ab8ff,green:0x8affb0,yellow:0xffe28a}[opts.lock]:0xe8e0d0,
      fallbackColor:0x6a5138,fbW:2,fbD:.14,shadow:false});
+  if(opts.lock){ // v13：鎖門上面同色牌「🔑 紅匙 · 房名」，一眼知邊條匙開邊道門
+    const lc=LOCK_COLORS[opts.lock];
+    const tex=canvasTex(384,96,(g)=>{
+      g.fillStyle="rgba(8,5,6,.88)";g.fillRect(6,10,372,76);
+      g.strokeStyle=lc.css;g.lineWidth=6;g.strokeRect(6,10,372,76);
+      g.fillStyle=lc.css;g.font="bold 40px sans-serif";g.textAlign="center";
+      g.fillText("🔑 "+lc.name+" · "+name,192,62);
+    });
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+    sp.scale.set(1.9,.48,1);sp.position.set(x,2.55,z);scene.add(sp);
+  }
   const collider=axis==="x"
     ?{minX:x-1,maxX:x+1,minZ:z-.2,maxZ:z+.2,dynamic:true}
     :{minX:x-.2,maxX:x+.2,minZ:z-1,maxZ:z+1,dynamic:true};
@@ -3737,9 +3810,10 @@ function currentInteract(){
     if(d<1.95){
       let label;
       if(door.locked){
-        if(G.role==="ghost")label="撞開"+door.name+"（"+LOCK_COLORS[door.lock].name+"鎖）";
-        else if(G.carry&&G.carry.kind===door.lock+"Key")label="用"+LOCK_COLORS[door.lock].name+"開"+door.name;
-        else label=door.name+"鎖住，要"+LOCK_COLORS[door.lock].name;
+        const kc='<span style="color:'+LOCK_COLORS[door.lock].css+'">🔑'+LOCK_COLORS[door.lock].name+'</span>';
+        if(G.role==="ghost")label="撞開"+door.name+"（"+kc+"鎖）";
+        else if(G.carry&&G.carry.kind===door.lock+"Key")label="用"+kc+"開"+door.name;
+        else label=door.name+'鎖住，要<span style="color:#9a8f7d">🔑'+LOCK_COLORS[door.lock].name+'（未有）</span>';
       }else label=(door.open?"關":"開")+door.name+"門";
       cands.push({kind:"door",door:door,d:d,label:label});
     }
@@ -4859,7 +4933,7 @@ function showScr(id){["menuScr","shopScr","tutScr","lobbyScr","endScr"].forEach(
 /* ================= Firebase（Auth + 雲端存檔 + 多人） ================= */
 let db=null,roomRef=null,playersRef=null,stateRef=null,fbLoadPromise=null,fbConnected=false;
 function loadScript(src){return new Promise((res,rej)=>{
-  const s=document.createElement("script");s.src=src;
+  const s=document.createElement("script");s.src=src;s.async=false;
   const t=setTimeout(()=>rej(new Error("timeout")),9000);
   s.onload=()=>{clearTimeout(t);res();};
   s.onerror=()=>{clearTimeout(t);rej(new Error("load failed"));};
@@ -4878,10 +4952,12 @@ function ensureFirebase(opts){
   if(fbLoadPromise)return fbLoadPromise;
   fbLoadPromise=(async()=>{
     try{
-      if(typeof firebase==="undefined"){
-        await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
-        await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js");
-        await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js");
+      if(typeof firebase==="undefined"||!firebase.auth||!firebase.database){
+        if(window.__nsFbScripts)await window.__nsFbScripts; // v13：開頁已平行下載緊，呢度等佢完成
+        else await Promise.all([
+          loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"),
+          loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"),
+          loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js")]);
       }
       if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
       db=firebase.database();
@@ -5366,6 +5442,7 @@ function updateCine(dt){
 
 /* ================= 主選單接線 ================= */
 function init(){
+  initAuth(); // v13：登入先接線，唔好等砌學校/載模型
   buildSchool();
   refreshShowcase();
   loadModels();
@@ -5374,7 +5451,6 @@ function init(){
   if(save.name)$("nameIn").value=save.name;
   $("roomIn").value=randomCode();
   refreshCoins();renderShop();updateMenuPreview();
-  initAuth();
   setFbStatus();
   ensureFirebase({quiet:true}); // 背景載入 Firebase + 連線狀態，唔阻住入遊戲
   $("btnSolo").onclick=()=>{leaveRoomSilent();startSolo(true);};
@@ -5428,6 +5504,9 @@ function leaveRoomSilent(){
   Object.keys(remotes).forEach(k=>delete remotes[k]);
 }
 init();
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
+  addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
 </script>
 <script>
 "use strict";
@@ -5742,6 +5821,14 @@ body.lobby3d.touch #hud #joy{bottom:calc(186px + max(env(safe-area-inset-bottom,
   #lobbyHint{bottom:calc(196px + env(safe-area-inset-bottom,0px));font-size:11.5px}
   body.lobby3d.touch #hud #joy{bottom:calc(186px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:14px}
 }
+@media (max-height:500px){
+  /* v13 橫屏矮畫面：Play/icon 排縮細，唔好遮住大堂角色同舞台 */
+  #btnPlay{width:min(340px,60vw);font-size:19px;padding:10px 16px;border-radius:14px}
+  #btnPlay .ic-play{width:30px;height:30px;vertical-align:-8px}
+  .icon-btn{min-width:58px;padding:5px 4px;font-size:11px}
+  .icon-btn .ic-img{width:30px;height:30px}
+  .lobby-bottom{gap:7px}
+}
 </style>
 <script>
 "use strict";
@@ -5750,7 +5837,7 @@ body.lobby3d.touch #hud #joy{bottom:calc(186px + max(env(safe-area-inset-bottom,
    自己角色第三身行嚟行去，其他在線玩家經 presence 位置即時出現。 */
 (function(){
 const $id=id=>document.getElementById(id);
-const L={x:0,z:126,yaw:0,viewYaw:Math.PI,pitch:.34,moving:false,speed:0,
+const L={x:0,z:124,yaw:0,viewYaw:Math.PI,pitch:.15,moving:false,speed:0,
   av:null,skin:null,name:null,lastSent:0,lastSentX:0,lastSentZ:0,lastSentYaw:0,lastMoving:false};
 const others={}; // uid -> {av,x,z,tx,tz,yaw,tyaw,skin,name,moving,ts}
 /* v12 禮堂大堂：獨立地圖，中心 (0,120)，同學校地圖（x -66..78,z -38..38）零重疊 */
@@ -5928,7 +6015,7 @@ document.addEventListener("pointerdown",e=>{
 addEventListener("pointermove",e=>{
   if(e.pointerId!==dragId)return;
   L.viewYaw-=(e.clientX-dragX)*.0045;
-  L.pitch=Math.max(.08,Math.min(.68,L.pitch+(e.clientY-dragY)*.0032));
+  L.pitch=Math.max(.02,Math.min(.5,L.pitch+(e.clientY-dragY)*.0032));
   dragX=e.clientX;dragY=e.clientY;
   if(e.cancelable)e.preventDefault();
 },{passive:false});
@@ -5955,7 +6042,7 @@ window.__nsLobbyStep=function(dt,now){
   if(renderer&&camera&&(Math.abs(renderer.domElement.clientWidth-innerWidth)>2||Math.abs(renderer.domElement.clientHeight-innerHeight)>2))
     window.__nsResizeRenderer();
   /* 大堂光啲：唔好同遊戲入面一樣咁暗，手機日光下都睇得清校門同角色 */
-  ambientLight.intensity=.92;hemiLight.intensity=.78;scene.fog.density=.011;
+  ambientLight.intensity=1.15;hemiLight.intensity=.95;scene.fog.density=.011;
   showcase.forEach(av=>av.group.visible=false);
   ensureOwnAvatar();
   /* 移動輸入（面板開住/打緊字就停低） */
@@ -5993,9 +6080,10 @@ window.__nsLobbyStep=function(dt,now){
   L.av.group.rotation.y=L.yaw;
   animateAvatar(L.av,L.speed,dt);
   /* 第三身鏡頭：角色後上方跟住，望向角色前方 */
-  const dist=innerWidth<innerHeight?6.2:7.6,hDist=Math.cos(L.pitch)*dist;
-  camera.position.set(L.x-f.x*hDist,1.7+Math.sin(L.pitch)*dist,L.z-f.z*hDist);
-  camera.lookAt(L.x+f.x*2.2,1.55,L.z+f.z*2.2);
+  const dist=innerWidth<innerHeight?5.4:6.0,hDist=Math.cos(L.pitch)*dist;
+  const sideOff=innerWidth<innerHeight?0:2.7; // 橫屏鏡頭橫移，角色唔好俾 Play 掣完全遮住
+  camera.position.set(L.x-f.x*hDist+r.x*sideOff,2.15+Math.sin(L.pitch)*dist,L.z-f.z*hDist+r.z*sideOff);
+  camera.lookAt(L.x+f.x*3.2+r.x*sideOff,1.5,L.z+f.z*3.2+r.z*sideOff);
   const wantFov=innerWidth<innerHeight?74:66;
   if(Math.abs(camera.fov-wantFov)>.05){camera.fov+=(wantFov-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix();}
   flash.position.copy(camera.position);
