@@ -1656,41 +1656,27 @@ function signBoard(x,y,z,ry,w,h,draw,tint){
   return m;
 }
 
-/* 吉祥物海報：鮮色底 + 長臂校長大頭笑臉（同黑校舍形成對比） */
-function drawMascotPoster(g,w,h,title,sub,bg){
-  g.fillStyle=bg;g.fillRect(0,0,w,h);
-  g.fillStyle="rgba(255,255,255,.92)";g.fillRect(14,14,w-28,h-28);
-  g.fillStyle=bg;g.fillRect(24,24,w-48,h-48);
-  // 長手
-  g.strokeStyle="#2745a8";g.lineWidth=w*.075;g.lineCap="round";
-  g.beginPath();g.moveTo(w*.24,h*.42);g.quadraticCurveTo(w*.05,h*.66,w*.14,h*.9);g.stroke();
-  g.beginPath();g.moveTo(w*.76,h*.42);g.quadraticCurveTo(w*.95,h*.66,w*.86,h*.9);g.stroke();
-  g.fillStyle="#ffd23c";
-  g.beginPath();g.arc(w*.14,h*.91,w*.055,0,7);g.fill();
-  g.beginPath();g.arc(w*.86,h*.91,w*.055,0,7);g.fill();
-  // 大頭
-  g.fillStyle="#2f55c4";g.beginPath();g.ellipse(w/2,h*.4,w*.27,h*.3,0,0,7);g.fill();
-  g.fillStyle="#f4e7c8";g.beginPath();g.ellipse(w/2,h*.45,w*.19,h*.215,0,0,7);g.fill();
-  g.fillStyle="#fff";
-  g.beginPath();g.ellipse(w*.43,h*.36,w*.055,h*.075,0,0,7);g.fill();
-  g.beginPath();g.ellipse(w*.57,h*.36,w*.055,h*.075,0,0,7);g.fill();
-  g.fillStyle="#111";
-  g.beginPath();g.ellipse(w*.43,h*.375,w*.024,h*.042,0,0,7);g.fill();
-  g.beginPath();g.ellipse(w*.57,h*.375,w*.024,h*.042,0,0,7);g.fill();
-  // 大笑口 + 牙
-  g.fillStyle="#2a0808";g.beginPath();
-  g.moveTo(w*.34,h*.5);g.quadraticCurveTo(w/2,h*.72,w*.66,h*.5);
-  g.quadraticCurveTo(w/2,h*.63,w*.34,h*.5);g.fill();
-  g.strokeStyle="#fff8e6";g.lineWidth=Math.max(3,w*.012);g.beginPath();
-  for(let i=0;i<=6;i++){const x=w*(.37+i*.043);g.moveTo(x,h*.525);g.lineTo(x+w*.02,h*.575);g.lineTo(x+w*.04,h*.525);}
-  g.stroke();
-  // 紅煲呔
-  g.fillStyle="#d92b31";
-  g.beginPath();g.moveTo(w/2,h*.76);g.lineTo(w*.4,h*.715);g.lineTo(w*.4,h*.805);g.closePath();g.fill();
-  g.beginPath();g.moveTo(w/2,h*.76);g.lineTo(w*.6,h*.715);g.lineTo(w*.6,h*.805);g.closePath();g.fill();
-  g.fillStyle="#fff";g.textAlign="center";
-  g.font="900 "+Math.round(w*.105)+"px sans-serif";g.fillText(title,w/2,h*.9);
-  g.font="700 "+Math.round(w*.052)+"px sans-serif";g.fillText(sub,w/2,h*.955);
+/* v14 新海報：13 張夜校通告（WebP 3:4），lazy 背景載入，唔阻塞登入/大堂；
+   載入前深色底板，失敗都只係留底板，唔彈 banner */
+let __posterSeq=0;
+function posterBoard(x,y,z,ry,file){
+  const w=1.15,h=1.53; // 3:4，唔拉變形
+  const nx=Math.sin(ry),nz=Math.cos(ry);
+  addProp("plating",x-nx*.08,y-h/2,z-nz*.08,ry+Math.PI/2,h,"h",
+    {tint:0x8a7a5e,stretch:[1,1,w/(2*h)],fallbackColor:0x2a1c14,shadow:false});
+  const mat=new THREE.MeshBasicMaterial({color:0x1a1410});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);
+  m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);
+  const delay=1200+(++__posterSeq)*180; // 登入/大堂優先，海報之後先載
+  setTimeout(()=>{
+    try{
+      new THREE.TextureLoader().load("assets/posters/"+file,tex=>{
+        if("colorSpace" in tex&&THREE.SRGBColorSpace)tex.colorSpace=THREE.SRGBColorSpace;
+        tex.anisotropy=4;mat.map=tex;mat.color.set(0xffffff);mat.needsUpdate=true;
+      },undefined,()=>{/* 載入失敗留深色底板，唔彈錯誤 */});
+    }catch(e){}
+  },delay);
+  return m;
 }
 /* ================= 互動房門（雙葉門，開/閂有碰撞，彩色鎖門） ================= */
 function makeDoor(x,z,axis,name,opts){
@@ -2159,7 +2145,7 @@ function buildSchool(){
   addProp("pumpkin",-44.8,0,3.4,.7,.44,"h",{emissive:0x7a3c00,emissiveIntensity:.9});
   colliders.push({minX:-45.05,maxX:-44.55,minZ:3.15,maxZ:3.65});
   // 前院路標：吉祥物海報貼校舍門面（鮮色 = 入口方向）
-  signBoard(-30.62,1.95,6.2,-Math.PI/2,1.15,1.5,(g,w,h)=>drawMascotPoster(g,w,h,"歡迎返夜校","WELCOME BACK","#0e7a6a"),0x8a7a5e);
+  posterBoard(-30.62,1.95,6.2,-Math.PI/2,"notice-welcome-back.webp"); // 入口門面
 
   /* ---- 房間：每間有自己身份/地標/燈光（圖書館/音樂室/實驗室/電腦室/課室/美術室/校務處/洗手間）
      比例基準：門 2.12m、枱面 .75m、椅背 .92m、櫃 1.82m、天花 3.4m；碰撞盒同模型尺寸一致 ---- */
@@ -2560,20 +2546,19 @@ function buildSchool(){
   addProp("mannequin",63.6,0,-3.25,-Math.PI/2,1.78,"h",{tint:0xe6ded2,fallbackColor:0x8d8578});
   solidBox(63.6,-3.25,.34,.34,true);
 
-  /* ---- 吉祥物海報 + 鮮色玩具（Poppy 式：越鮮色越唔對路） ---- */
-  const mascotPosters=[
-    [-18.5,-3.7,0,"校長抱抱你","LONG ARMS, BIG HUG","#2745a8"],
-    [-4,3.7,Math.PI,"唔好跑呀","HE CAN HEAR YOU","#d92b31"],
-    [11,-3.7,0,"笑一個啦","SMILE FOR PRINCIPAL","#e8a812"],
-    [18.5,3.7,Math.PI,"佢喺度等你","DON'T BLINK","#6a2fb8"],
-    [-29.95,-2.85,Math.PI/2,"歡迎返夜校","WELCOME BACK","#0e7a6a"],
-    [29.95,-8,-Math.PI/2,"放學唔好走","STAY FOREVER","#c2187a"],
-    [40,-3.7,0,"新翼冇鬼","TRUST ME","#0e7a6a"],
-    [56,3.7,Math.PI,"逃生門喺前面","ALMOST THERE","#d92b31"]
-  ];
-  mascotPosters.forEach(p=>{
-    signBoard(p[0],1.95,p[1],p[2],1.15,1.5,(g,w,h)=>drawMascotPoster(g,w,h,p[3],p[4],p[5]),0x8a7a5e);
-  });
+  /* ---- v14 新海報：跟活動配房（取代吉祥物海報+文字通知） ---- */
+  posterBoard(-18.5,1.95,-3.82,0,"notice-library-day.webp");      // 圖書館門外走廊牆
+  posterBoard(-0.25,1.95,-16.5,-Math.PI/2,"notice-music-class.webp"); // 音樂室東牆（鋼琴喺西牆）
+  posterBoard(14.25,1.95,-12,-Math.PI/2,"notice-science-lab.webp");   // 科學實驗室東牆
+  posterBoard(29.95,1.95,-16.5,-Math.PI/2,"notice-computer-room.webp"); // 電腦室東牆
+  posterBoard(-0.25,1.95,16.5,-Math.PI/2,"notice-art-class.webp");    // 美術室東牆
+  posterBoard(-29.7,1.95,10.5,Math.PI/2,"notice-exam-week.webp");       // 課室 1A 西牆
+  posterBoard(30.55,1.95,-18,Math.PI/2,"notice-nun-says.webp");       // 課室 2A 入面西牆
+  posterBoard(30.55,1.95,18.5,Math.PI/2,"notice-home-economics.webp"); // 飯堂西牆
+  posterBoard(52,1.95,4.25,0,"notice-school-concert.webp");           // 禮堂北牆（舞台喺西邊）
+  posterBoard(44,1.95,3.82,Math.PI,"notice-sports-day.webp");         // 禮堂門外走廊牆
+  posterBoard(-11,1.95,-3.82,0,"notice-cleaning-day.webp");           // 走廊牆
+  posterBoard(-35.75,1.95,4.5,Math.PI/2,"notice-school-trip.webp");   // 校門邊圍欄
   const toyDefs=[
     [-26.8,-6.4,0xd92b31],[-26.8,-6.4,0xffd23c],[-11.8,16.8,0x2f55c4],
     [3.2,-16.8,0x2fae62],[11.8,6.4,0xff7ac2],[18.2,-6.4,0xff8c1a],
@@ -2690,20 +2675,6 @@ function buildSchool(){
   statueCollider={minX:statueState.x-.46,maxX:statueState.x+.46,minZ:-.46,maxZ:.46,disabled:true,dynamic:true};
   colliders.push(statueCollider);sightBlockers.push(statueCollider);
 
-  // 海報 + 走廊大鐘（plating 模型底板 + 文字面）
-  const posterTexts=[["校規","夜晚唔准留校"],["小心","走廊唔好跑"],["通知","5 條鎖匙已遺失"],["警告","聽到腳步聲即刻匿埋"]];
-  posterTexts.forEach((p,i)=>{
-    const x=[-18,-11,11,18][i],z=i%2?3.7:-3.7; // 避開門口位，唔好貼住門邊擋路
-    signBoard(x,1.95,z,z>0?Math.PI:0,1,1.35,(g,w,h)=>{
-      g.fillStyle=i%2?"#d8d2c0":"#c8d4dc";g.fillRect(0,0,w,h);
-      g.strokeStyle="#8c1d22";g.lineWidth=10;g.strokeRect(14,14,w-28,h-28);
-      g.fillStyle="#8c1d22";g.font="bold 118px sans-serif";g.textAlign="center";g.fillText(p[0],w/2,190);
-      g.fillStyle="#222";g.font="bold 52px sans-serif";
-      const mid=Math.ceil(p[1].length/2);
-      g.fillText(p[1].slice(0,mid),w/2,320);g.fillText(p[1].slice(mid),w/2,395);
-      g.fillStyle="#8c1d22";g.font="bold 40px sans-serif";g.fillText("— 夜校校務處 —",w/2,h-70);
-    },0x8a7a5e);
-  });
   // 走廊大鐘（JaaLyy）：停喺 11:59，秒針都差唔多到 12
   addProp("clock",0,2.38,-3.78,0,.78,"h",
     {tiltX:Math.PI/2,tint:0xf0ece2,fallbackColor:0xd8d2c0,shadow:false,fbW:.78,fbD:.08});
@@ -6079,12 +6050,13 @@ window.__nsLobbyStep=function(dt,now){
   L.av.group.position.set(L.x,0,L.z);
   L.av.group.rotation.y=L.yaw;
   animateAvatar(L.av,L.speed,dt);
-  /* 第三身鏡頭：角色後上方跟住，望向角色前方 */
-  const dist=innerWidth<innerHeight?5.4:6.0,hDist=Math.cos(L.pitch)*dist;
-  const sideOff=innerWidth<innerHeight?0:2.7; // 橫屏鏡頭橫移，角色唔好俾 Play 掣完全遮住
-  camera.position.set(L.x-f.x*hDist+r.x*sideOff,2.15+Math.sin(L.pitch)*dist,L.z-f.z*hDist+r.z*sideOff);
-  camera.lookAt(L.x+f.x*3.2+r.x*sideOff,1.5,L.z+f.z*3.2+r.z*sideOff);
-  const wantFov=innerWidth<innerHeight?74:66;
+  /* 第三身鏡頭：正中喺角色頭頂後上方，望向角色前方（唔偏左偏右，PC/手機同一原則） */
+  const portrait=innerWidth<innerHeight;
+  const shortLand=!portrait&&innerHeight<500; // 手機橫放矮畫面：拉遠+望低啲，角色唔俾 Play 遮
+  const dist=portrait?5.4:(shortLand?8.6:7.0),hDist=Math.cos(L.pitch)*dist;
+  camera.position.set(L.x-f.x*hDist,2.15+Math.sin(L.pitch)*dist,L.z-f.z*hDist);
+  camera.lookAt(L.x+f.x*(shortLand?1.0:2.2),shortLand?.9:1.45,L.z+f.z*(shortLand?1.0:2.2));
+  const wantFov=portrait?74:62;
   if(Math.abs(camera.fov-wantFov)>.05){camera.fov+=(wantFov-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix();}
   flash.position.copy(camera.position);
   flashTarget.position.set(L.x+f.x*10,1.2,L.z+f.z*10);
