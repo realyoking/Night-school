@@ -2890,7 +2890,7 @@ function collide(x,z,r){
     if(c.disabled)continue;
     if(x>c.minX-r&&x<c.maxX+r&&z>c.minZ-r&&z<c.maxZ+r)return true;
   }
-  const inSchool=!(x<-92||x>65.85||z<-23.6||z>23.6); // v15 校門外馬路城市 x -92..-36
+  const inSchool=!(x<-127.5||x>65.85||z<-23.6||z>23.6); // v16 校門外日式廢棄城市 x -127..-36
   const inHall=x>=-14.5&&x<=14.5&&z>=105.5&&z<=134.5;
   const inF2=x>=-32.5&&x<=32.5&&z>=199.5&&z<=248.5; // v15 二樓區
   const inF3=x>=-32.5&&x<=32.5&&z>=299.5&&z<=348.5; // v15 三樓區
@@ -6181,20 +6181,188 @@ function buildFloor(cz,floor,rooms){
   });
 }
 function buildCity(){
-  // 校門外馬路城市夜景：馬路、街燈、建築剪影連 lit windows
-  const road=box(scene,-64,-.05,0,56,.1,13,mat(0x1c2026,.98),false);road.receiveShadow=true;
-  for(let x=-88;x<-40;x+=6)box(scene,x,.02,0,3,.03,.35,mat(0xd8d2b0,.9),false);
-  for(let i=0;i<9;i++){
-    const bx=-88+i*6.5,bh=7+((i*37)%11);
-    [-16,16].forEach(z=>{
-      const b=box(scene,bx,bh/2,z,5.4,bh,7,mat(i%2?0x141a26:0x1a1622,.98),false);
-      for(let wy=1.4;wy<bh-1;wy+=1.7)for(let wx=-1.6;wx<=1.6;wx+=1.6)
-        if((i*7+wy*3+wx*5)%3)box(scene,bx+wx,wy,z+(z<0?3.55:-3.55),.75,.95,.06,
-          new THREE.MeshBasicMaterial({color:(i+wy)%2?0xffd98a:0x9fd4ff}),false);
-    });
-    addProp("street-light",-84+i*6,0,i%2?7.5:-7.5,0,4.6,"h",{emissive:0xffb45e,emissiveIntensity:.9,shadow:false});
+  /* v16 校門外：日式廢棄街道（學校本身保持香港學校，刻意反差）
+     馬路向西加長至商場，兩邊商店街アーケード、コンビニ/ラーメン/書店/薬局，
+     殘舊招牌、封板櫥窗、壞街燈、爛車、電線桿、霧，冇行人冇行車。 */
+  const basic=c=>new THREE.MeshBasicMaterial({color:c});
+  const darkWin=basic(0x0d1218),dimWin=basic(0x2a2f26),flickWin=basic(0x6b5a33);
+  // 城市地面 + 馬路（雙線、窄街道）
+  const ground=box(scene,-86,-.08,0,104,.08,52,mat(0x14171c,.98),false);ground.receiveShadow=true;
+  const road=box(scene,-82,-.03,0,96,.1,11,mat(0x1a1d22,.98),false);road.receiveShadow=true;
+  // 行人路 + 路緣
+  [-7.6,7.6].forEach(z=>{box(scene,-82,.03,z,96,.14,4.2,mat(0x2b2f36,.97),false);
+    box(scene,-82,.09,z+(z<0?2.15:-2.15),96,.18,.3,mat(0x3a3f47,.95),false);});
+  // 中央雙黃線（殘舊）+ 車道虛線
+  [-.28,.28].forEach(z=>box(scene,-82,.025,z,94,.03,.14,mat(0x8a742f,.95),false));
+  for(let x=-126;x<-40;x+=5){[-2.8,2.8].forEach(z=>box(scene,x,.025,z,2.4,.03,.22,mat(0x9a968a,.95),false));}
+  // 斑馬線（日式）三處
+  [-50,-80,-110].forEach(cx=>{for(let z=-4.6;z<=4.6;z+=1.55)
+    box(scene,cx,.03,z,3.4,.035,.95,mat(0xb9b4a4,.95),false);});
+  // 馬路裂紋 + 雜物（碎石、紙箱、倒地路牌）
+  for(let i=0;i<26;i++){const x=-44-((i*37)%82),z=((i*53)%9)-4.5;
+    const cr=box(scene,x,.032,z,1.4+(i%4)*.5,.02,.09,mat(0x0a0c0f,1),false);cr.rotation.y=(i*1.7)%3;}
+  for(let i=0;i<14;i++){const x=-46-((i*29)%78),z=(i%2?6.4:-6.4)+((i*13)%3-1)*.5;
+    box(scene,x,.18,z,.55,.36,.55,mat(i%3?0x4d4030:0x39424c,.97),false);}
+  // 電線桿 + 電線（日式街道標誌）
+  const poleMat=mat(0x2e2a26,.95),wireMat=basic(0x05070a);
+  const poleXs=[-46,-60,-74,-88,-102,-116];
+  poleXs.forEach((x,i)=>{[-9.6,9.6].forEach(z=>{
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,8.6,8),poleMat);
+    pole.position.set(x,4.3,z);pole.castShadow=false;scene.add(pole);
+    box(scene,x,7.9,z,1.9,.12,.12,poleMat,false);
+    box(scene,x,7.1,z,1.4,.1,.1,poleMat,false);
+    if(i%3===0)box(scene,x+.45,6.2,z,.55,.8,.4,mat(0x232830,.95),false); // 變壓器
+  });});
+  [-9.6,9.6].forEach(z=>{[-.8,0,.8].forEach(off=>{
+    const wire=box(scene,-81,7.9-Math.abs(off)*.25,z+off*.35,72,.035,.035,wireMat,false);wire.castShadow=false;});});
+  // 街燈排（有啲壞、閃爍）
+  for(let i=0;i<11;i++){const x=-42-i*8.4,z=i%2?6.9:-6.9;
+    addProp("street-light",x,0,z,i%2?Math.PI:0,4.6,"h",{emissive:0xffb45e,emissiveIntensity:i%4===3?.12:.75,shadow:false});
+    if(i%2===0){const pl=new THREE.PointLight(0xffa95e,i%4===3?1.6:8,18,1.8);
+      pl.position.set(x,4.2,z);scene.add(pl);
+      if(i%4===3)flickerLights.push({light:pl,base:1.2,seed:i*2.7});}}
+  // 交通燈（日式橫置、一盞壞咗閃紅燈）
+  function trafficLight(x,z,ry,broken){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,4.6,8),poleMat);
+    pole.position.y=2.3;g.add(pole);
+    box(g,.9,4.55,0,2,.14,.14,poleMat,false);
+    box(g,1.7,4.25,0,1.25,.42,.3,mat(0x1c2026,.9),false);
+    [0xff3b30,0xffcc02,0x2ecc71].forEach((c,i)=>{
+      const on=broken?i===0:i===2;
+      const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),
+        basic(on?c:0x22262c));
+      lamp.position.set(1.32+i*.38,4.25,.17);g.add(lamp);});
+    colliders.push({minX:x-.25,maxX:x+.25,minZ:z-.25,maxZ:z+.25});
   }
-  sign(-44,3.1,6.5,Math.PI/2,"夜校前街","天光之前唔好回頭");
+  trafficLight(-52,-6.2,0,true);trafficLight(-82,6.2,Math.PI,false);trafficLight(-112,-6.2,0,true);
+  // 路牌（日式）
+  function roadSign(x,z,ry,text,sub){
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,3,8),poleMat);
+    pole.position.set(x,1.5,z);scene.add(pole);
+    signBoard(x,3.1,z,ry,2.3,.62,(g,w,h)=>{g.fillStyle="#123a5e";g.fillRect(0,0,w,h);
+      g.strokeStyle="#dfe8f2";g.lineWidth=5;g.strokeRect(5,5,w-10,h-10);
+      g.fillStyle="#fff";g.font="bold 54px sans-serif";g.textAlign="center";
+      g.fillText(text,w/2,sub?h/2:h/2+20);
+      if(sub){g.font="30px sans-serif";g.fillText(sub,w/2,h/2+44);}},0x2a3644);
+  }
+  roadSign(-44,6.4,Math.PI/2,"夜校前","商店街 →");
+  roadSign(-78,-6.4,-Math.PI/2,"止まれ","STOP");
+  roadSign(-108,6.4,Math.PI/2,"デパート","まっすぐ");
+  // 停泊爛車（程序砌：車身+車廂+車轆+車燈，一部翻側/爆胎感）
+  function wreckCar(x,z,ry,color,tilt){
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;g.rotation.z=tilt||0;scene.add(g);
+    const body=box(g,0,.52,0,3.9,.72,1.75,mat(color,.55),true);
+    box(g,-.15,1.08,0,2.1,.62,1.6,mat(0x141a20,.35),true); // 車窗廂
+    box(g,1.98,.5,0,.18,.4,1.6,mat(0x22262c,.8),false);
+    [-.62,.62].forEach(zz=>box(g,2.02,.62,zz,.1,.22,.42,basic(0x554d33),false)); // 熄咗嘅車頭燈
+    [[-1.35,-.85],[1.35,-.85],[-1.35,.85],[1.35,.85]].forEach((w,i)=>{
+      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(i===3?.3:.36,i===3?.3:.36,.24,14),mat(0x0c0e11,.95));
+      wheel.rotation.x=Math.PI/2;wheel.position.set(w[0],i===3?.3:.36,w[1]);g.add(wheel);});
+    colliders.push({minX:x-2.1,maxX:x+2.1,minZ:z-1,maxZ:z+1});
+  }
+  wreckCar(-58,4.1,.04,0x5d2a24,0);wreckCar(-76,-4.2,Math.PI-.05,0x2c3a4a,.02);
+  wreckCar(-96,4.15,-.03,0x4a4a42,0);wreckCar(-118,-4.1,Math.PI+.12,0x33302c,.09);
+  // 自動販賣機（日式，仲有少少光）
+  [-54,-90].forEach((x,i)=>addProp("vending",x,0,i?-9.9:9.9,i?0:Math.PI,1.9,"h",
+    {emissive:0x9fd4ff,emissiveIntensity:.35,shadow:false,fallbackColor:0x7a2020}));
+  // 商店街：兩邊舖頭門面（殘舊、封板、招牌閃/熄）
+  const shops=[
+    {n:"コンビニ",s:"24時間・閉店",c:0x2a5e4a,sign:"#1d6b4a"},
+    {n:"ラーメン",s:"一蘭風・休業中",c:0x6b2a24,sign:"#8a2a20"},
+    {n:"書店",s:"古本・まんが",c:0x3a3f5e,sign:"#2c3a6b"},
+    {n:"薬局",s:"くすり",c:0x2a5e6b,sign:"#1d6b7a"},
+    {n:"喫茶店",s:"コーヒー",c:0x5e4a2a,sign:"#6b4a1d"},
+    {n:"ゲーム",s:"センター",c:0x4a2a5e,sign:"#5e2a7a"},
+    {n:"パン屋",s:"ベーカリー",c:0x6b5a33,sign:"#7a5a1d"},
+    {n:"カラオケ",s:"24H",c:0x5e2a3f,sign:"#7a2a4a"}];
+  function shop(x,z,side,def,i){
+    const ry=side<0?0:Math.PI,face=z+(side<0?2.6:-2.6);
+    const h=4.6+(i%3)*.7;
+    box(scene,x,h/2,z,9.6,h,5.2,mat(def.c,.96),false); // 舖身
+    box(scene,x,h+.25,z,10,.5,5.8,mat(0x22262e,.97),false); // 天台邊
+    // 上層黑窗
+    for(let wx=-3.4;wx<=3.4;wx+=2.25)
+      box(scene,x+wx,h-1.1,face+(side<0?.03:-.03),1.5,1.1,.07,(i+wx)%3?darkWin:dimWin,false);
+    // 櫥窗：有啲封板、有啲破爛黑窗、一間仲有微光
+    [-2.9,0,2.9].forEach((wx,k)=>{
+      if((i+k)%3===0){box(scene,x+wx,1.35,face+(side<0?.06:-.06),2.5,2.3,.1,mat(0x5d4a33,.97),false);
+        const plank=box(scene,x+wx,1.35,face+(side<0?.13:-.13),2.7,.32,.06,mat(0x4d3d28,.97),false);
+        plank.rotation.z=.5;}
+      else box(scene,x+wx,1.35,face+(side<0?.05:-.05),2.5,2.3,.08,k===1&&i%4===1?flickWin:darkWin,false);
+    });
+    // 門口（閂咗）+ 簷篷（殘舊）
+    box(scene,x+4.1,1.15,face+(side<0?.05:-.05),1.1,2.3,.09,mat(0x1a1e24,.95),false);
+    const awn=box(scene,x,2.95,face+(side<0?.75:-.75),9.8,.12,1.7,mat(def.c,.9),false);
+    awn.rotation.x=side<0?.32:-.32;
+    // 招牌（日文，一半熄咗）
+    const lit=i%2===0;
+    signBoard(x,3.65,face+(side<0?.22:-.22),ry,7.6,1.05,(g,w,hh)=>{
+      g.fillStyle=lit?def.sign:"#191d24";g.fillRect(0,0,w,hh);
+      g.strokeStyle=lit?"#ffe9b0":"#3a4048";g.lineWidth=6;g.strokeRect(6,6,w-12,hh-12);
+      g.fillStyle=lit?"#fff6da":"#565e68";g.font="bold 40px sans-serif";g.textAlign="center";
+      g.fillText(def.n,w/2,hh/2+2);
+      g.font="20px sans-serif";g.fillStyle=lit?"#ffd98a":"#454c56";
+      g.fillText(def.s,w/2,hh/2+28);},0x2a2f36);
+    colliders.push({minX:x-4.9,maxX:x+4.9,minZ:z-2.7,maxZ:z+2.7});
+  }
+  shops.forEach((def,i)=>{
+    const side=i%2?-1:1;
+    const x=-50-Math.floor(i/2)*17-(i%2)*8.5;
+    shop(x,side*13.2,side,def,i);
+  });
+  // 商店街アーケード拱門（入口，招牌熄咗一半）
+  [-64,-98].forEach((x,i)=>{
+    [-8.6,8.6].forEach(z=>box(scene,x,3.1,z,.5,6.2,.5,mat(0x333a44,.95),false));
+    box(scene,x,6.45,0,.6,.9,17.7,mat(0x242a33,.96),false);
+    signBoard(x+(i?.4:-.4),6.45,0,i?-Math.PI/2:Math.PI/2,9,1.15,(g,w,h)=>{
+      g.fillStyle="#141a22";g.fillRect(0,0,w,h);
+      g.strokeStyle="#4a5566";g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);
+      g.fillStyle="#8a94a2";g.font="bold 66px sans-serif";g.textAlign="center";
+      g.fillText("商店街",w/2,h/2+24);},0x242a33);
+  });
+  // 背景高樓剪影（黑窗為主，零星微光）
+  for(let i=0;i<10;i++){
+    const bx=-46-i*9,bh=10+((i*41)%13);
+    [-21,21].forEach(z=>{
+      box(scene,bx,bh/2,z,7.6,bh,8,mat(i%2?0x10141c:0x141118,.98),false);
+      for(let wy=1.8;wy<bh-1.2;wy+=1.9)for(let wx=-2.4;wx<=2.4;wx+=2.4)
+        if((i*11+wy*3+wx*7)%7===0)
+          box(scene,bx+wx,wy,z+(z<0?4.05:-4.05),1,1.2,.06,dimWin,false);
+    });
+  }
+  // 商場 mall：馬路盡頭大商場（玻璃幕牆殘舊、招牌、入口封咗一半）
+  const mallX=-136;
+  box(scene,mallX,8,0,14,16,46,mat(0x1c222c,.96),false);
+  box(scene,mallX+7.15,6.5,0,.3,13,40,mat(0x10161e,.4),false); // 玻璃幕牆（暗）
+  for(let wz=-18;wz<=18;wz+=4)for(let wy=2.2;wy<=11;wy+=2.9)
+    box(scene,mallX+7.35,wy,wz,.08,2.2,3.2,(wz+wy)%5?darkWin:dimWin,false);
+  box(scene,mallX+7.4,1.9,0,.25,3.8,10,mat(0x0d1117,.9),false); // 入口黑洞
+  [-3.2,0,3.2].forEach(wz=>{const plank=box(scene,mallX+7.6,1.9,wz,.12,.4,3.4,mat(0x5d4a33,.97),false);
+    plank.rotation.x=.45;}); // 入口封板
+  box(scene,mallX,16.6,0,15,1.2,47,mat(0x141a22,.97),false);
+  (function(){const tex=canvasTex(1400,180,(g,w,h)=>{
+    g.fillStyle="#10141c";g.fillRect(0,0,w,h);
+    g.strokeStyle="#5e6b7a";g.lineWidth=7;g.strokeRect(8,8,w-16,h-16);
+    g.fillStyle="#e8eef6";g.font="bold 92px sans-serif";g.textAlign="center";
+    g.fillText("夜校デパート",w/2,92);
+    g.font="36px sans-serif";g.fillStyle="#8a94a2";
+    g.fillText("NIGHT SCHOOL DEPARTMENT STORE ・ 閉店",w/2,148);});
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(24,3.1),new THREE.MeshBasicMaterial({map:tex}));
+    m.position.set(mallX+7.65,12.4,0);m.rotation.y=Math.PI/2;scene.add(m);})();
+  signBoard(mallX+7.6,4.6,0,Math.PI/2,11,1.1,(g,w,h)=>{
+    g.fillStyle="#181008";g.fillRect(0,0,w,h);
+    g.fillStyle="#8a6b33";g.font="bold 62px sans-serif";g.textAlign="center";
+    g.fillText("入口 ・ 立入禁止",w/2,h/2+22);},0x2a2018);
+  // 商場前廣場：倒地招牌、長椅、枯樹
+  addProp("bench",-124,0,-7,Math.PI/2,1.9,"h",{shadow:false});
+  addProp("bench",-124,0,7,-Math.PI/2,1.9,"h",{shadow:false});
+  addProp("tree-pine",-122,0,-11,0,4.5,"h",{tint:0x2a3328,shadow:false});
+  addProp("tree-pine",-122,0,11,0,4.5,"h",{tint:0x2a3328,shadow:false});
+  colliders.push({minX:mallX-7.5,maxX:mallX+7.6,minZ:-23.5,maxZ:23.5});
+  const mallLight=new THREE.PointLight(0xffd9a0,14,34,1.7);mallLight.position.set(-120,7,0);scene.add(mallLight);
+  [-58,-82,-106].forEach(x=>{const pl=new THREE.PointLight(0xffc98a,7,20,1.8);pl.position.set(x,5.5,0);scene.add(pl);});
+  sign(-44,3.1,6.5,Math.PI/2,"夜校前","天光之前唔好回頭");
 }
 function buildWorld(){
   if(built||!window.scene&&typeof scene==="undefined")return;
@@ -6322,7 +6490,7 @@ doInteract=function(){
       if(!(G.carry&&G.carry.kind==="escapeKey")&&!G.quest.final){toast("要逃生匙先開到大閘。");return;}
       startChannel("開緊校門大閘…佢哋嚟緊！",5,22,()=>{
         G.gateFinalOpen=true;consumeCarried();makeNoise(26,-36,0,{forceChase:true});
-        bigMsg("大閘開咗！跑出去！","#4dff88",2800);toast("衝出馬路就贏，唔好回頭！");
+        bigMsg("大閘開咗！跑出去！","#4dff88",2800);toast("沿馬路跑去商場嗰邊，唔好回頭！");
         if(G.mode==="mp"&&stateRef)stateRef.update({gateFinalOpen:true});
         updateQuestHUD();});
       return;}
@@ -6365,7 +6533,7 @@ updateBots=function(dt){
     else if(bossD<6.5){ // 避 boss：向反方向走廊位跑
       const bx=(aiGhost&&Math.hypot(aiGhost.x-b.x,aiGhost.z-b.z)<6.5)?aiGhost:nun;
       tx=b.x+(b.x-bx.x)*2;tz=zoneOf(b.x,b.z)===1?0:(zoneOf(b.x,b.z)===2?F2:F3);speed=4.7;}
-    else if(G.gateFinalOpen){tx=-44;tz=b.z>0?2:-2;speed=4.8;}
+    else if(G.gateFinalOpen){tx=-116;tz=b.z>0?2:-2;speed=4.8;}
     else if(G.quest.final){tx=-34;tz=b.z>0?2.5:-2.5;}
     else if(!b.carryKind){
       const it=questItems.find(i=>i.state==="world"&&["redKey","blueKey","greenKey","yellowKey","wrench","hammer","code"].includes(i.kind)
@@ -6486,14 +6654,14 @@ function updateNun(dt){
 function startEscapeCine(){
   if(escapeCine>0)return;escapeCine=7;G.caughtFreeze=true;
   $id("v15cine").style.display="block";
-  const lines=["你衝出校門，馬路嘅街燈一盞盞亮起…","回頭一望，修女企喺二樓窗口，冇追出嚟。","校長把聲喺背後：「放學唔好走——」","天光喇。城市醒返，你哋自由喇。"];
+  const lines=["你衝出校門，廢棄商店街靜到得返你嘅腳步聲…","回頭一望，修女企喺二樓窗口，冇追出嚟。","校長把聲喺背後：「放學唔好走——」","天光喇。商場招牌閃咗一下，你哋自由喇。"];
   lines.forEach((l,i)=>setTimeout(()=>{$id("v15cineText").textContent=l;},i*1700));
   sWin();
 }
 function finishEscape(){
   $id("v15cine").style.display="none";G.caughtFreeze=false;
   if(G.mode==="mp")mpWin("students");
-  else endGame(true,"逃出夜校！","你開校門大閘衝出馬路，修女企喺窗口望住你，天光照住成條街。你哋自由喇！","win");
+  else endGame(true,"逃出夜校！","你開校門大閘，沿廢棄商店街跑到商場門口，修女企喺窗口望住你，天光照住成條街。你哋自由喇！","win");
 }
 /* ---------- reset / 同步 ---------- */
 const _reset=resetWorld;
@@ -6543,7 +6711,7 @@ function tick(now){
           if(G.mode==="mp")mpSyncSelf(true);}}
       else $id("v15down").style.display="none";
       $id("v15spec").style.display=G.dead?"flex":"none";
-      if(G.gateFinalOpen&&G.role==="student"&&G.alive&&!G.downed&&G.x<-40&&Math.abs(G.z)<5&&escapeCine<=0)
+      if(G.gateFinalOpen&&G.role==="student"&&G.alive&&!G.downed&&G.x<-118&&Math.abs(G.z)<7&&escapeCine<=0)
         startEscapeCine();
       if(escapeCine>0){escapeCine-=dt;G.x-=dt*3.2;G.yaw=Math.PI/2;
         if(escapeCine<=0)finishEscape();}
