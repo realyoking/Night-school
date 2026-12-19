@@ -287,6 +287,75 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   #keySlots i{width:8px;height:8px}
 }
 @media (prefers-reduced-motion:reduce){#scare .scare-face,#scare .scare-flash,#scare .scare-glitch,#grain,.auth-fog,.auth-title,.auth-panel.shake{animation:none!important}#scare .scare-face{transform:scale(1.15)}.btn{transition:none}}
+
+/* ===== v9 大堂 UI（版式學 Rivals，配色跟夜校恐怖） ===== */
+#menuScr{background:radial-gradient(ellipse at 50% 30%,rgba(80,10,14,.35),rgba(5,3,4,.78) 75%);align-items:stretch;padding:0}
+.lobby-wrap{width:min(1280px,100%);margin:auto;display:grid;grid-template-rows:auto 1fr auto;gap:8px;height:100dvh;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+.lobby-top{display:flex;align-items:center;gap:12px}
+.lobby-title{font-family:"Noto Serif TC",serif;font-size:26px;font-weight:900;color:#f5eee0;text-shadow:0 0 22px rgba(193,39,45,.7)}
+.lobby-title .en{font-size:11px;letter-spacing:.5em;color:var(--gold2);margin-left:10px}
+.lobby-top .sp{flex:1}
+.lobby-account{display:flex;align-items:center;gap:10px;background:rgba(8,5,6,.72);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:900}
+.lobby-account .lab{font-size:10px;letter-spacing:.3em;color:var(--gold)}
+.lobby-coins{display:flex;align-items:center;gap:6px;background:rgba(8,5,6,.72);border:1px solid rgba(217,164,65,.5);border-radius:999px;padding:8px 16px;font-weight:900;color:var(--gold2)}
+.lobby-mid{display:grid;grid-template-columns:270px 1fr 270px;gap:14px;min-height:0;align-items:stretch}
+.lobby-side{background:linear-gradient(180deg,rgba(24,17,19,.88),rgba(10,7,9,.92));border:1px solid rgba(255,255,255,.1);border-top:3px solid var(--red);border-radius:16px;padding:16px;overflow-y:auto;scrollbar-width:thin}
+.lobby-side h3{margin:0 0 10px;font-size:15px;letter-spacing:.2em;color:var(--gold2)}
+.online-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.07);font-weight:700;font-size:14px}
+.online-row .dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);flex:none}
+.online-row .you{color:var(--gold2);font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.online-empty{color:var(--mut);font-size:13px;line-height:1.7}
+.lobby-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0}
+.lobby-center .preview-img{width:min(300px,52vw);height:min(300px,42dvh);object-fit:contain;background:radial-gradient(circle at 50% 80%,rgba(193,39,45,.45),rgba(10,7,8,.35) 70%);border-radius:20px}
+#lobbyDisplayName{font-family:"Noto Serif TC",serif;font-size:30px;font-weight:900;margin-top:6px;text-shadow:0 2px 14px #000}
+#menuSkinName{color:var(--gold2);font-weight:900;letter-spacing:.25em;font-size:13px}
+.lobby-tag{color:#d8cbb4;font-size:13.5px;line-height:1.7;max-width:520px;margin:8px 0 0;text-shadow:0 2px 10px #000}
+.lobby-tag b{color:var(--gold2)}.lobby-tag .r{color:var(--red2);font-weight:900}
+.lobby-bottom{display:flex;flex-direction:column;align-items:center;gap:12px}
+#btnPlay{width:min(380px,86vw);border:0;border-radius:16px;padding:18px;font-size:24px;font-weight:900;letter-spacing:.12em;color:#fff;background:linear-gradient(180deg,#ff6a55,#e02b31 45%,#8f1219);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(0,0,0,.35),0 12px 34px rgba(193,39,45,.55);text-shadow:0 2px 4px rgba(0,0,0,.5)}
+#btnPlay:active{transform:translateY(3px)}
+.icon-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.icon-btn{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:76px;padding:10px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,rgba(40,30,34,.92),rgba(14,10,12,.94));color:#f2ecdf;font-weight:900;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.icon-btn .ic{font-size:26px;line-height:1}
+.icon-btn:active{transform:translateY(2px)}
+/* overlays */
+.ns-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,2,3,.78);backdrop-filter:blur(6px)}
+.ns-card{position:relative;width:min(760px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:linear-gradient(180deg,rgba(26,18,20,.97),rgba(10,7,9,.98));border:1px solid rgba(255,255,255,.12);border-top:3px solid var(--red);border-radius:20px;padding:24px;box-shadow:0 34px 90px rgba(0,0,0,.9);scrollbar-width:thin}
+.ns-close{position:absolute;top:12px;right:12px;width:46px;height:46px;border:0;border-radius:12px;background:linear-gradient(180deg,#ff5545,#c1272d);color:#fff;font-size:20px;font-weight:900;box-shadow:0 8px 20px rgba(193,39,45,.5);z-index:2}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.mode-card{border:2px solid var(--line);border-radius:18px;padding:26px 20px;text-align:left;color:#fff;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;box-shadow:0 18px 44px rgba(0,0,0,.65)}
+.mode-card .big{font-family:"Noto Serif TC",serif;font-size:34px;font-weight:900;text-shadow:0 3px 12px #000}
+.mode-card .desc{font-size:14px;line-height:1.65;color:#e8dcc4}
+.mode-solo{background:radial-gradient(ellipse at 50% 0%,rgba(217,164,65,.4),transparent 60%),linear-gradient(180deg,#3a2a12,#17100a)}
+.mode-friends{background:radial-gradient(ellipse at 50% 0%,rgba(255,68,56,.45),transparent 60%),linear-gradient(180deg,#3d0d12,#170709)}
+.mode-card:active{transform:scale(.98)}
+.friend-row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);font-weight:700}
+.friend-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.invite-btn{border:0;border-radius:10px;padding:9px 16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#ffb03a,#e05c00)}
+.task-row{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+.task-row .info{flex:1}.task-row .t{font-weight:900}.task-row .p{color:var(--mut);font-size:13px;margin-top:2px}
+.task-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:7px;overflow:hidden}
+.task-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red2));border-radius:99px}
+.claim-btn{border:0;border-radius:10px;padding:10px 16px;font-weight:900;color:#fff;background:linear-gradient(180deg,#3fae5a,#1e7a38)}
+.claim-btn:disabled{background:#3a3f47;color:#9a958c}
+.set-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);flex-wrap:wrap}
+.set-row .lab{flex:1;font-weight:900;min-width:120px}
+.seg{display:flex;gap:6px}.seg button{border:1px solid rgba(255,255,255,.18);background:#241a1e;color:#e8dcc4;border-radius:10px;padding:9px 14px;font-weight:900}
+.seg button.on{background:linear-gradient(180deg,#ff6a55,#c1272d);color:#fff;border-color:transparent}
+@media (max-width:820px){
+  .lobby-wrap{padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));gap:6px}
+  .lobby-title{font-size:20px}.lobby-title .en{display:none}
+  .lobby-mid{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:8px}
+  .lobby-side.right{display:none}
+  .lobby-side.left{order:2;max-height:24dvh;padding:10px 14px}
+  .lobby-center{order:1}
+  .lobby-center .preview-img{width:min(210px,52vw);height:min(210px,30dvh)}
+  #lobbyDisplayName{font-size:23px}.lobby-tag{display:none}
+  #btnPlay{font-size:20px;padding:15px}
+  .icon-btn{min-width:58px;padding:8px 4px;font-size:12px}.icon-btn .ic{font-size:22px}
+  .mode-grid{grid-template-columns:1fr}.mode-card{min-height:150px}.mode-card .big{font-size:27px}
+  .ns-card{padding:18px}
+}
 </style>
 </head>
 <body>
@@ -410,53 +479,155 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 }catch(e){}})();
 </script>
 
-<!-- MENU -->
+<!-- MENU / 大堂 -->
 <div class="screen hidden" id="menuScr">
-  <div class="menu-wrap">
-    <header class="hero">
-      <div class="eyebrow">深 夜 校 園 · 逃 生 遊 戲</div>
-      <h1>夜校<span class="en">NIGHT SCHOOL</span></h1>
-      <p class="tagline">Piggy 式逃生：<b>14 間房</b>、彩色鎖匙、士巴拿、木板、鎚、密碼紙，逐步解開逃生門 —<br>但<span class="r">長臂校長</span>會推門入嚟捉你，掂到唔算，要佢<b>揮爪打中</b>先捉到。<br>單人有 AI 隊友；多人最多 <b>12 人</b>，隨機 1–2 個做校長。</p>
-      <div class="preview">
-        <img id="menuPreview" alt="你嘅角色模型預覽">
-        <div>
-          <div class="who">你嘅角色</div>
-          <div class="nm" id="menuSkinName">學生</div>
-          <button id="btnHeroShop">換角色 / 解鎖新皮膚 →</button>
-        </div>
+  <div class="lobby-wrap">
+    <div class="lobby-top">
+      <div class="lobby-title">夜校<span class="en">NIGHT SCHOOL</span></div>
+      <div class="sp"></div>
+      <div class="lobby-account"><span class="lab">帳戶</span><span id="accountName">—</span></div>
+      <div class="lobby-coins">🪙 <span id="menuCoins">0</span></div>
+    </div>
+    <div class="lobby-mid">
+      <aside class="lobby-side left">
+        <h3>🟢 在線玩家 · <span id="onlineCount">0</span></h3>
+        <div id="onlineList"><div class="online-empty">連線中…</div></div>
+        <div class="status" id="presenceHint" style="display:none"></div>
+        <div class="status" id="fbStatus">連線狀態檢查中…</div>
+        <div class="status" id="modelStatus">3D 模型載入中…</div>
+        <div class="status" id="qualityStatus">畫質：自動</div>
+      </aside>
+      <div class="lobby-center">
+        <img class="preview-img" id="menuPreview" alt="你嘅角色模型預覽">
+        <div id="lobbyDisplayName">學生</div>
+        <div id="menuSkinName">學生</div>
+        <p class="lobby-tag">Piggy 式逃生：<b>14 間房</b>、彩色鎖匙、工具、密碼紙，逐步解開逃生門 — 但<span class="r">長臂校長</span>會推門入嚟，<b>揮爪打中</b>先捉到你。</p>
       </div>
-      <div class="hero-actions">
-        <button class="btn btn-ghost btn-small" id="btnCine">▶ 故事開場</button>
-        <button class="btn btn-ghost btn-small" id="btnHow">新手教學</button>
+      <aside class="lobby-side right">
+        <h3>📋 每日任務</h3>
+        <div id="lobbyTaskSummary" class="online-empty">載入中…</div>
+        <h3 style="margin-top:18px">🏫 大堂</h3>
+        <div class="online-empty">撳下面「開始遊戲」揀單人或者同朋友玩。<br>同朋友玩可以開房出代碼，或者直接邀請在線玩家入房。</div>
+      </aside>
+    </div>
+    <div class="lobby-bottom">
+      <button id="btnPlay" type="button">▶ 開始遊戲 Play</button>
+      <div class="icon-row">
+        <button class="icon-btn" id="btnInv" type="button"><span class="ic">🎒</span>背包</button>
+        <button class="icon-btn" id="btnHeroShop" type="button"><span class="ic">👤</span>角色</button>
+        <button class="icon-btn" id="btnTasks" type="button"><span class="ic">📋</span>任務</button>
+        <button class="icon-btn" id="btnShop" type="button"><span class="ic">🛒</span>商店</button>
+        <button class="icon-btn" id="btnSettings" type="button"><span class="ic">⚙️</span>設定</button>
       </div>
-    </header>
-    <section class="panel menu-panel">
-      <div class="account-bar">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4"/><path d="M3.6 21.4c.9-4.5 4.3-6.8 8.4-6.8s7.5 2.3 8.4 6.8c.1.6-.4 1.1-1 1.1H4.6c-.6 0-1.1-.5-1-1.1Z"/></svg>
-        <div class="who"><div class="lab">已 登 入 帳 戶</div><div class="nm" id="accountName">—</div></div>
-        <button class="btn btn-main" id="btnLogout">登出</button>
-      </div>
-      <label class="f" for="nameIn">你嘅名</label>
-      <input type="text" id="nameIn" maxlength="12" placeholder="例如：阿明" autocomplete="off">
-      <button class="btn btn-main" id="btnSolo">單人模式 · 入校探險</button>
-      <button class="btn btn-ghost" id="btnBotsToggle">AI 隊友：開（2 個同學一齊搵鎖匙）</button>
-      <div class="divider">多 人 連 線 · 最 多 12 人</div>
-      <label class="f" for="roomIn">房間號（同朋友入同一個號）</label>
-      <div class="row">
-        <input type="text" id="roomIn" maxlength="6" placeholder="房間號" autocomplete="off" style="text-transform:uppercase;text-align:center;letter-spacing:.3em;font-weight:900">
-        <button class="btn btn-ghost" id="btnDice" style="margin-top:0;flex:0 0 92px">隨機號</button>
-      </div>
-      <div class="row">
-        <button class="btn btn-gold" id="btnCreate">建立房間</button>
-        <button class="btn btn-ghost" id="btnJoin">加入房間</button>
-      </div>
-      <div class="coins-bar"><span>金幣</span><span id="menuCoins">0</span></div>
-      <button class="btn btn-ghost" id="btnShop">商店 · 解鎖角色同電筒</button>
-      <div class="status" id="fbStatus">連線狀態檢查中…</div>
-      <div class="status" id="modelStatus">3D 模型載入中…</div>
-      <div class="status" id="qualityStatus">畫質：自動（ACES 色調 · 軟陰影 · 環境光，FPS 低自動降級，學校電腦都行）</div>
-      <p class="credits">3D 模型：Kenney（kenney.nl）CC0 模型包（Mini Characters / Building / Furniture / Graveyard / Nature / City Roads）<br>Sketchfab 原版模型（CC 授權）：「School Desk」by barism09（CC BY）、「Chinese High School Desk Chair」by renderedbyzhai、「Skeleton」by diegoluga、「Wheel Chair」by Mohamed_Zain、「Saloon Piano」by addddy（CC BY-NC）、「CCTV Camera」by Smoggybeard、「Medkit」by bumstrum、「Crowbar」by SuperiorOne、「H4n Pro Audio Recorder」by Lillya、「1980s Walky Talky」by sketchgod<br>長臂校長：玩家提供嘅 rigged 3D 模型（idle／walk／run／attack 動作）<br>新資產（Sketchfab，玩家下載）：「Door Classroom」by Mehdi Shahsavan、「Old Bookshelf」by Sanzid、「Chalkboard」by hellfa、「Old Office Window」by sudreyskr、「LOW POLY OLD LOCKER」by akhalas、「Classic wall/school Clock」by JaaLyy、「Dirty Public Toilet」by lucianofgatto、「Damaged Metal Cafeteria Tables」by RBG_illustrations、「PSX Low-poly Fire Extinguisher」by korkskrew2000（CC BY-SA）、「Vending Machine - PS1 Low Poly」by Wersaus33、「EXIT Arrow Sign - Rusted」by My Name Is This、「Low Poly Spooky Mannequin Man」by Duck、「Low Poly Theater Stage」by lain（Sketchfab Standard）、「Basketball Hoop」by Alec Huxley、「Building staircase low poly」by ahmagh2e、「Ceiling fluorescent lamps」by Metallerz（Sketchfab Standard）、「Dirty plaster wall with rusty door」by orphanrtg、「Fences &amp; Gates」by LordSamueliSolo、「Damaged Concrete Tiles」地板貼圖 by CATholic（以上除註明外均 CC BY）</p>
-    </section>
+    </div>
+  </div>
+</div>
+
+<!-- 模式選擇 -->
+<div class="ns-overlay hidden" id="modeScr" role="dialog" aria-label="選擇模式">
+  <div class="ns-card">
+    <button class="ns-close" id="btnModeClose" type="button" aria-label="閂">✕</button>
+    <div class="eyebrow">選 擇 模 式</div>
+    <h2>今晚點玩？</h2>
+    <div class="mode-grid">
+      <button class="mode-card mode-solo" id="btnModeSolo" type="button">
+        <span class="big">🌙 單人模式</span>
+        <span class="desc">AI 校長巡邏追殺你，AI 隊友幫手搵鎖匙。一個人都要逃出去。</span>
+      </button>
+      <button class="mode-card mode-friends" id="btnModeFriends" type="button">
+        <span class="big">👥 同朋友玩</span>
+        <span class="desc">最多 12 人，隨機 1–2 個做校長。開房出代碼，或者邀請在線玩家。</span>
+      </button>
+    </div>
+    <button class="btn btn-main hidden" id="btnSolo">單人模式 · 入校探險</button>
+  </div>
+</div>
+
+<!-- 同朋友玩 -->
+<div class="ns-overlay hidden" id="friendsScr" role="dialog" aria-label="同朋友玩">
+  <div class="ns-card">
+    <button class="ns-close" id="btnFriendsClose" type="button" aria-label="閂">✕</button>
+    <div class="eyebrow">多 人 連 線 · 最 多 12 人</div>
+    <h2>同朋友玩</h2>
+    <label class="f" for="roomIn">房間號（同朋友入同一個號）</label>
+    <div class="row">
+      <input type="text" id="roomIn" maxlength="6" placeholder="房間號" autocomplete="off" style="text-transform:uppercase;text-align:center;letter-spacing:.3em;font-weight:900">
+      <button class="btn btn-ghost" id="btnDice" style="margin-top:0;flex:0 0 92px">隨機號</button>
+    </div>
+    <div class="row">
+      <button class="btn btn-gold" id="btnCreate">建立房間</button>
+      <button class="btn btn-ghost" id="btnJoin">加入房間</button>
+    </div>
+    <div class="divider">邀 請 在 線 玩 家</div>
+    <div id="friendsOnlineList"><div class="online-empty">連線中…</div></div>
+    <div class="status" id="friendsHint" style="display:none"></div>
+  </div>
+</div>
+
+<!-- 背包 -->
+<div class="ns-overlay hidden" id="invScr" role="dialog" aria-label="背包">
+  <div class="ns-card">
+    <button class="ns-close" id="btnInvClose" type="button" aria-label="閂">✕</button>
+    <div class="eyebrow">背 包</div>
+    <h2>我嘅嘢</h2>
+    <div class="coins-bar"><span>金幣</span><span id="invCoins">0</span></div>
+    <div class="sec-t">已解鎖角色（撳裝備）</div>
+    <div class="shop-grid" id="invSkinGrid"></div>
+    <div class="sec-t">已解鎖電筒顏色（撳裝備）</div>
+    <div class="shop-grid" id="invTorchGrid"></div>
+  </div>
+</div>
+
+<!-- 每日任務 -->
+<div class="ns-overlay hidden" id="tasksScr" role="dialog" aria-label="每日任務">
+  <div class="ns-card">
+    <button class="ns-close" id="btnTasksClose" type="button" aria-label="閂">✕</button>
+    <div class="eyebrow">每 日 任 務</div>
+    <h2>今日任務</h2>
+    <p class="sub">每日凌晨重置。完成撳「領取」，金幣即刻入帳。</p>
+    <div id="taskList"></div>
+  </div>
+</div>
+
+<!-- 設定 -->
+<div class="ns-overlay hidden" id="settingsScr" role="dialog" aria-label="設定">
+  <div class="ns-card">
+    <button class="ns-close" id="btnSettingsClose" type="button" aria-label="閂">✕</button>
+    <div class="eyebrow">設 定</div>
+    <h2>設定</h2>
+    <label class="f" for="nameIn">你嘅名（遊戲入面顯示）</label>
+    <input type="text" id="nameIn" maxlength="12" placeholder="例如：阿明" autocomplete="off">
+    <div class="set-row"><span class="lab">畫質</span>
+      <span class="seg">
+        <button type="button" id="btnQAuto">自動</button>
+        <button type="button" id="btnQHigh">高</button>
+        <button type="button" id="btnQLow">低</button>
+      </span>
+    </div>
+    <div class="set-row"><span class="lab">音效</span>
+      <span class="seg"><button type="button" id="btnSoundToggle">開</button></span>
+    </div>
+    <div class="set-row"><span class="lab">AI 隊友（單人模式）</span></div>
+    <button class="btn btn-ghost" id="btnBotsToggle" style="margin-top:0">AI 隊友：開（2 個同學一齊搵鎖匙）</button>
+    <div class="row">
+      <button class="btn btn-ghost" id="btnCine">▶ 故事開場</button>
+      <button class="btn btn-ghost" id="btnHow">新手教學</button>
+    </div>
+    <button class="btn btn-main" id="btnLogout">登出</button>
+    <p class="credits">3D 模型：Kenney（kenney.nl）CC0 模型包（Mini Characters / Building / Furniture / Graveyard / Nature / City Roads）<br>Sketchfab 原版模型（CC 授權）：「School Desk」by barism09（CC BY）、「Chinese High School Desk Chair」by renderedbyzhai、「Skeleton」by diegoluga、「Wheel Chair」by Mohamed_Zain、「Saloon Piano」by addddy（CC BY-NC）、「CCTV Camera」by Smoggybeard、「Medkit」by bumstrum、「Crowbar」by SuperiorOne、「H4n Pro Audio Recorder」by Lillya、「1980s Walky Talky」by sketchgod<br>長臂校長：玩家提供嘅 rigged 3D 模型（idle／walk／run／attack 動作）<br>新資產（Sketchfab，玩家下載）：「Door Classroom」by Mehdi Shahsavan、「Old Bookshelf」by Sanzid、「Chalkboard」by hellfa、「Old Office Window」by sudreyskr、「LOW POLY OLD LOCKER」by akhalas、「Classic wall/school Clock」by JaaLyy、「Dirty Public Toilet」by lucianofgatto、「Damaged Metal Cafeteria Tables」by RBG_illustrations、「PSX Low-poly Fire Extinguisher」by korkskrew2000（CC BY-SA）、「Vending Machine - PS1 Low Poly」by Wersaus33、「EXIT Arrow Sign - Rusted」by My Name Is This、「Low Poly Spooky Mannequin Man」by Duck、「Low Poly Theater Stage」by lain（Sketchfab Standard）、「Basketball Hoop」by Alec Huxley、「Building staircase low poly」by ahmagh2e、「Ceiling fluorescent lamps」by Metallerz（Sketchfab Standard）、「Dirty plaster wall with rusty door」by orphanrtg、「Fences &amp; Gates」by LordSamueliSolo、「Damaged Concrete Tiles」地板貼圖 by CATholic（以上除註明外均 CC BY）</p>
+  </div>
+</div>
+
+<!-- 邀請彈窗 -->
+<div class="ns-overlay hidden" id="inviteScr" role="dialog" aria-label="房間邀請" style="z-index:80">
+  <div class="ns-card" style="width:min(440px,100%);text-align:center">
+    <div class="eyebrow">房 間 邀 請</div>
+    <h2>📨 有人邀請你</h2>
+    <p class="sub" id="inviteText" style="font-size:16px;color:#f3e8d2">—</p>
+    <div class="row">
+      <button class="btn btn-gold" id="btnInviteAccept">接受入房</button>
+      <button class="btn btn-ghost" id="btnInviteDecline">拒絕</button>
+    </div>
   </div>
 </div>
 
@@ -588,7 +759,7 @@ const TORCHES=[
  {id:"red",name:"血紅",price:400,color:0xff3b30,css:"#ff3b30"},
  {id:"purple",name:"紫魅",price:700,color:0xc05dff,css:"#c05dff"}
 ];
-const SAVE_DEFAULTS={coins:0,skins:["student"],torches:["white"],skin:"student",torch:"white",name:"",tutDone:false,playedOnce:false,bots:true};
+const SAVE_DEFAULTS={coins:0,skins:["student"],torches:["white"],skin:"student",torch:"white",name:"",tutDone:false,playedOnce:false,bots:true,quality:"auto",sound:true,daily:{date:"",solo:0,escape:0,keys:0,claimed:{}}};
 let save=JSON.parse(JSON.stringify(SAVE_DEFAULTS));
 let currentAccount=null; // {key,username} — 登入後先有，唔登入入唔到主頁
 function loadGuestSave(){let s=JSON.parse(JSON.stringify(SAVE_DEFAULTS));
@@ -601,7 +772,7 @@ function cloudSaveNow(){
   try{db.ref("users/"+currentAccount.uid).set({
     name:save.name||"",coins:save.coins||0,skins:save.skins||["student"],
     torches:save.torches||["white"],skin:save.skin||"student",torch:save.torch||"white",
-    tutDone:!!save.tutDone,playedOnce:!!save.playedOnce,updatedAt:Date.now()
+    tutDone:!!save.tutDone,playedOnce:!!save.playedOnce,quality:save.quality||"auto",sound:save.sound!==false,daily:save.daily||{date:"",solo:0,escape:0,keys:0,claimed:{}},updatedAt:Date.now()
   }).catch(()=>{});}catch(e){}
 }
 function persist(){try{
@@ -654,11 +825,13 @@ function validateAuth(id,pw,isSignup){
 function applySaveToUI(){
   if(save.name)$("nameIn").value=save.name;
   $("accountName").textContent=currentAccount?currentAccount.username:"—";
+  const _ldn=$("lobbyDisplayName");if(_ldn)_ldn.textContent=save.name||(currentAccount?currentAccount.username:"學生");
   refreshCoins();renderShop();updateMenuPreview();
   try{refreshShowcase();}catch(e){}
 }
 function enterHome(welcome){
   authGateOpen=false;
+  if(window.__nsOnEnterHome)try{window.__nsOnEnterHome();}catch(e){}
   $("authScr").classList.add("hidden");
   showScr("menuScr");
   applySaveToUI();
@@ -771,6 +944,7 @@ async function doAuth(isSignup){
 }
 function shakeAuth(){const f=$("authForm");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");}
 function logout(){
+  if(window.__nsOnLogout)try{window.__nsOnLogout();}catch(e){}
   persist();
   if(currentAccount&&currentAccount.uid&&typeof firebase!=="undefined"&&firebase.apps&&firebase.apps.length)
     firebase.auth().signOut().catch(()=>{});
@@ -854,7 +1028,7 @@ function audio(){
     AC=new (window.AudioContext||window.webkitAudioContext)();
     const comp=AC.createDynamicsCompressor();
     comp.threshold.value=-18;comp.ratio.value=8;
-    masterGain=AC.createGain();masterGain.gain.value=.92;
+    masterGain=AC.createGain();masterGain.gain.value=(typeof save!=="undefined"&&save.sound===false)?0:.92;
     masterGain.connect(comp);comp.connect(AC.destination);
   }catch(e){}}
   if(AC&&AC.state==="suspended")AC.resume();return AC;
@@ -3321,6 +3495,7 @@ function setupSolo(){
   $("hud").classList.add("hidden");
 }
 function startSolo(withCine){
+  if(window.__nsTrackTask)try{window.__nsTrackTask("solo",1);}catch(e){}
   setupSolo();
   const after=()=>{if(!save.tutDone)startTutorial(()=>beginPlay());else beginPlay();};
   if(withCine)startCine(after);else after();
@@ -3347,7 +3522,7 @@ function endGame(won,title,desc,emoji){
   $("interactPrompt").classList.add("hidden");$("detectWrap").style.opacity=0;
   if(statueAvatar)statueAvatar.group.visible=false;
   save.playedOnce=true;persist();$("tutHint").classList.add("hidden");
-  if(won){addCoins(100);G.earned+=100;sWin();}
+  if(won){addCoins(100);G.earned+=100;sWin();if(window.__nsTrackTask)try{window.__nsTrackTask("escape",1);}catch(e){}}
   const thumb=(G.role==="ghost"||!won?(thumbs.principal||thumbs.ghost):thumbs[skinOf(save.skin).model])||thumbs.principal||thumbs.ghost;
   if(thumb)$("endImg").src=thumb;
   $("endTitle").textContent=title;$("endDesc").textContent=desc;
@@ -4187,7 +4362,7 @@ function loop(now){
     fpsFrames++;fpsTime+=rawDt;qualityCooldown-=rawDt;
     if(fpsTime>=2.5){
       fpsAvg=fpsFrames/fpsTime;fpsFrames=0;fpsTime=0;
-      if(qualityCooldown<=0){
+      if(qualityCooldown<=0&&(!save.quality||save.quality==="auto")){
         if(fpsAvg<34&&qualityTier>0){qualityTier--;qualityCooldown=6;applyQualityTier();}
         else if(fpsAvg>57&&qualityTier<(matchMedia("(pointer:coarse)").matches?1:2)){
           qualityTier++;qualityCooldown=10;applyQualityTier();
@@ -4590,7 +4765,7 @@ function collectKey(i){
   if(G.keysTaken[i])return;
   vmTouch("pickup");
   G.keysTaken[i]=true;keyMeshes[i].taken=true;keyMeshes[i].group.visible=false;keyMeshes[i].light.visible=false;
-  G.keys++;addCoins(20);G.earned+=20;sPickup();
+  G.keys++;addCoins(20);G.earned+=20;sPickup();if(window.__nsTrackTask)try{window.__nsTrackTask("keys",1);}catch(e){}
   noiseBurst(.4,.09,3400); // 鎖匙叮噹聲
   makeNoise(9.5,keyMeshes[i].x,keyMeshes[i].z);
   bigMsg("拎到鎖匙 "+G.keys+" / 5  (+20)","#ffd76a",1900);
@@ -5229,6 +5404,241 @@ function leaveRoomSilent(){
   Object.keys(remotes).forEach(k=>delete remotes[k]);
 }
 init();
+</script>
+<script>
+"use strict";
+/* ================= v9 大堂 UI：Play/模式/朋友/在線/邀請/背包/任務/設定 ================= */
+(function(){
+const $id=id=>document.getElementById(id);
+const show=id=>$id(id).classList.remove("hidden");
+const hide=id=>$id(id).classList.add("hidden");
+const RULES_HINT="在線／邀請功能要更新 Firebase rules 先用到（presence／invites 路徑）。單人同代碼入房照用。";
+
+/* ---------- 每日任務（真追蹤：startSolo / endGame 贏 / collectKey 掛鉤） ---------- */
+const TASKS=[
+  {id:"solo",icon:"🌙",name:"玩一局單人模式",goal:1,reward:30},
+  {id:"escape",icon:"🚪",name:"成功逃走一次",goal:1,reward:50},
+  {id:"keys",icon:"🔑",name:"隊伍拎到 5 條鎖匙",goal:5,reward:40}
+];
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function daily(){ 
+  if(!save.daily||typeof save.daily!=="object")save.daily={date:"",solo:0,escape:0,keys:0,claimed:{}};
+  if(save.daily.date!==todayStr())save.daily={date:todayStr(),solo:0,escape:0,keys:0,claimed:{}};
+  if(!save.daily.claimed)save.daily.claimed={};
+  return save.daily;
+}
+window.__nsTrackTask=function(kind,n){
+  const d=daily();d[kind]=(d[kind]||0)+(n||1);persist();renderTasks();
+};
+function renderTasks(){
+  const d=daily(),list=$id("taskList");if(!list)return;
+  list.innerHTML="";
+  TASKS.forEach(t=>{
+    const prog=Math.min(d[t.id]||0,t.goal),done=prog>=t.goal,claimed=!!d.claimed[t.id];
+    const row=document.createElement("div");row.className="task-row";
+    row.innerHTML='<div style="font-size:28px">'+t.icon+'</div><div class="info"><div class="t">'+t.name+'</div>'
+      +'<div class="p">'+prog+" / "+t.goal+" · 獎勵 🪙 "+t.reward+(claimed?" · 已領取":"")+'</div>'
+      +'<div class="task-bar"><i style="width:'+Math.round(prog/t.goal*100)+'%"></i></div></div>';
+    const b=document.createElement("button");b.className="claim-btn";
+    b.textContent=claimed?"已領取 ✓":done?"領取 🪙"+t.reward:"未完成";
+    b.disabled=!done||claimed;
+    b.onclick=()=>{const dd=daily();if(dd.claimed[t.id]||(dd[t.id]||0)<t.goal)return;
+      dd.claimed[t.id]=true;addCoins(t.reward);persist();renderTasks();
+      toast("每日任務完成：+"+t.reward+" 金幣！");try{sPickup();}catch(e){}};
+    row.appendChild(b);list.appendChild(row);
+  });
+  const sum=$id("lobbyTaskSummary");
+  if(sum)sum.innerHTML=TASKS.map(t=>{
+    const prog=Math.min(d[t.id]||0,t.goal);
+    return t.icon+" "+t.name+"<br><b style='color:var(--gold2)'>"+prog+" / "+t.goal+"</b>"+(d.claimed[t.id]?" · 已領取":prog>=t.goal?" · 可領取！":"");
+  }).join("<br><br>");
+}
+
+/* ---------- 背包（用 save 數據，裝備沿用商店邏輯） ---------- */
+function renderInv(){
+  $id("invCoins").textContent=save.coins;
+  const sg=$id("invSkinGrid");sg.innerHTML="";
+  SKINS.filter(sk=>save.skins.includes(sk.id)).forEach(sk=>{
+    const equipped=save.skin===sk.id,thumb=(typeof thumbs!=="undefined")?thumbs[sk.model]:null;
+    const d=document.createElement("div");d.className="shop-item"+(equipped?" equipped":"");
+    d.innerHTML=(equipped?'<div class="badge">使用中</div>':"")
+      +'<div class="pv">'+(thumb?'<img alt="'+sk.name+'" src="'+thumb+'">':'<span style="color:#a99a83;font-size:13px;align-self:center">模型載入中…</span>')+'</div>'
+      +'<div class="nm">'+sk.name+'</div><div class="pr">已擁有</div>';
+    const b=document.createElement("button");b.textContent=equipped?"使用中 ✓":"裝備";b.className=equipped?"on":"";
+    b.onclick=()=>{if(equipped)return;audio();save.skin=sk.id;persist();renderInv();renderShop();refreshShowcase();updateMenuPreview();if(G.mode==="mp")mpSyncSelf(true);};
+    d.appendChild(b);sg.appendChild(d);
+  });
+  const tg=$id("invTorchGrid");tg.innerHTML="";
+  TORCHES.filter(t=>save.torches.includes(t.id)).forEach(t=>{
+    const equipped=save.torch===t.id,thumb=(typeof thumbs!=="undefined")?thumbs["torch-"+t.id]:null;
+    const d=document.createElement("div");d.className="shop-item"+(equipped?" equipped":"");
+    d.innerHTML=(equipped?'<div class="badge">使用中</div>':"")
+      +'<div class="pv" style="background:radial-gradient(circle at 50% 80%,'+t.css+'55,rgba(0,0,0,.25) 72%)">'
+      +(thumb?'<img alt="'+t.name+'" src="'+thumb+'">':'<span style="color:#a99a83;font-size:13px;align-self:center">模型載入中…</span>')+'</div>'
+      +'<div class="nm">'+t.name+'</div><div class="pr">已擁有</div>';
+    const b=document.createElement("button");b.textContent=equipped?"使用中 ✓":"裝備";b.className=equipped?"on":"";
+    b.onclick=()=>{if(equipped)return;audio();save.torch=t.id;persist();try{flash.color.setHex(t.color);}catch(e){}renderInv();renderShop();};
+    d.appendChild(b);tg.appendChild(d);
+  });
+}
+
+/* ---------- 設定：畫質 / 音效 ---------- */
+function renderSettings(){
+  const q=save.quality||"auto";
+  $id("btnQAuto").classList.toggle("on",q==="auto");
+  $id("btnQHigh").classList.toggle("on",q==="high");
+  $id("btnQLow").classList.toggle("on",q==="low");
+  $id("btnSoundToggle").textContent=save.sound===false?"關":"開";
+  $id("btnSoundToggle").classList.toggle("on",save.sound!==false);
+}
+function setQuality(q){
+  save.quality=q;persist();renderSettings();
+  if(q==="high")qualityTier=2;else if(q==="low")qualityTier=0;
+  else qualityTier=matchMedia("(pointer:coarse)").matches?1:2;
+  try{applyQualityTier();}catch(e){}
+  toast("畫質："+(q==="auto"?"自動":q==="high"?"高":"低（保流暢）"));
+}
+
+/* ---------- 在線 presence + 邀請 ---------- */
+let presenceRef=null,presenceListRef=null,invitesRef=null,heartbeatTimer=null,presenceOn=false;
+let onlineUsers={},inviteQueue=[],inviteShowing=null;
+function myName(){return save.name||(currentAccount?currentAccount.username:"學生");}
+function setHint(text){
+  ["presenceHint","friendsHint"].forEach(id=>{const el=$id(id);if(!el)return;
+    el.style.display=text?"block":"none";el.textContent=text||"";});
+}
+function renderOnline(){
+  const now=Date.now();
+  const entries=Object.entries(onlineUsers).filter(([uid,u])=>u&&now-(u.ts||0)<90000);
+  const myUid=currentAccount&&currentAccount.uid;
+  $id("onlineCount").textContent=entries.length;
+  const list=$id("onlineList");
+  list.innerHTML=entries.length?"":'<div class="online-empty">而家冇其他人喺大堂。<br>叫朋友登入，佢哋會即刻出現喺度。</div>';
+  entries.forEach(([uid,u])=>{
+    const row=document.createElement("div");row.className="online-row";
+    row.innerHTML='<span class="dot"></span><span>'+escapeHtml(u.name||"學生")+'</span>'
+      +(uid===myUid?'<span class="you">你</span>':"");
+    list.appendChild(row);
+  });
+  const fl=$id("friendsOnlineList");
+  const others=entries.filter(([uid])=>uid!==myUid);
+  fl.innerHTML=others.length?"":'<div class="online-empty">而家冇其他在線玩家可以邀請。<br>你都可以建立房間，將代碼俾朋友入。</div>';
+  others.forEach(([uid,u])=>{
+    const row=document.createElement("div");row.className="friend-row";
+    row.innerHTML='<span class="dot" style="width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)"></span>'
+      +'<span class="nm">'+escapeHtml(u.name||"學生")+'</span>';
+    const b=document.createElement("button");b.className="invite-btn";b.textContent="邀請";
+    b.onclick=()=>inviteUser(uid,u.name||"學生",b);
+    row.appendChild(b);fl.appendChild(row);
+  });
+}
+async function startPresence(){
+  if(presenceOn)return;
+  if(!currentAccount||!currentAccount.uid){setHint("在線／邀請要用雲端帳戶登入先用到；本機帳戶照玩單人同代碼入房。");renderOnline();return;}
+  if(!(await ensureFirebase({quiet:true}))||!db){setHint(RULES_HINT);return;}
+  const uid=currentAccount.uid;
+  try{
+    presenceRef=db.ref("presence/"+uid);
+    const write=()=>presenceRef.set({name:myName(),skin:save.skin,ts:Date.now()});
+    await write();
+    presenceRef.onDisconnect().remove();
+    presenceOn=true;setHint("");
+    clearInterval(heartbeatTimer);
+    heartbeatTimer=setInterval(()=>{if(presenceRef)presenceRef.update({name:myName(),ts:Date.now()}).catch(()=>{});},25000);
+    presenceListRef=db.ref("presence");
+    presenceListRef.on("value",snap=>{onlineUsers=snap.val()||{};renderOnline();},
+      ()=>{setHint(RULES_HINT);});
+    invitesRef=db.ref("invites/"+uid);
+    invitesRef.on("child_added",snap=>{
+      const inv=snap.val();if(!inv||!inv.roomCode)return;
+      if(Date.now()-(inv.ts||0)>5*60000){snap.ref.remove().catch(()=>{});return;}
+      inviteQueue.push({key:snap.key,fromName:inv.fromName||"朋友",roomCode:String(inv.roomCode).toUpperCase()});
+      showNextInvite();
+    },()=>{setHint(RULES_HINT);});
+  }catch(e){setHint(RULES_HINT);}
+}
+function stopPresence(){
+  clearInterval(heartbeatTimer);heartbeatTimer=null;
+  try{if(presenceRef){presenceRef.onDisconnect().cancel();presenceRef.remove();}}catch(e){}
+  try{if(presenceListRef)presenceListRef.off();}catch(e){}
+  try{if(invitesRef)invitesRef.off();}catch(e){}
+  presenceRef=presenceListRef=invitesRef=null;presenceOn=false;onlineUsers={};inviteQueue=[];inviteShowing=null;
+  hide("inviteScr");renderOnline();
+}
+async function inviteUser(toUid,toName,btn){
+  audio();
+  if(!currentAccount||!currentAccount.uid){toast("邀請要用雲端帳戶登入先用到。");return;}
+  if(!(await ensureFirebase())||!db){toast("連唔到 Firebase，邀請唔到。");return;}
+  btn.disabled=true;btn.textContent="邀請緊…";
+  try{
+    let code=(G.mode==="mp"&&G.room)?G.room:null;
+    if(!code){
+      code=randomCode();$id("roomIn").value=code;
+      await joinRoom(true); // 自動建立房間，入房間大堂等朋友
+      if(G.mode!=="mp"||G.room!==code)throw new Error("create failed");
+    }
+    await db.ref("invites/"+toUid).push({fromUid:currentAccount.uid,fromName:myName(),roomCode:code,ts:Date.now()});
+    toast("已邀請 "+toName+" 入房間 "+code+"，等佢接受…");
+    hide("friendsScr");hide("modeScr");
+  }catch(e){
+    toast("邀請唔到（"+((e&&e.code)||"連線問題")+"）。"+RULES_HINT);
+  }
+  btn.disabled=false;btn.textContent="邀請";
+}
+function showNextInvite(){
+  if(inviteShowing||!inviteQueue.length)return;
+  inviteShowing=inviteQueue.shift();
+  $id("inviteText").textContent=inviteShowing.fromName+" 邀請你入房間 "+inviteShowing.roomCode+"，一齊逃出夜校？";
+  show("inviteScr");try{sGiggle();}catch(e){}
+}
+function resolveInvite(accept){
+  const inv=inviteShowing;inviteShowing=null;hide("inviteScr");
+  if(inv&&invitesRef)invitesRef.child(inv.key).remove().catch(()=>{});
+  if(accept&&inv){
+    if(G.playing){toast("你玩緊一局，完咗先入朋友房啦。");}
+    else{$id("roomIn").value=inv.roomCode;hide("friendsScr");hide("modeScr");joinRoom(false);}
+  }
+  showNextInvite();
+}
+
+/* ---------- 接線 ---------- */
+window.__nsOnEnterHome=function(){["modeScr","friendsScr","invScr","tasksScr","settingsScr"].forEach(hide);renderTasks();renderSettings();startPresence();};
+window.__nsOnLogout=function(){stopPresence();["modeScr","friendsScr","invScr","tasksScr","settingsScr"].forEach(hide);};
+$id("btnPlay").onclick=()=>{audio();show("modeScr");};
+$id("btnModeClose").onclick=()=>hide("modeScr");
+$id("btnModeSolo").onclick=()=>{hide("modeScr");$id("btnSolo").click();};
+$id("btnModeFriends").onclick=()=>{audio();hide("modeScr");show("friendsScr");renderOnline();if(!presenceOn)startPresence();};
+$id("btnFriendsClose").onclick=()=>hide("friendsScr");
+$id("btnCreate").addEventListener("click",()=>{hide("friendsScr");hide("modeScr");});
+$id("btnJoin").addEventListener("click",()=>{hide("friendsScr");hide("modeScr");});
+$id("btnInv").onclick=()=>{audio();try{queueAllThumbs();}catch(e){}renderInv();show("invScr");};
+$id("btnInvClose").onclick=()=>hide("invScr");
+$id("btnTasks").onclick=()=>{audio();renderTasks();show("tasksScr");};
+$id("btnTasksClose").onclick=()=>hide("tasksScr");
+$id("btnSettings").onclick=()=>{audio();renderSettings();show("settingsScr");};
+$id("btnSettingsClose").onclick=()=>hide("settingsScr");
+$id("btnQAuto").onclick=()=>setQuality("auto");
+$id("btnQHigh").onclick=()=>setQuality("high");
+$id("btnQLow").onclick=()=>setQuality("low");
+$id("btnSoundToggle").onclick=()=>{
+  save.sound=save.sound===false?true:false;persist();
+  if(masterGain)masterGain.gain.value=save.sound===false?0:.92;
+  renderSettings();if(save.sound!==false){audio();tone(700,.08,"sine",.1);}
+  toast("音效："+(save.sound===false?"關":"開"));
+};
+$id("nameIn").addEventListener("input",e=>{
+  save.name=e.target.value.trim();persist();
+  const d=$id("lobbyDisplayName");if(d)d.textContent=save.name||"學生";
+  if(presenceRef)presenceRef.update({name:myName(),ts:Date.now()}).catch(()=>{});
+});
+$id("btnInviteAccept").onclick=()=>resolveInvite(true);
+$id("btnInviteDecline").onclick=()=>resolveInvite(false);
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  ["modeScr","friendsScr","invScr","tasksScr","settingsScr"].forEach(hide);
+});
+renderTasks();renderSettings();renderOnline();
+})();
 </script>
 <style>#btnFullscreen{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:90;min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(255,215,106,.55);background:rgba(8,5,6,.72);color:#f3e8d2;font-weight:900;font-size:13px;cursor:pointer}#btnFullscreen:active{transform:scale(.96)}</style>
 <button id="btnFullscreen" type="button" aria-label="全螢幕">⛶ 全螢幕</button>
