@@ -1163,6 +1163,7 @@ function tryAttachProp(spot){
 }
 const failedModelKeys=[];
 function loadModels(){
+  const loadStartedAt=performance.now();
   const total=Object.keys(MODEL_FILES).length;
   const el=$("modelStatus");
   function status(){
@@ -1186,10 +1187,13 @@ function loadModels(){
     }
   }
   if(typeof THREE.GLTFLoader!=="function"){modelsFailed=total;status();notifyModels();return;}
-  setTimeout(()=>{
-    if(modelsDone+modelsFailed<total&&window.netBanner)
-      window.netBanner("models","⚠️ 通知：模型載入好慢或者被擋住（已完成 "+(modelsDone+modelsFailed)+" / "+total+"，成功 "+modelsDone+" 個）——學校網絡可能擋咗 GitHub Pages。而家用簡化方塊後備頂住，照樣玩得；影低呢個畫面俾我知。");
-  },20000);
+  // 載入慢警告：20 秒未載入完先出，之後每 2 秒更新真實進度，載入完即刻清走（唔好停喺舊數字）
+  const slowWarn=setInterval(()=>{
+    if(modelsDone+modelsFailed>=total){clearInterval(slowWarn);return;}
+    if(performance.now()-loadStartedAt<20000||!window.netBanner)return;
+    if(modelsFailed>0)return; // 有失敗時由 notifyModels 出失敗名單，唔好俾慢警告蓋住
+    window.netBanner("models","⚠️ 通知：模型載入好慢或者被擋住（已完成 "+(modelsDone+modelsFailed)+" / "+total+"，成功 "+modelsDone+" 個，仲載入緊）——學校網絡可能擋咗 GitHub Pages。而家用簡化方塊後備頂住，照樣玩得；如果數字長時間唔郁，影低呢個畫面俾我知。");
+  },2000);
   const loader=new THREE.GLTFLoader();
   const DEFERRED=new Set(["desk","desk2","skeleton","chair","books","computer","keyboard","laptop","table",
     "plant","trashcan","box","coffin","candle","rug","ceiling-fan","coat-rack","bench","wheelchair","piano","cctv","medkit","crowbar","recorder","walkie",
@@ -1823,8 +1827,8 @@ function buildSchool(){
   });
   // 前院兩段舊圍欄（同包抽出），做校門兩邊嘅殘舊圍欄
   [7.2,-7.2].forEach(z=>{
-    addProp("fence-panel",-35.5,0,z,Math.PI/2,2.45,"h",{tint:0xa8b4ac,fallbackColor:0x2c343c});
-    colliders.push({minX:-35.75,maxX:-35.25,minZ:z-1.6,maxZ:z+1.6});
+    addProp("fence-panel",-36,0,z,Math.PI/2,2.45,"h",{tint:0x707a84,fallbackColor:0x2c343c});
+    colliders.push({minX:-36.25,maxX:-35.75,minZ:z-1.6,maxZ:z+1.6});
   });
   signBoard(-36,2.82,0,-Math.PI/2,3.55,.66,(g,w,h)=>{
     g.fillStyle="#1c0709";g.fillRect(0,0,w,h);g.strokeStyle="#d9a441";g.lineWidth=6;g.strokeRect(5,5,w-10,h-10);
@@ -2735,8 +2739,8 @@ function bindLook(el){
   });
   addEventListener("pointermove",e=>{
     if(e.pointerId!==lookPointerId||!G.playing)return; // 只跟轉鏡嗰隻手指
-    G.yaw-=(e.clientX-lastPX)*.0042;
-    G.pitch=Math.max(-1.25,Math.min(1.25,G.pitch-(e.clientY-lastPY)*.0042));
+    G.yaw-=(e.clientX-lastPX)*.0036;
+    G.pitch=Math.max(-1.25,Math.min(1.25,G.pitch-(e.clientY-lastPY)*.0028));
     if(G.hidden&&G.hideSpot){ // 櫃入面只可以喺百葉縫偷望
       let dy=G.yaw-G.hideSpot.faceYaw;
       while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
