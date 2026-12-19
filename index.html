@@ -356,6 +356,19 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   .mode-grid{grid-template-columns:1fr}.mode-card{min-height:150px}.mode-card .big{font-size:27px}
   .ns-card{padding:18px}
 }
+
+/* v11 Rivals 式 3D render icon（黑底 PNG，圓角融入暗色 UI） */
+.ic-img{width:52px;height:52px;object-fit:cover;border-radius:14px;display:block;box-shadow:0 6px 16px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.08)}
+.ic-sm{width:24px;height:24px;object-fit:cover;border-radius:7px;vertical-align:-6px;margin-right:7px;box-shadow:0 3px 8px rgba(0,0,0,.6)}
+.ic-coin{width:26px;height:26px;object-fit:cover;border-radius:50%;vertical-align:-7px;box-shadow:0 3px 8px rgba(0,0,0,.6)}
+.ic-hud{width:28px;height:28px;object-fit:cover;border-radius:8px;flex:none}
+.ic-play{width:40px;height:40px;object-fit:cover;border-radius:11px;vertical-align:-11px;margin-right:10px;box-shadow:0 5px 14px rgba(0,0,0,.6)}
+.mode-ic{width:92px;height:92px;object-fit:cover;border-radius:20px;box-shadow:0 12px 30px rgba(0,0,0,.7);margin-bottom:4px}
+.task-ic{width:46px;height:46px;object-fit:cover;border-radius:12px;display:block;box-shadow:0 5px 14px rgba(0,0,0,.6)}
+.coin-ic-img{width:20px;height:20px;object-fit:cover;border-radius:50%;vertical-align:-5px;margin-right:6px}
+.icon-btn{padding:8px 8px 9px}
+.lobby-side h3{display:flex;align-items:center}
+@media (max-width:820px){.ic-img{width:42px;height:42px;border-radius:11px}.mode-ic{width:64px;height:64px;border-radius:15px}.ic-play{width:32px;height:32px;vertical-align:-9px}}
 </style>
 </head>
 <body>
@@ -367,9 +380,9 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 <div id="hud" class="hidden">
   <div id="darkVignette"></div><div id="vignette"></div><div id="nightTint"></div><div id="cross"></div>
   <div class="hud-top">
-    <div class="hud-box" id="hudKeys"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd76a" stroke-width="2"><circle cx="8" cy="15" r="5"/><path d="M11.5 11.5 21 2M16 7l3.5 3.5M13 10l2.5 2.5"/></svg><span id="keySlots"><i></i><i></i><i></i><i></i><i></i></span><span id="keyCount">0/5</span></div>
+    <div class="hud-box" id="hudKeys"><img class="ic-hud" src="assets/icons/key.png" alt="鎖匙"><span id="keySlots"><i></i><i></i><i></i><i></i><i></i></span><span id="keyCount">0/5</span></div>
     <div class="hud-box student" id="hudRole">學生 · 逃出去</div>
-    <div class="hud-box" id="hudCoins"><svg class="coin-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#d9a441" stroke="#8a6408" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffe89a" stroke-width="1.6"/></svg><span id="coinNum">0</span></div>
+    <div class="hud-box" id="hudCoins"><img class="ic-hud" src="assets/icons/coin.png" alt="金幣"><span id="coinNum">0</span></div>
   </div>
   <div id="objective">由校門入學校，搵齊 5 條鎖匙</div>
   <div id="timerBox">10:00</div>
@@ -486,11 +499,11 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
       <div class="lobby-title">夜校<span class="en">NIGHT SCHOOL</span></div>
       <div class="sp"></div>
       <div class="lobby-account"><span class="lab">帳戶</span><span id="accountName">—</span></div>
-      <div class="lobby-coins">🪙 <span id="menuCoins">0</span></div>
+      <div class="lobby-coins"><img class="ic-coin" src="assets/icons/coin.png" alt="金幣"><span id="menuCoins">0</span></div>
     </div>
     <div class="lobby-mid">
       <aside class="lobby-side left">
-        <h3>🟢 在線玩家 · <span id="onlineCount">0</span></h3>
+        <h3><img class="ic-sm" src="assets/icons/lobby.png" alt="大堂">在線玩家 · <span id="onlineCount">0</span></h3>
         <div id="onlineList"><div class="online-empty">連線中…</div></div>
         <div class="status" id="presenceHint" style="display:none"></div>
         <div class="status" id="fbStatus">連線狀態檢查中…</div>
@@ -504,21 +517,21 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
         <p class="lobby-tag">Piggy 式逃生：<b>14 間房</b>、彩色鎖匙、工具、密碼紙，逐步解開逃生門 — 但<span class="r">長臂校長</span>會推門入嚟，<b>揮爪打中</b>先捉到你。</p>
       </div>
       <aside class="lobby-side right">
-        <h3>📋 每日任務</h3>
+        <h3><img class="ic-sm" src="assets/icons/task.png" alt="每日任務">每日任務</h3>
         <div id="lobbyTaskSummary" class="online-empty">載入中…</div>
-        <h3 style="margin-top:18px">🏫 大堂</h3>
+        <h3 style="margin-top:18px"><img class="ic-sm" src="assets/icons/lobby.png" alt="大堂">大堂</h3>
         <div class="online-empty">撳下面「開始遊戲」揀單人或者同朋友玩。<br>同朋友玩可以開房出代碼，或者直接邀請在線玩家入房。</div>
       </aside>
     </div>
-    <div id="lobbyHint">🕹️ WASD／搖桿行路 · 拖動轉鏡頭 · Shift 跑</div>
+    <div id="lobbyHint">WASD／搖桿行路 · 拖動轉鏡頭 · Shift 跑</div>
     <div class="lobby-bottom">
-      <button id="btnPlay" type="button">▶ 開始遊戲 Play</button>
+      <button id="btnPlay" type="button"><img class="ic-play" src="assets/icons/play.png" alt="Play">開始遊戲 Play</button>
       <div class="icon-row">
-        <button class="icon-btn" id="btnInv" type="button"><span class="ic">🎒</span>背包</button>
-        <button class="icon-btn" id="btnHeroShop" type="button"><span class="ic">👤</span>角色</button>
-        <button class="icon-btn" id="btnTasks" type="button"><span class="ic">📋</span>任務</button>
-        <button class="icon-btn" id="btnShop" type="button"><span class="ic">🛒</span>商店</button>
-        <button class="icon-btn" id="btnSettings" type="button"><span class="ic">⚙️</span>設定</button>
+        <button class="icon-btn" id="btnInv" type="button"><img class="ic-img" src="assets/icons/backpack.png" alt="背包">背包</button>
+        <button class="icon-btn" id="btnHeroShop" type="button"><img class="ic-img" src="assets/icons/character.png" alt="角色">角色</button>
+        <button class="icon-btn" id="btnTasks" type="button"><img class="ic-img" src="assets/icons/task.png" alt="任務">任務</button>
+        <button class="icon-btn" id="btnShop" type="button"><img class="ic-img" src="assets/icons/shop.png" alt="商店">商店</button>
+        <button class="icon-btn" id="btnSettings" type="button"><img class="ic-img" src="assets/icons/settings.png" alt="設定">設定</button>
       </div>
     </div>
   </div>
@@ -532,11 +545,11 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
     <h2>今晚點玩？</h2>
     <div class="mode-grid">
       <button class="mode-card mode-solo" id="btnModeSolo" type="button">
-        <span class="big">🌙 單人模式</span>
+        <img class="mode-ic" src="assets/icons/moon.png" alt="單人模式"><span class="big">單人模式</span>
         <span class="desc">AI 校長巡邏追殺你，AI 隊友幫手搵鎖匙。一個人都要逃出去。</span>
       </button>
       <button class="mode-card mode-friends" id="btnModeFriends" type="button">
-        <span class="big">👥 同朋友玩</span>
+        <img class="mode-ic" src="assets/icons/friends.png" alt="同朋友玩"><span class="big">同朋友玩</span>
         <span class="desc">最多 12 人，隨機 1–2 個做校長。開房出代碼，或者邀請在線玩家。</span>
       </button>
     </div>
@@ -549,15 +562,15 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   <div class="ns-card">
     <button class="ns-close" id="btnFriendsClose" type="button" aria-label="閂">✕</button>
     <div class="eyebrow">多 人 連 線 · 最 多 12 人</div>
-    <h2>同朋友玩</h2>
+    <h2><img class="ic-sm" src="assets/icons/friends.png" alt="同朋友玩">同朋友玩</h2>
     <label class="f" for="roomIn">房間號（同朋友入同一個號）</label>
     <div class="row">
       <input type="text" id="roomIn" maxlength="6" placeholder="房間號" autocomplete="off" style="text-transform:uppercase;text-align:center;letter-spacing:.3em;font-weight:900">
       <button class="btn btn-ghost" id="btnDice" style="margin-top:0;flex:0 0 92px">隨機號</button>
     </div>
     <div class="row">
-      <button class="btn btn-gold" id="btnCreate">建立房間</button>
-      <button class="btn btn-ghost" id="btnJoin">加入房間</button>
+      <button class="btn btn-gold" id="btnCreate"><img class="ic-sm" src="assets/icons/door.png" alt="建立房間">建立房間</button>
+      <button class="btn btn-ghost" id="btnJoin"><img class="ic-sm" src="assets/icons/key.png" alt="加入房間">加入房間</button>
     </div>
     <div class="divider">邀 請 在 線 玩 家</div>
     <div id="friendsOnlineList"><div class="online-empty">連線中…</div></div>
@@ -570,8 +583,8 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   <div class="ns-card">
     <button class="ns-close" id="btnInvClose" type="button" aria-label="閂">✕</button>
     <div class="eyebrow">背 包</div>
-    <h2>我嘅嘢</h2>
-    <div class="coins-bar"><span>金幣</span><span id="invCoins">0</span></div>
+    <h2><img class="ic-sm" src="assets/icons/backpack.png" alt="背包">我嘅嘢</h2>
+    <div class="coins-bar"><span><img class="ic-coin" src="assets/icons/coin.png" alt="金幣"> 金幣</span><span id="invCoins">0</span></div>
     <div class="sec-t">已解鎖角色（撳裝備）</div>
     <div class="shop-grid" id="invSkinGrid"></div>
     <div class="sec-t">已解鎖電筒顏色（撳裝備）</div>
@@ -584,7 +597,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   <div class="ns-card">
     <button class="ns-close" id="btnTasksClose" type="button" aria-label="閂">✕</button>
     <div class="eyebrow">每 日 任 務</div>
-    <h2>今日任務</h2>
+    <h2><img class="ic-sm" src="assets/icons/task.png" alt="每日任務">今日任務</h2>
     <p class="sub">每日凌晨重置。完成撳「領取」，金幣即刻入帳。</p>
     <div id="taskList"></div>
   </div>
@@ -595,7 +608,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   <div class="ns-card">
     <button class="ns-close" id="btnSettingsClose" type="button" aria-label="閂">✕</button>
     <div class="eyebrow">設 定</div>
-    <h2>設定</h2>
+    <h2><img class="ic-sm" src="assets/icons/settings.png" alt="設定">設定</h2>
     <label class="f" for="nameIn">你嘅名（遊戲入面顯示）</label>
     <input type="text" id="nameIn" maxlength="12" placeholder="例如：阿明" autocomplete="off">
     <div class="set-row"><span class="lab">畫質</span>
@@ -611,7 +624,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="set-row"><span class="lab">AI 隊友（單人模式）</span></div>
     <button class="btn btn-ghost" id="btnBotsToggle" style="margin-top:0">AI 隊友：開（2 個同學一齊搵鎖匙）</button>
     <div class="row">
-      <button class="btn btn-ghost" id="btnCine">▶ 故事開場</button>
+      <button class="btn btn-ghost" id="btnCine"><img class="ic-sm" src="assets/icons/play.png" alt="故事開場">故事開場</button>
       <button class="btn btn-ghost" id="btnHow">新手教學</button>
     </div>
     <button class="btn btn-main" id="btnLogout">登出</button>
@@ -623,7 +636,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 <div class="ns-overlay hidden" id="inviteScr" role="dialog" aria-label="房間邀請" style="z-index:80">
   <div class="ns-card" style="width:min(440px,100%);text-align:center">
     <div class="eyebrow">房 間 邀 請</div>
-    <h2>📨 有人邀請你</h2>
+    <h2><img class="ic-sm" src="assets/icons/door.png" alt="房間邀請">有人邀請你</h2>
     <p class="sub" id="inviteText" style="font-size:16px;color:#f3e8d2">—</p>
     <div class="row">
       <button class="btn btn-gold" id="btnInviteAccept">接受入房</button>
@@ -636,8 +649,8 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 <div class="screen hidden" id="shopScr">
   <div class="panel" style="width:min(560px,100%)">
     <div class="shop-head">
-      <div><h2>商店</h2><p class="sub" style="margin:0">贏一局 +100 · 拎鎖匙 +20 · 捉到人 +30</p></div>
-      <div class="coins-bar"><span>金幣</span><span id="shopCoins">0</span></div>
+      <div><h2><img class="ic-sm" src="assets/icons/shop.png" alt="商店">商店</h2><p class="sub" style="margin:0">贏一局 +100 · 拎鎖匙 +20 · 捉到人 +30</p></div>
+      <div class="coins-bar"><span><img class="ic-coin" src="assets/icons/coin.png" alt="金幣"> 金幣</span><span id="shopCoins">0</span></div>
     </div>
     <div class="sec-t">角色皮膚（真模型預覽）</div>
     <div class="shop-grid" id="skinGrid"></div>
@@ -832,6 +845,7 @@ function applySaveToUI(){
 }
 function enterHome(welcome){
   authGateOpen=false;
+  if(window.__nsResizeRenderer)window.__nsResizeRenderer(); // 入大堂即刻校正 canvas 尺寸（in-app browser 工具列收放會改 viewport）
   if(window.__nsOnEnterHome)try{window.__nsOnEnterHome();}catch(e){}
   $("authScr").classList.add("hidden");
   showScr("menuScr");
@@ -1733,7 +1747,7 @@ function buildSchool(){
   /* 學校安全畫質（WebGL，唔用 WebGPU，Google Sites 嵌入都行）：
      ACES 電影色調 + sRGB + FogExp2 + PCF 軟陰影 + 程序化環境光；
      冇重 HDRI、冇 lightmap 烘焙、冇重後製，FPS 低自動降級。 */
-  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
+  renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance",preserveDrawingBuffer:true}); // preserveDrawingBuffer：iOS in-app browser 合成/截圖層唔保留 drawing buffer 會將 canvas 顯示成全黑
   renderer.setSize(innerWidth,innerHeight);
   qualityTier=matchMedia("(pointer:coarse)").matches?1:2;
   renderer.setPixelRatio(Math.min(devicePixelRatio,qualityTier===2?1.35:1.1));
@@ -1772,7 +1786,10 @@ function buildSchool(){
     pmrem.dispose();
   }catch(e){/* 環境光失敗唔影響遊戲 */}},900);
   $("game").appendChild(renderer.domElement);
-  addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+  window.__nsResizeRenderer=function(){if(!renderer||!camera)return;const w=innerWidth,h=innerHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};
+  addEventListener("resize",window.__nsResizeRenderer);
+  addEventListener("orientationchange",()=>setTimeout(window.__nsResizeRenderer,120));
+  if(window.visualViewport)visualViewport.addEventListener("resize",window.__nsResizeRenderer);
 
   ambientLight=new THREE.AmbientLight(0x2c3a52,.34);scene.add(ambientLight);
   hemiLight=new THREE.HemisphereLight(0x33455f,0x05070a,.3);scene.add(hemiLight);
@@ -3341,14 +3358,14 @@ function updatePlayerList(){
   const el=$("hudPlayers");
   if(G.mode==="solo"){
     if(!bots.length){el.innerHTML="";return;}
-    el.innerHTML="<div>🎒 "+escapeHtml(G.name)+"（你）</div>"+bots.map(b=>
-      "<div class='"+(b.alive?"":"dead")+"'>🎒 "+escapeHtml(b.name)+(b.alive?"":"（俾捉到）")+"</div>").join("");
+    el.innerHTML="<div><img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>"+escapeHtml(G.name)+"（你）</div>"+bots.map(b=>
+      "<div class='"+(b.alive?"":"dead")+"'><img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>"+escapeHtml(b.name)+(b.alive?"":"（俾捉到）")+"</div>").join("");
     return;
   }
   if(G.mode!=="mp"){el.innerHTML="";return;}
-  let html="<div>"+(G.role==="ghost"?"<span class='g'>校長·":"🎒 ")+escapeHtml(G.name)+"（你）</span></div>";
+  let html="<div>"+(G.role==="ghost"?"<span class='g'>校長·":"<img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>")+escapeHtml(G.name)+"（你）</span></div>";
   Object.values(remotes).forEach(p=>{
-    html+="<div class='"+(p.alive?"":"dead")+"'>"+(p.role==="ghost"?"<span class='g'>校長·":"🎒 ")+escapeHtml(p.name)+"</span></div>";
+    html+="<div class='"+(p.alive?"":"dead")+"'>"+(p.role==="ghost"?"<span class='g'>校長·":"<img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>")+escapeHtml(p.name)+"</span></div>";
   });
   el.innerHTML=html;
 }
@@ -4783,7 +4800,7 @@ function collectKey(i){
 <script>
 "use strict";
 /* ================= 商店 UI ================= */
-const COIN_SVG='<svg class="coin-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#d9a441" stroke="#8a6408" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#ffe89a" stroke-width="1.6"/></svg>';
+const COIN_SVG='<img class="coin-ic-img" src="assets/icons/coin.png" alt="金幣">';
 function renderShop(){
   refreshCoins();
   const sg=$("skinGrid");sg.innerHTML="";
@@ -5421,9 +5438,9 @@ const RULES_HINT="在線／邀請功能要更新 Firebase rules 先用到（pres
 
 /* ---------- 每日任務（真追蹤：startSolo / endGame 贏 / collectKey 掛鉤） ---------- */
 const TASKS=[
-  {id:"solo",icon:"🌙",name:"玩一局單人模式",goal:1,reward:30},
-  {id:"escape",icon:"🚪",name:"成功逃走一次",goal:1,reward:50},
-  {id:"keys",icon:"🔑",name:"隊伍拎到 5 條鎖匙",goal:5,reward:40}
+  {id:"solo",icon:"assets/icons/moon.png",name:"玩一局單人模式",goal:1,reward:30},
+  {id:"escape",icon:"assets/icons/door.png",name:"成功逃走一次",goal:1,reward:50},
+  {id:"keys",icon:"assets/icons/key.png",name:"隊伍拎到 5 條鎖匙",goal:5,reward:40}
 ];
 function todayStr(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
 function daily(){ 
@@ -5441,11 +5458,11 @@ function renderTasks(){
   TASKS.forEach(t=>{
     const prog=Math.min(d[t.id]||0,t.goal),done=prog>=t.goal,claimed=!!d.claimed[t.id];
     const row=document.createElement("div");row.className="task-row";
-    row.innerHTML='<div style="font-size:28px">'+t.icon+'</div><div class="info"><div class="t">'+t.name+'</div>'
-      +'<div class="p">'+prog+" / "+t.goal+" · 獎勵 🪙 "+t.reward+(claimed?" · 已領取":"")+'</div>'
+    row.innerHTML='<img class="task-ic" src="'+t.icon+'" alt="">'+'<div class="info"><div class="t">'+t.name+'</div>'
+      +'<div class="p">'+prog+" / "+t.goal+" · 獎勵 <img class=\"coin-ic-img\" src=\"assets/icons/coin.png\" alt=\"\">"+t.reward+(claimed?" · 已領取":"")+'</div>'
       +'<div class="task-bar"><i style="width:'+Math.round(prog/t.goal*100)+'%"></i></div></div>';
     const b=document.createElement("button");b.className="claim-btn";
-    b.textContent=claimed?"已領取 ✓":done?"領取 🪙"+t.reward:"未完成";
+    b.textContent=claimed?"已領取 ✓":done?"領取 +"+t.reward+" 金幣":"未完成";
     b.disabled=!done||claimed;
     b.onclick=()=>{const dd=daily();if(dd.claimed[t.id]||(dd[t.id]||0)<t.goal)return;
       dd.claimed[t.id]=true;addCoins(t.reward);persist();renderTasks();
@@ -5455,7 +5472,7 @@ function renderTasks(){
   const sum=$id("lobbyTaskSummary");
   if(sum)sum.innerHTML=TASKS.map(t=>{
     const prog=Math.min(d[t.id]||0,t.goal);
-    return t.icon+" "+t.name+"<br><b style='color:var(--gold2)'>"+prog+" / "+t.goal+"</b>"+(d.claimed[t.id]?" · 已領取":prog>=t.goal?" · 可領取！":"");
+    return "<img class='ic-sm' src='"+t.icon+"' alt=''>"+t.name+"<br><b style='color:var(--gold2)'>"+prog+" / "+t.goal+"</b>"+(d.claimed[t.id]?" · 已領取":prog>=t.goal?" · 可領取！":"");
   }).join("<br><br>");
 }
 
@@ -5667,9 +5684,23 @@ window.__nsPresence={ref:()=>presenceRef,on:()=>presenceOn,users:()=>onlineUsers
 body.lobby3d #hud{display:block!important}
 body.lobby3d #hud>*{display:none!important}
 body.lobby3d.touch #hud #joy{display:block!important;bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:18px;z-index:25}
+/* 黑畫面修復：canvas 明確置底層全屏，唔俾 blend/backdrop 合成層遮黑（iOS WebKit 已知問題） */
+#game{position:fixed;inset:0;z-index:0}
+#game canvas{position:absolute;inset:0;width:100%;height:100%}
+body.lobby3d #grain{display:none}
+#menuScr .lobby-side{backdrop-filter:none;-webkit-backdrop-filter:none}
+.lobby-account{max-width:46vw;white-space:nowrap}
+.lobby-account #accountName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lobby-top{min-width:0}
+#toast{top:calc(66px + env(safe-area-inset-top,0px));max-width:86vw;font-size:13.5px}
 @media (max-width:820px){
   #menuScr .lobby-mid{grid-template-columns:1fr;grid-template-rows:auto}
-  #menuScr .lobby-side.left{order:0;max-height:26dvh;max-width:250px}
+  #menuScr .lobby-side.left{order:0;max-height:27dvh;width:min(205px,54vw);max-width:205px;padding:10px 12px;font-size:12.5px}
+  #menuScr .lobby-side.left .status{font-size:11px;line-height:1.5}
+  #menuScr #modelStatus,#menuScr #qualityStatus{display:none}
+  .lobby-title{white-space:nowrap}
+  .lobby-account .lab{display:none}
+  .lobby-account{padding:7px 12px;max-width:38vw}
   #menuScr .lobby-side.right{display:none}
   #lobbyHint{bottom:calc(196px + env(safe-area-inset-bottom,0px));font-size:11.5px}
   body.lobby3d.touch #hud #joy{bottom:calc(210px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -5775,6 +5806,11 @@ function sendPos(now,force){
 window.__nsLobbyStep=function(dt,now){
   if(!lobbyActive()){window.__nsLobbyHide();return false;}
   document.body.classList.add("lobby3d");
+  /* canvas 尺寸自癒：viewport 變咗但 resize event 冇觸發（in-app browser 常見）就即刻校正 */
+  if(renderer&&camera&&(Math.abs(renderer.domElement.clientWidth-innerWidth)>2||Math.abs(renderer.domElement.clientHeight-innerHeight)>2))
+    window.__nsResizeRenderer();
+  /* 大堂光啲：唔好同遊戲入面一樣咁暗，手機日光下都睇得清校門同角色 */
+  ambientLight.intensity=.92;hemiLight.intensity=.78;scene.fog.density=.011;
   showcase.forEach(av=>av.group.visible=false);
   ensureOwnAvatar();
   /* 移動輸入（面板開住/打緊字就停低） */
@@ -5812,14 +5848,15 @@ window.__nsLobbyStep=function(dt,now){
   L.av.group.rotation.y=L.yaw;
   animateAvatar(L.av,L.speed,dt);
   /* 第三身鏡頭：角色後上方跟住，望向角色前方 */
-  const dist=7.6,hDist=Math.cos(L.pitch)*dist;
+  const dist=innerWidth<innerHeight?6.2:7.6,hDist=Math.cos(L.pitch)*dist;
   camera.position.set(L.x-f.x*hDist,1.7+Math.sin(L.pitch)*dist,L.z-f.z*hDist);
   camera.lookAt(L.x+f.x*2.2,1.55,L.z+f.z*2.2);
-  if(Math.abs(camera.fov-66)>.05){camera.fov+=(66-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix();}
+  const wantFov=innerWidth<innerHeight?74:66;
+  if(Math.abs(camera.fov-wantFov)>.05){camera.fov+=(wantFov-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix();}
   flash.position.copy(camera.position);
   flashTarget.position.set(L.x+f.x*10,1.2,L.z+f.z*10);
-  flash.intensity=66;
-  playerGlow.position.set(L.x,2.1,L.z);playerGlow.intensity=1.5;
+  flash.intensity=95;
+  playerGlow.position.set(L.x,2.1,L.z);playerGlow.intensity=2.2;
   /* 其他玩家：平滑插值 + walk/idle */
   Object.values(others).forEach(o=>{
     const px=o.x,pz=o.z,k=Math.min(1,dt*8);
