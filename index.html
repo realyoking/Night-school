@@ -510,6 +510,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
         <div class="online-empty">撳下面「開始遊戲」揀單人或者同朋友玩。<br>同朋友玩可以開房出代碼，或者直接邀請在線玩家入房。</div>
       </aside>
     </div>
+    <div id="lobbyHint">🕹️ WASD／搖桿行路 · 拖動轉鏡頭 · Shift 跑</div>
     <div class="lobby-bottom">
       <button id="btnPlay" type="button">▶ 開始遊戲 Play</button>
       <div class="icon-row">
@@ -4435,7 +4436,7 @@ function step(dt,now){
     c.group.rotation.y+=dy*Math.min(1,dt*.7); // 鏡頭慢慢跟住你…
   });
 
-  if(cineActive){updateCine(dt);renderFrame();return;}
+  if(cineActive){if(window.__nsLobbyHide)window.__nsLobbyHide();updateCine(dt);renderFrame();return;}
   if(!G.playing){
     ambientLight.intensity=.56;hemiLight.intensity=.48;
     scene.fog.density=.017;
@@ -4443,6 +4444,7 @@ function step(dt,now){
     if(statueAvatar)statueAvatar.group.visible=false;
     if(shadowFigure)shadowFigure.group.visible=false;
     if(tutActive&&G.pendingPlay){
+      if(window.__nsLobbyHide)window.__nsLobbyHide();
       // 教學期間企喺校門口望住學校
       showcase.forEach(av=>av.group.visible=false);
       camera.position.set(G.x,1.62,G.z);
@@ -4450,6 +4452,8 @@ function step(dt,now){
       flash.position.copy(camera.position);
       flashTarget.position.set(-33,1.2,0);flash.intensity=82;
       playerGlow.position.copy(camera.position);playerGlow.intensity=1.2;
+    }else if(window.__nsLobbyStep&&window.__nsLobbyStep(dt,now)){
+      // v10：3D 可行走第三身大堂（校門前院），UI overlay 喺上面
     }else{
       // 主選單：校門外慢慢推鏡，學生同長臂校長企喺前院
       menuAngle+=dt*.07;
@@ -4466,6 +4470,7 @@ function step(dt,now){
   }
   if(aiGhost)aiGhost.av.group.visible=true;
   showcase.forEach(av=>av.group.visible=false);
+  if(window.__nsLobbyHide)window.__nsLobbyHide();
   updateVent(dt);updateGateAnim(dt);updateTraps(dt);updateStareFigure(dt);updateStatue(dt);
   updateDoors(dt);updateBots(dt);
   G.attackCd=Math.max(0,G.attackCd-dt);
@@ -5539,14 +5544,18 @@ async function startPresence(){
   const uid=currentAccount.uid;
   try{
     presenceRef=db.ref("presence/"+uid);
-    const write=()=>presenceRef.set({name:myName(),skin:save.skin,ts:Date.now()});
+    const write=()=>presenceRef.set(Object.assign({name:myName(),skin:save.skin,ts:Date.now()},
+      window.__nsLobbyPos?window.__nsLobbyPos():{}));
     await write();
     presenceRef.onDisconnect().remove();
     presenceOn=true;setHint("");
     clearInterval(heartbeatTimer);
-    heartbeatTimer=setInterval(()=>{if(presenceRef)presenceRef.update({name:myName(),ts:Date.now()}).catch(()=>{});},25000);
+    heartbeatTimer=setInterval(()=>{if(presenceRef)presenceRef.update(Object.assign(
+      {name:myName(),skin:save.skin,ts:Date.now()},
+      window.__nsLobbyPos?window.__nsLobbyPos():{})).catch(()=>{});},25000);
     presenceListRef=db.ref("presence");
-    presenceListRef.on("value",snap=>{onlineUsers=snap.val()||{};renderOnline();},
+    presenceListRef.on("value",snap=>{onlineUsers=snap.val()||{};renderOnline();
+      if(window.__nsLobbySyncOnline)window.__nsLobbySyncOnline(onlineUsers);},
       ()=>{setHint(RULES_HINT);});
     invitesRef=db.ref("invites/"+uid);
     invitesRef.on("child_added",snap=>{
@@ -5563,6 +5572,7 @@ function stopPresence(){
   try{if(presenceListRef)presenceListRef.off();}catch(e){}
   try{if(invitesRef)invitesRef.off();}catch(e){}
   presenceRef=presenceListRef=invitesRef=null;presenceOn=false;onlineUsers={};inviteQueue=[];inviteShowing=null;
+  if(window.__nsLobbySyncOnline)window.__nsLobbySyncOnline({});
   hide("inviteScr");renderOnline();
 }
 async function inviteUser(toUid,toName,btn){
@@ -5638,6 +5648,201 @@ document.addEventListener("keydown",e=>{
   ["modeScr","friendsScr","invScr","tasksScr","settingsScr"].forEach(hide);
 });
 renderTasks();renderSettings();renderOnline();
+window.__nsPresence={ref:()=>presenceRef,on:()=>presenceOn,users:()=>onlineUsers,
+  myUid:()=>currentAccount&&currentAccount.uid,myName:myName};
+})();
+</script>
+
+<style>
+/* v10 3D 大堂：menuScr 變透明 overlay，3D 場景喺後面行得 */
+#menuScr{background:linear-gradient(180deg,rgba(5,3,4,.55),transparent 22%,transparent 62%,rgba(5,3,4,.66));pointer-events:none}
+#menuScr .lobby-wrap{pointer-events:none}
+#menuScr button,#menuScr input,#menuScr .lobby-side,#menuScr .lobby-account,#menuScr .lobby-coins{pointer-events:auto}
+#menuScr .lobby-center{display:none}
+#menuScr .lobby-mid{grid-template-columns:238px 1fr 238px;align-items:start}
+#menuScr .lobby-side{background:linear-gradient(180deg,rgba(24,17,19,.72),rgba(10,7,9,.78));max-height:52dvh;backdrop-filter:blur(6px)}
+#lobbyHint{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+  background:rgba(8,5,6,.62);border:1px solid rgba(255,215,106,.35);color:#e6dac2;border-radius:999px;
+  padding:6px 16px;font-size:12.5px;font-weight:700;white-space:nowrap;pointer-events:none}
+body.lobby3d #hud{display:block!important}
+body.lobby3d #hud>*{display:none!important}
+body.lobby3d.touch #hud #joy{display:block!important;bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:18px;z-index:25}
+@media (max-width:820px){
+  #menuScr .lobby-mid{grid-template-columns:1fr;grid-template-rows:auto}
+  #menuScr .lobby-side.left{order:0;max-height:26dvh;max-width:250px}
+  #menuScr .lobby-side.right{display:none}
+  #lobbyHint{bottom:calc(196px + env(safe-area-inset-bottom,0px));font-size:11.5px}
+  body.lobby3d.touch #hud #joy{bottom:calc(210px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+</style>
+<script>
+"use strict";
+/* ================= v10 3D 可行走第三身大堂 =================
+   重用 buildSchool 同一個 scene/renderer：校門前院就係大堂，
+   自己角色第三身行嚟行去，其他在線玩家經 presence 位置即時出現。 */
+(function(){
+const $id=id=>document.getElementById(id);
+const L={x:-44,z:0,yaw:-Math.PI/2,viewYaw:Math.PI/2,pitch:.34,moving:false,speed:0,
+  av:null,skin:null,name:null,lastSent:0,lastSentX:0,lastSentZ:0,lastSentYaw:0,lastMoving:false};
+const others={}; // uid -> {av,x,z,tx,tz,yaw,tyaw,skin,name,moving,ts}
+const BOUNDS={minX:-54.5,maxX:-31.3,minZ:-18.5,maxZ:18.5};
+function myDisplayName(){
+  try{return save.name||(currentAccount?currentAccount.username:"學生");}catch(e){return "學生";}
+}
+function panelOpen(){
+  return ["modeScr","friendsScr","invScr","tasksScr","settingsScr","inviteScr"]
+    .some(id=>{const el=$id(id);return el&&!el.classList.contains("hidden");});
+}
+function lobbyActive(){
+  const m=$id("menuScr");
+  return !authGateOpen&&m&&!m.classList.contains("hidden")&&!G.playing&&!cineActive;
+}
+function ensureOwnAvatar(){
+  const nm=myDisplayName();
+  if(L.av&&(L.skin!==save.skin||L.name!==nm)){
+    disposeAvatar(L.av);L.av=null;
+  }
+  if(!L.av){
+    L.av=makeAvatar(save.skin,false,nm);
+    L.skin=save.skin;L.name=nm;
+  }
+  L.av.group.visible=true;
+}
+window.__nsLobbyPos=function(){
+  return {x:+L.x.toFixed(2),z:+L.z.toFixed(2),yaw:+L.yaw.toFixed(3),
+    moving:L.moving?1:0,inLobby:lobbyActive()?1:0};
+};
+window.__nsLobbyHide=function(){
+  document.body.classList.remove("lobby3d");
+  if(L.av)L.av.group.visible=false;
+  Object.values(others).forEach(o=>{if(o.av)o.av.group.visible=false;});
+};
+window.__nsLobbySyncOnline=function(users){
+  const myUid=window.__nsPresence?window.__nsPresence.myUid():null;
+  const now=Date.now(),seen=new Set();
+  Object.entries(users||{}).forEach(([uid,u])=>{
+    if(!u||uid===myUid)return;
+    if(now-(u.ts||0)>=90000)return;
+    if(typeof u.x!=="number"||typeof u.z!=="number"||u.inLobby===0)return; // 舊版/玩緊遊戲嘅玩家唔顯示大堂模型
+    seen.add(uid);
+    let o=others[uid];
+    if(o&&(o.skin!==(u.skin||"student")||o.name!==(u.name||"學生"))){
+      disposeAvatar(o.av);delete others[uid];o=null;
+    }
+    if(!o){
+      o=others[uid]={av:makeAvatar(u.skin||"student",false,u.name||"學生"),
+        x:u.x,z:u.z,tx:u.x,tz:u.z,yaw:u.yaw||0,tyaw:u.yaw||0,
+        skin:u.skin||"student",name:u.name||"學生",moving:!!u.moving,ts:u.ts};
+    }else{
+      o.tx=u.x;o.tz=u.z;o.tyaw=(typeof u.yaw==="number")?u.yaw:o.tyaw;
+      o.moving=!!u.moving;o.ts=u.ts;
+    }
+  });
+  Object.keys(others).forEach(uid=>{
+    if(!seen.has(uid)){disposeAvatar(others[uid].av);delete others[uid];}
+  });
+};
+/* 拖動轉鏡頭（orbit）：撳喺大堂空白位拖，掣/面板唔觸發 */
+let dragId=null,dragX=0,dragY=0;
+document.addEventListener("pointerdown",e=>{
+  if(!lobbyActive()||panelOpen())return;
+  if(e.target.closest("button,input,select,.lobby-side,.ns-card,#joy,#btnFullscreen"))return;
+  if(dragId!==null)return;
+  dragId=e.pointerId;dragX=e.clientX;dragY=e.clientY;
+});
+addEventListener("pointermove",e=>{
+  if(e.pointerId!==dragId)return;
+  L.viewYaw-=(e.clientX-dragX)*.0045;
+  L.pitch=Math.max(.08,Math.min(.95,L.pitch+(e.clientY-dragY)*.0032));
+  dragX=e.clientX;dragY=e.clientY;
+  if(e.cancelable)e.preventDefault();
+},{passive:false});
+const endDrag=e=>{if(e.pointerId===dragId)dragId=null;};
+addEventListener("pointerup",endDrag);
+addEventListener("pointercancel",endDrag);
+
+function sendPos(now,force){
+  const P=window.__nsPresence;
+  if(!P||!P.on()||!P.ref())return;
+  const moved=Math.hypot(L.x-L.lastSentX,L.z-L.lastSentZ)>.02
+    ||Math.abs(L.yaw-L.lastSentYaw)>.03||L.moving!==L.lastMoving;
+  if(!force&&!moved)return;
+  if(!force&&now-L.lastSent<200)return; // 約每 200ms 一次，唔好每幀寫 Firebase
+  L.lastSent=now;L.lastSentX=L.x;L.lastSentZ=L.z;L.lastSentYaw=L.yaw;L.lastMoving=L.moving;
+  try{P.ref().update(Object.assign({name:myDisplayName(),skin:save.skin,ts:Date.now()},
+    window.__nsLobbyPos())).catch(()=>{});}catch(e){}
+}
+window.__nsLobbyStep=function(dt,now){
+  if(!lobbyActive()){window.__nsLobbyHide();return false;}
+  document.body.classList.add("lobby3d");
+  showcase.forEach(av=>av.group.visible=false);
+  ensureOwnAvatar();
+  /* 移動輸入（面板開住/打緊字就停低） */
+  const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  let mx=0,mz=0;
+  if(!panelOpen()&&!typing){
+    if(keysDown["w"]||keysDown["arrowup"])mz+=1;
+    if(keysDown["s"]||keysDown["arrowdown"])mz-=1;
+    if(keysDown["a"]||keysDown["arrowleft"])mx-=1;
+    if(keysDown["d"]||keysDown["arrowright"])mx+=1;
+    mx+=joyVec.x;mz-=joyVec.y;
+  }
+  let len=Math.hypot(mx,mz);
+  if(len>1){mx/=len;mz/=len;len=1;}
+  const f={x:Math.sin(L.viewYaw),z:Math.cos(L.viewYaw)};
+  const r={x:-f.z,z:f.x};
+  const running=!!keysDown["shift"]&&len>.1;
+  const speed=running?5:3.4;
+  const prevX=L.x,prevZ=L.z;
+  if(len>.08){
+    const dx=(f.x*mz+r.x*mx)*speed*dt,dz=(f.z*mz+r.z*mx)*speed*dt;
+    moveEntity(L,dx,dz,.36);
+    L.x=Math.max(BOUNDS.minX,Math.min(BOUNDS.maxX,L.x));
+    L.z=Math.max(BOUNDS.minZ,Math.min(BOUNDS.maxZ,L.z));
+    const dirX=f.x*mz+r.x*mx,dirZ=f.z*mz+r.z*mx;
+    const targetYaw=Math.atan2(-dirX,-dirZ);
+    let dy=targetYaw-L.yaw;
+    while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
+    L.yaw+=dy*Math.min(1,dt*12);
+  }
+  const movedDist=dt>0?Math.hypot(L.x-prevX,L.z-prevZ)/dt:0;
+  L.moving=len>.08&&movedDist>.25;
+  L.speed=L.moving?Math.min(movedDist,running?5:3.4):0;
+  L.av.group.position.set(L.x,0,L.z);
+  L.av.group.rotation.y=L.yaw;
+  animateAvatar(L.av,L.speed,dt);
+  /* 第三身鏡頭：角色後上方跟住，望向角色前方 */
+  const dist=7.6,hDist=Math.cos(L.pitch)*dist;
+  camera.position.set(L.x-f.x*hDist,1.7+Math.sin(L.pitch)*dist,L.z-f.z*hDist);
+  camera.lookAt(L.x+f.x*2.2,1.55,L.z+f.z*2.2);
+  if(Math.abs(camera.fov-66)>.05){camera.fov+=(66-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix();}
+  flash.position.copy(camera.position);
+  flashTarget.position.set(L.x+f.x*10,1.2,L.z+f.z*10);
+  flash.intensity=66;
+  playerGlow.position.set(L.x,2.1,L.z);playerGlow.intensity=1.5;
+  /* 其他玩家：平滑插值 + walk/idle */
+  Object.values(others).forEach(o=>{
+    const px=o.x,pz=o.z,k=Math.min(1,dt*8);
+    o.x+=(o.tx-o.x)*k;o.z+=(o.tz-o.z)*k;
+    let dy=o.tyaw-o.yaw;
+    while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
+    o.yaw+=dy*k;
+    o.av.group.visible=true;
+    o.av.group.position.set(o.x,0,o.z);
+    o.av.group.rotation.y=o.yaw;
+    const sp=dt>0?Math.hypot(o.x-px,o.z-pz)/dt:0;
+    animateAvatar(o.av,o.moving?Math.max(sp,2.6):Math.min(sp,6),dt);
+  });
+  sendPos(now,false);
+  renderFrame();
+  return true;
+};
+/* 入大堂即刻報位置，等其他人即刻見到你 */
+const _enter=window.__nsOnEnterHome;
+window.__nsOnEnterHome=function(){
+  if(_enter)try{_enter();}catch(e){}
+  setTimeout(()=>sendPos(performance.now(),true),600);
+};
 })();
 </script>
 <style>#btnFullscreen{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:90;min-height:40px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(255,215,106,.55);background:rgba(8,5,6,.72);color:#f3e8d2;font-weight:900;font-size:13px;cursor:pointer}#btnFullscreen:active{transform:scale(.96)}</style>
