@@ -499,29 +499,22 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
       <div class="lobby-title">夜校<span class="en">NIGHT SCHOOL</span></div>
       <div class="sp"></div>
       <div class="lobby-account"><span class="lab">帳戶</span><span id="accountName">—</span></div>
+      <div class="online-wrap">
+        <button class="online-pill" id="btnOnlinePill" type="button">🟢 在線 <span id="onlineCount">0</span></button>
+        <div class="online-drop hidden" id="onlineDrop">
+          <div id="onlineList"><div class="online-empty">連線中…</div></div>
+        </div>
+      </div>
       <div class="lobby-coins"><img class="ic-coin" src="assets/icons/coin.png" alt="金幣"><span id="menuCoins">0</span></div>
     </div>
     <div class="lobby-mid">
-      <aside class="lobby-side left">
-        <h3><img class="ic-sm" src="assets/icons/lobby.png" alt="大堂">在線玩家 · <span id="onlineCount">0</span></h3>
-        <div id="onlineList"><div class="online-empty">連線中…</div></div>
-        <div class="status" id="presenceHint" style="display:none"></div>
-        <div class="status" id="fbStatus">連線狀態檢查中…</div>
-        <div class="status" id="modelStatus">3D 模型載入中…</div>
-        <div class="status" id="qualityStatus">畫質：自動</div>
-      </aside>
       <div class="lobby-center">
         <img class="preview-img" id="menuPreview" alt="你嘅角色模型預覽">
         <div id="lobbyDisplayName">學生</div>
         <div id="menuSkinName">學生</div>
         <p class="lobby-tag">Piggy 式逃生：<b>14 間房</b>、彩色鎖匙、工具、密碼紙，逐步解開逃生門 — 但<span class="r">長臂校長</span>會推門入嚟，<b>揮爪打中</b>先捉到你。</p>
       </div>
-      <aside class="lobby-side right">
-        <h3><img class="ic-sm" src="assets/icons/task.png" alt="每日任務">每日任務</h3>
-        <div id="lobbyTaskSummary" class="online-empty">載入中…</div>
-        <h3 style="margin-top:18px"><img class="ic-sm" src="assets/icons/lobby.png" alt="大堂">大堂</h3>
-        <div class="online-empty">撳下面「開始遊戲」揀單人或者同朋友玩。<br>同朋友玩可以開房出代碼，或者直接邀請在線玩家入房。</div>
-      </aside>
+      <div id="lobbyTaskSummary" class="hidden"></div>
     </div>
     <div id="lobbyHint">WASD／搖桿行路 · 拖動轉鏡頭 · Shift 跑</div>
     <div class="lobby-bottom">
@@ -550,7 +543,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
       </button>
       <button class="mode-card mode-friends" id="btnModeFriends" type="button">
         <img class="mode-ic" src="assets/icons/friends.png" alt="同朋友玩"><span class="big">同朋友玩</span>
-        <span class="desc">最多 12 人，隨機 1–2 個做校長。開房出代碼，或者邀請在線玩家。</span>
+        <span class="desc">最多 12 人，隨機 1–2 個做校長。開房出代碼，入房後邀請在線玩家。</span>
       </button>
     </div>
     <button class="btn btn-main hidden" id="btnSolo">單人模式 · 入校探險</button>
@@ -572,9 +565,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
       <button class="btn btn-gold" id="btnCreate"><img class="ic-sm" src="assets/icons/door.png" alt="建立房間">建立房間</button>
       <button class="btn btn-ghost" id="btnJoin"><img class="ic-sm" src="assets/icons/key.png" alt="加入房間">加入房間</button>
     </div>
-    <div class="divider">邀 請 在 線 玩 家</div>
-    <div id="friendsOnlineList"><div class="online-empty">連線中…</div></div>
-    <div class="status" id="friendsHint" style="display:none"></div>
+    <p class="sub" style="text-align:center">建立房間之後，喺房間大堂入面邀請在線玩家。</p>
   </div>
 </div>
 
@@ -628,6 +619,12 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
       <button class="btn btn-ghost" id="btnHow">新手教學</button>
     </div>
     <button class="btn btn-main" id="btnLogout">登出</button>
+    <div class="set-info">
+      <div class="status" id="fbStatus">連線狀態檢查中…</div>
+      <div class="status" id="modelStatus">3D 模型載入中…</div>
+      <div class="status" id="qualityStatus">畫質：自動</div>
+      <div class="status" id="presenceHint" style="display:none"></div>
+    </div>
     <p class="credits">3D 模型：Kenney（kenney.nl）CC0 模型包（Mini Characters / Building / Furniture / Graveyard / Nature / City Roads）<br>Sketchfab 原版模型（CC 授權）：「School Desk」by barism09（CC BY）、「Chinese High School Desk Chair」by renderedbyzhai、「Skeleton」by diegoluga、「Wheel Chair」by Mohamed_Zain、「Saloon Piano」by addddy（CC BY-NC）、「CCTV Camera」by Smoggybeard、「Medkit」by bumstrum、「Crowbar」by SuperiorOne、「H4n Pro Audio Recorder」by Lillya、「1980s Walky Talky」by sketchgod<br>長臂校長：玩家提供嘅 rigged 3D 模型（idle／walk／run／attack 動作）<br>新資產（Sketchfab，玩家下載）：「Door Classroom」by Mehdi Shahsavan、「Old Bookshelf」by Sanzid、「Chalkboard」by hellfa、「Old Office Window」by sudreyskr、「LOW POLY OLD LOCKER」by akhalas、「Classic wall/school Clock」by JaaLyy、「Dirty Public Toilet」by lucianofgatto、「Damaged Metal Cafeteria Tables」by RBG_illustrations、「PSX Low-poly Fire Extinguisher」by korkskrew2000（CC BY-SA）、「Vending Machine - PS1 Low Poly」by Wersaus33、「EXIT Arrow Sign - Rusted」by My Name Is This、「Low Poly Spooky Mannequin Man」by Duck、「Low Poly Theater Stage」by lain（Sketchfab Standard）、「Basketball Hoop」by Alec Huxley、「Building staircase low poly」by ahmagh2e、「Ceiling fluorescent lamps」by Metallerz（Sketchfab Standard）、「Dirty plaster wall with rusty door」by orphanrtg、「Fences &amp; Gates」by LordSamueliSolo、「Damaged Concrete Tiles」地板貼圖 by CATholic（以上除註明外均 CC BY）</p>
   </div>
 </div>
@@ -683,6 +680,9 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
     <p class="sub" style="text-align:center">將房間號俾朋友，最多 12 人一齊玩。撳「準備」話俾房主知你 ready。<br>開局隨機抽校長（8 人或以上自動 2 個校長），其餘人合作解鎖逃生門；限時 10 分鐘。</p>
     <div class="roomcode" id="lobbyCode">----</div>
     <ul class="plist" id="lobbyList"></ul>
+    <div class="divider">邀 請 在 線 玩 家</div>
+    <div id="friendsOnlineList"><div class="online-empty">連線中…</div></div>
+    <div class="status" id="friendsHint" style="display:none"></div>
     <button class="btn btn-gold" id="btnReady">準備 Ready</button>
     <select class="boss-sel hidden" id="bossCountSel" aria-label="校長數量">
       <option value="auto">校長數量：自動（8 人或以上 = 2 個）</option>
@@ -1372,7 +1372,7 @@ function loadModels(){
         :"⚠️ 通知：有 "+modelsFailed+" / "+total+" 個 3D 模型載入唔到（"+failedModelKeys.join("、")+"），而家用簡化方塊後備頂住，照樣玩得。");
     else if(modelsDone>=total){
       if(window.netBannerClear)window.netBannerClear("models");
-      toast("✓ 模型全部載入成功（"+total+" 個）");
+      /* v12：成功通知唔再出頂 banner/toast，失敗警告保留 */
     }
   }
   if(typeof THREE.GLTFLoader!=="function"){modelsFailed=total;status();notifyModels();return;}
@@ -2825,7 +2825,9 @@ function collide(x,z,r){
     if(c.disabled)continue;
     if(x>c.minX-r&&x<c.maxX+r&&z>c.minZ-r&&z<c.maxZ+r)return true;
   }
-  return x<-55.6||x>65.85||z<-23.6||z>23.6;
+  const inSchool=!(x<-55.6||x>65.85||z<-23.6||z>23.6);
+  const inHall=x>=-14.5&&x<=14.5&&z>=105.5&&z<=134.5; // v12 禮堂大堂獨立地圖範圍
+  return !inSchool&&!inHall;
 }
 function moveEntity(e,dx,dz,r){
   if(!collide(e.x+dx,e.z,r))e.x+=dx;
@@ -5434,7 +5436,7 @@ init();
 const $id=id=>document.getElementById(id);
 const show=id=>$id(id).classList.remove("hidden");
 const hide=id=>$id(id).classList.add("hidden");
-const RULES_HINT="在線／邀請功能要更新 Firebase rules 先用到（presence／invites 路徑）。單人同代碼入房照用。";
+const RULES_HINT="在線／邀請暫時用唔到（要更新 Firebase rules）。";
 
 /* ---------- 每日任務（真追蹤：startSolo / endGame 贏 / collectKey 掛鉤） ---------- */
 const TASKS=[
@@ -5598,15 +5600,10 @@ async function inviteUser(toUid,toName,btn){
   if(!(await ensureFirebase())||!db){toast("連唔到 Firebase，邀請唔到。");return;}
   btn.disabled=true;btn.textContent="邀請緊…";
   try{
-    let code=(G.mode==="mp"&&G.room)?G.room:null;
-    if(!code){
-      code=randomCode();$id("roomIn").value=code;
-      await joinRoom(true); // 自動建立房間，入房間大堂等朋友
-      if(G.mode!=="mp"||G.room!==code)throw new Error("create failed");
-    }
+    const code=(G.mode==="mp"&&G.room)?G.room:null;
+    if(!code){toast("建立咗房間先邀請到朋友。");btn.disabled=false;btn.textContent="邀請";return;}
     await db.ref("invites/"+toUid).push({fromUid:currentAccount.uid,fromName:myName(),roomCode:code,ts:Date.now()});
     toast("已邀請 "+toName+" 入房間 "+code+"，等佢接受…");
-    hide("friendsScr");hide("modeScr");
   }catch(e){
     toast("邀請唔到（"+((e&&e.code)||"連線問題")+"）。"+RULES_HINT);
   }
@@ -5632,6 +5629,11 @@ function resolveInvite(accept){
 window.__nsOnEnterHome=function(){["modeScr","friendsScr","invScr","tasksScr","settingsScr"].forEach(hide);renderTasks();renderSettings();startPresence();};
 window.__nsOnLogout=function(){stopPresence();["modeScr","friendsScr","invScr","tasksScr","settingsScr"].forEach(hide);};
 $id("btnPlay").onclick=()=>{audio();show("modeScr");};
+$id("btnOnlinePill").onclick=e=>{e.stopPropagation();$id("onlineDrop").classList.toggle("hidden");};
+document.addEventListener("click",e=>{
+  const d=$id("onlineDrop");
+  if(d&&!d.classList.contains("hidden")&&!e.target.closest(".online-wrap"))d.classList.add("hidden");
+});
 $id("btnModeClose").onclick=()=>hide("modeScr");
 $id("btnModeSolo").onclick=()=>{hide("modeScr");$id("btnSolo").click();};
 $id("btnModeFriends").onclick=()=>{audio();hide("modeScr");show("friendsScr");renderOnline();if(!presenceOn)startPresence();};
@@ -5693,9 +5695,44 @@ body.lobby3d #grain{display:none}
 .lobby-account #accountName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .lobby-top{min-width:0}
 #toast{top:calc(66px + env(safe-area-inset-top,0px));max-width:86vw;font-size:13.5px}
+/* v12 在線 pill：帳號隔離，撳開先出名單 */
+.online-wrap{position:relative;pointer-events:auto}
+.online-pill{border:1px solid rgba(77,255,136,.45);background:rgba(8,14,10,.78);color:#d8ffe6;
+  border-radius:999px;padding:8px 15px;font-weight:900;font-size:13.5px;white-space:nowrap;cursor:pointer}
+.online-drop{position:absolute;top:calc(100% + 8px);right:0;width:min(230px,70vw);max-height:38dvh;overflow-y:auto;
+  background:linear-gradient(180deg,rgba(24,17,19,.94),rgba(10,7,9,.96));border:1px solid rgba(255,255,255,.14);
+  border-top:3px solid var(--green,#2fae62);border-radius:14px;padding:10px 14px;z-index:40;
+  box-shadow:0 18px 44px rgba(0,0,0,.8);font-size:13px}
+.online-drop.hidden{display:none}
+#menuScr .lobby-mid{grid-template-columns:1fr}
+.set-info{margin-top:14px;padding:10px 12px;border:1px solid rgba(255,255,255,.1);border-radius:12px;
+  background:rgba(255,255,255,.03);font-size:12px;line-height:1.65;color:#cbbfa8}
+.set-info .status{margin:2px 0}
+/* v12：WASD 提示 pill 移除（唔再遮 Play 掣） */
+#lobbyHint{display:none!important}
+/* v12 兩邊面板縮細半透明，3D 禮堂同角色做主角 */
+#menuScr .lobby-mid{grid-template-columns:192px 1fr 192px;gap:10px}
+#menuScr .lobby-side{max-height:40dvh;padding:10px 12px;font-size:12px;line-height:1.55;
+  background:linear-gradient(180deg,rgba(24,17,19,.55),rgba(10,7,9,.6))}
+#menuScr .lobby-side h3{font-size:13px;margin-bottom:6px}
+#menuScr .lobby-side .status{font-size:11px;line-height:1.5}
+@media (max-width:1100px){#menuScr .lobby-side.right{display:none}
+  #menuScr .lobby-mid{grid-template-columns:192px 1fr}}
+/* v12 Play 掣加大加搶眼：底部正中、發光脈衝，唔遮 icon 排 */
+#btnPlay{width:min(470px,92vw);padding:22px 26px;font-size:31px;border-radius:20px;border:2px solid rgba(255,215,106,.75);
+  animation:nsPlayPulse 1.8s ease-in-out infinite}
+#btnPlay .ic-play{width:50px;height:50px;border-radius:14px;vertical-align:-14px}
+@keyframes nsPlayPulse{0%,100%{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -6px 0 rgba(0,0,0,.35),0 14px 40px rgba(193,39,45,.65),0 0 0 0 rgba(255,90,70,.55)}
+  50%{box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -6px 0 rgba(0,0,0,.35),0 14px 46px rgba(255,60,50,.85),0 0 0 14px rgba(255,90,70,0)}}
+/* v12 搖桿移低貼左下角，唔遮角色/面板，唔同底部 icon 排重疊 */
+#joy{bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:16px}
+body.lobby3d.touch #hud #joy{bottom:calc(186px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:16px;width:112px;height:112px}
 @media (max-width:820px){
+  #btnPlay{font-size:24px;padding:18px 20px}
+  #btnPlay .ic-play{width:42px;height:42px;vertical-align:-11px}
+  body.lobby3d.touch #hud #joy{bottom:calc(186px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:14px}
   #menuScr .lobby-mid{grid-template-columns:1fr;grid-template-rows:auto}
-  #menuScr .lobby-side.left{order:0;max-height:27dvh;width:min(205px,54vw);max-width:205px;padding:10px 12px;font-size:12.5px}
+  #menuScr .lobby-side.left{order:0;max-height:20dvh;width:min(158px,43vw);max-width:158px;padding:8px 10px;font-size:11px}
   #menuScr .lobby-side.left .status{font-size:11px;line-height:1.5}
   #menuScr #modelStatus,#menuScr #qualityStatus{display:none}
   .lobby-title{white-space:nowrap}
@@ -5703,20 +5740,126 @@ body.lobby3d #grain{display:none}
   .lobby-account{padding:7px 12px;max-width:38vw}
   #menuScr .lobby-side.right{display:none}
   #lobbyHint{bottom:calc(196px + env(safe-area-inset-bottom,0px));font-size:11.5px}
-  body.lobby3d.touch #hud #joy{bottom:calc(210px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.lobby3d.touch #hud #joy{bottom:calc(186px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:14px}
 }
 </style>
 <script>
 "use strict";
-/* ================= v10 3D 可行走第三身大堂 =================
-   重用 buildSchool 同一個 scene/renderer：校門前院就係大堂，
+/* ================= v12 禮堂大堂（獨立地圖） =================
+   同一 scene/renderer，禮堂砌喺 (0,120) 遠離學校地圖；
    自己角色第三身行嚟行去，其他在線玩家經 presence 位置即時出現。 */
 (function(){
 const $id=id=>document.getElementById(id);
-const L={x:-44,z:0,yaw:-Math.PI/2,viewYaw:Math.PI/2,pitch:.34,moving:false,speed:0,
+const L={x:0,z:126,yaw:0,viewYaw:Math.PI,pitch:.34,moving:false,speed:0,
   av:null,skin:null,name:null,lastSent:0,lastSentX:0,lastSentZ:0,lastSentYaw:0,lastMoving:false};
 const others={}; // uid -> {av,x,z,tx,tz,yaw,tyaw,skin,name,moving,ts}
-const BOUNDS={minX:-54.5,maxX:-31.3,minZ:-18.5,maxZ:18.5};
+/* v12 禮堂大堂：獨立地圖，中心 (0,120)，同學校地圖（x -66..78,z -38..38）零重疊 */
+const HALL={cx:0,cz:120,minX:-13.2,maxX:13.2,minZ:107.6,maxZ:133.2};
+const BOUNDS={minX:HALL.minX,maxX:HALL.maxX,minZ:HALL.minZ,maxZ:HALL.maxZ};
+let hallBuilt=false;
+function buildLobbyHall(){
+  if(hallBuilt||typeof scene==="undefined"||!scene)return;
+  hallBuilt=true;
+  const cx=HALL.cx,cz=HALL.cz;
+  const wallMat=mat(0x4a3a34,.95),wallMat2=mat(0x3a2f33,.95),trimMat=mat(0x6e1f24,.9);
+  /* 木地板（程序貼圖）+ 中央紅地毯走道 */
+  const woodTex=canvasTex(512,512,(g,w,h)=>{
+    g.fillStyle="#4a3220";g.fillRect(0,0,w,h);
+    for(let i=0;i<8;i++){const y=i*64;
+      g.fillStyle=i%2?"#543a24":"#46301e";g.fillRect(0,y,w,64);
+      g.fillStyle="rgba(0,0,0,.55)";g.fillRect(0,y,w,3);
+      for(let j=0;j<26;j++){g.strokeStyle="rgba(30,18,8,"+(.12+Math.random()*.2)+")";g.lineWidth=1.4;
+        g.beginPath();const yy=y+6+Math.random()*52;g.moveTo(0,yy);
+        g.bezierCurveTo(w*.3,yy+3,w*.7,yy-3,w,yy+2);g.stroke();}
+      g.fillStyle="rgba(0,0,0,.4)";g.fillRect((i*197)%w,y,3,64);}
+  });
+  woodTex.wrapS=woodTex.wrapT=THREE.RepeatWrapping;woodTex.repeat.set(7,7);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(29,27.4),
+    new THREE.MeshStandardMaterial({map:woodTex,roughness:.82,metalness:0}));
+  floor.rotation.x=-Math.PI/2;floor.position.set(cx,.01,cz);floor.receiveShadow=true;scene.add(floor);
+  const carpet=new THREE.Mesh(new THREE.PlaneGeometry(3.4,19),
+    new THREE.MeshStandardMaterial({color:0x6e1420,roughness:.96}));
+  carpet.rotation.x=-Math.PI/2;carpet.position.set(cx,.03,cz+2.6);carpet.receiveShadow=true;scene.add(carpet);
+  /* 四面牆（高 7）+ 護牆板 + 橫樑（唔封天花，鏡頭唔會穿頂） */
+  const H=7;
+  box(scene,cx,H/2,cz-13.7,29,H,.6,wallMat,false);           // 舞台後牆
+  box(scene,cx,H/2,cz+13.7,29,H,.6,wallMat2,false);          // 入口牆
+  box(scene,cx-14.2,H/2,cz,.6,H,27.4,wallMat,false);
+  box(scene,cx+14.2,H/2,cz,.6,H,27.4,wallMat,false);
+  box(scene,cx,.75,cz-13.35,29,1.5,.12,trimMat,false);
+  box(scene,cx,.75,cz+13.35,29,1.5,.12,trimMat,false);
+  box(scene,cx-13.85,.75,cz,.12,1.5,27.4,trimMat,false);
+  box(scene,cx+13.85,.75,cz,.12,1.5,27.4,trimMat,false);
+  [-9,-3,3,9].forEach(dz=>box(scene,cx,6.7,cz+dz,28.4,.45,.7,mat(0x2c1e14,.95),false));
+  colliders.push({minX:cx-14.5,maxX:cx+14.5,minZ:cz-14,maxZ:cz-13.3});
+  colliders.push({minX:cx-14.5,maxX:cx+14.5,minZ:cz+13.3,maxZ:cz+14});
+  colliders.push({minX:cx-14.5,maxX:cx-13.8,minZ:cz-14,maxZ:cz+14});
+  colliders.push({minX:cx+13.8,maxX:cx+14.5,minZ:cz-14,maxZ:cz+14});
+  /* 舞台：平台 + 紅幕褶 + 舞台幕模型 + 招牌 */
+  box(scene,cx,.45,cz-11.2,20,.9,4.6,mat(0x3d2a1a,.9));
+  box(scene,cx,.92,cz-11.2,20.4,.08,5,mat(0x54381f,.85),false);
+  colliders.push({minX:cx-10.2,maxX:cx+10.2,minZ:cz-13.6,maxZ:cz-8.7});
+  for(let i=0;i<15;i++){const x=cx-9.8+i*1.4;
+    const pleat=box(scene,x,3.6,cz-13.15,1.15,5.6,.34,mat(i%2?0x7a1622:0x5d0f1a,.96),false);
+    pleat.rotation.y=(i%2?.1:-.1);}
+  box(scene,cx,6.55,cz-13.1,21,.85,.4,mat(0x8a1a28,.95),false); // 幕簾頂
+  signBoard(cx,5.55,cz-12.75,0,8.6,1.05,(g,w,h)=>{
+    g.fillStyle="#160a0c";g.fillRect(0,0,w,h);g.strokeStyle="#d9a441";g.lineWidth=6;g.strokeRect(5,5,w-10,h-10);
+    g.fillStyle="#ffd76a";g.font="bold 52px serif";g.textAlign="center";
+    g.fillText("夜校 NIGHT SCHOOL",w/2,h/2+23);
+  },0x5a3a2c);
+  signBoard(cx,4.55,cz-12.75,0,3.6,.6,(g,w,h)=>{
+    g.fillStyle="#1c0709";g.fillRect(0,0,w,h);g.fillStyle="#ff8a7a";
+    g.font="bold 52px sans-serif";g.textAlign="center";g.fillText("禮 堂 大 堂",w/2,h/2+19);
+  },0x7a2a24);
+  /* 舞台上：鋼琴、假人、骷髏、蠟燭、燈籠 */
+  addProp("piano",cx-7.4,.95,cz-11.6,.5,1.35,"h",{tint:0xcbbca6,fallbackColor:0x2a1d12});
+  addProp("mannequin",cx+7.6,.95,cz-11.8,-.4,1.85,"h",{tint:0xe6ded2,fallbackColor:0x8d8578});
+  addProp("skeleton",cx+5.2,.95,cz-12.2,-.25,1.75,"h",{tint:0xf2ead8,fallbackColor:0xcfc4a8});
+  [-3.4,3.4].forEach(dx=>{
+    addProp("lantern",cx+dx,.95,cz-9.6,0,.62,"h",{emissive:0xffb84d,emissiveIntensity:.9,fallbackColor:0x2fae62,shadow:false});
+    addProp("candle",cx+dx*1.7,.95,cz-9.8,0,.4,"h",{emissive:0xff9a3c,emissiveIntensity:1.3,shadow:false});
+  });
+  /* 長椅排：兩邊各三行，中央走道留空 */
+  [-4.6,4.6].forEach(bx=>[-2.5,1.5,5.5].forEach(dz=>{
+    addProp("bench-out",cx+bx,0,cz+dz,Math.PI,.95,"h",{fallbackColor:0x5d4a33});
+    addProp("bench-out",cx+bx+(bx<0?-2.2:2.2),0,cz+dz,Math.PI,.95,"h",{fallbackColor:0x5d4a33});
+    colliders.push({minX:cx+bx-1.9,maxX:cx+bx+1.9,minZ:cz+dz-.45,maxZ:cz+dz+.45});
+  }));
+  /* 吊燈 + 暖光（禮堂專屬，遊戲地圖遠在 80 米外唔受影響） */
+  [-4,2,8].forEach(dz=>{
+    addProp("ceiling-lamp",cx,5.55,cz+dz,0,2.1,"w",{emissive:0xffc98a,emissiveIntensity:.85,shadow:false,fallbackColor:0xffd9a0});
+    const pl=new THREE.PointLight(0xffc98a,34,30,1.8);pl.position.set(cx,5.3,cz+dz);scene.add(pl);
+  });
+  const stageLight=new THREE.PointLight(0xff5a4a,26,24,1.8);
+  stageLight.position.set(cx,4.6,cz-8.6);scene.add(stageLight);
+  /* 側牆：舊窗、柱、黑板、時鐘 */
+  [-8,0,8].forEach(dz=>{
+    addProp("window-old",cx-13.8,2.1,cz+dz,Math.PI/2,2.6,"h",{tint:0x9fb4c8,shadow:false,fallbackColor:0x22303e});
+    addProp("window-old",cx+13.8,2.1,cz+dz,-Math.PI/2,2.6,"h",{tint:0x9fb4c8,shadow:false,fallbackColor:0x22303e});
+  });
+  [-11,-4,4,11].forEach(dz=>{
+    addProp("column",cx-13.3,0,cz+dz,0,6.4,"h",{tint:0xb8a88e,fallbackColor:0x5d4a38});
+    addProp("column",cx+13.3,0,cz+dz,0,6.4,"h",{tint:0xb8a88e,fallbackColor:0x5d4a38});
+    colliders.push({minX:cx-13.7,maxX:cx-12.9,minZ:cz+dz-.4,maxZ:cz+dz+.4});
+    colliders.push({minX:cx+12.9,maxX:cx+13.7,minZ:cz+dz-.4,maxZ:cz+dz+.4});
+  });
+  addProp("chalkboard",cx-13.75,1.6,cz-11.5,Math.PI/2,2.2,"h",{tint:0xd8e4da,shadow:false,fallbackColor:0x1d3328});
+  addProp("clock",cx,5.9,cz+13.3,Math.PI,.95,"h",{tint:0xe8e0cc,shadow:false,fallbackColor:0x8d8578});
+  addProp("exit-sign",cx,3.1,cz+13.32,Math.PI,.85,"h",{emissive:0x2fae62,emissiveIntensity:.9,shadow:false,fallbackColor:0x1d7a44});
+  /* 入口牆兩邊：書櫃、儲物櫃、售賣機、滅火筒、棺材 */
+  addProp("bookshelf-old",cx-11.6,0,cz+12.7,Math.PI,2.2,"h",{tint:0xd8c8b0,fallbackColor:0x4a3826});
+  addProp("bookshelf-old",cx-9.2,0,cz+12.7,Math.PI,2.2,"h",{tint:0xd8c8b0,fallbackColor:0x4a3826});
+  colliders.push({minX:cx-12.8,maxX:cx-8,minZ:cz+12.2,maxZ:cz+13.3});
+  [-1,0,1].forEach(i=>addProp("locker",cx+10.6+i*.95,0,cz+12.85,Math.PI,1.95,"h",{tint:0x7fc8b8,fallbackColor:0x14504a}));
+  colliders.push({minX:cx+9.4,maxX:cx+11.8,minZ:cz+12.3,maxZ:cz+13.3});
+  addProp("vending",cx+12.6,0,cz+9.5,-Math.PI/2,2.05,"h",{tint:0xf2d8d8,fallbackColor:0x7a1a22});
+  colliders.push({minX:cx+12,maxX:cx+13.3,minZ:cz+8.8,maxZ:cz+10.2});
+  addProp("extinguisher",cx-12.9,0,cz+10.5,.6,.68,"h",{tint:0xf2e2da,fallbackColor:0xb3242a});
+  addProp("coffin",cx-12.2,0,cz-11.8,.35,2.2,"w",{});
+  colliders.push({minX:cx-13.2,maxX:cx-11.2,minZ:cz-12.6,maxZ:cz-11});
+  addProp("rug",cx,.04,cz-6.4,0,6,"w",{tint:0x7a2432,shadow:false,fallbackColor:0x4a1420});
+}
 function myDisplayName(){
   try{return save.name||(currentAccount?currentAccount.username:"學生");}catch(e){return "學生";}
 }
@@ -5755,6 +5898,7 @@ window.__nsLobbySyncOnline=function(users){
     if(!u||uid===myUid)return;
     if(now-(u.ts||0)>=90000)return;
     if(typeof u.x!=="number"||typeof u.z!=="number"||u.inLobby===0)return; // 舊版/玩緊遊戲嘅玩家唔顯示大堂模型
+    if(u.x<BOUNDS.minX-2||u.x>BOUNDS.maxX+2||u.z<BOUNDS.minZ-2||u.z>BOUNDS.maxZ+2)return; // v11 校門前院座標唔入禮堂
     seen.add(uid);
     let o=others[uid];
     if(o&&(o.skin!==(u.skin||"student")||o.name!==(u.name||"學生"))){
@@ -5784,7 +5928,7 @@ document.addEventListener("pointerdown",e=>{
 addEventListener("pointermove",e=>{
   if(e.pointerId!==dragId)return;
   L.viewYaw-=(e.clientX-dragX)*.0045;
-  L.pitch=Math.max(.08,Math.min(.95,L.pitch+(e.clientY-dragY)*.0032));
+  L.pitch=Math.max(.08,Math.min(.68,L.pitch+(e.clientY-dragY)*.0032));
   dragX=e.clientX;dragY=e.clientY;
   if(e.cancelable)e.preventDefault();
 },{passive:false});
@@ -5806,6 +5950,7 @@ function sendPos(now,force){
 window.__nsLobbyStep=function(dt,now){
   if(!lobbyActive()){window.__nsLobbyHide();return false;}
   document.body.classList.add("lobby3d");
+  buildLobbyHall();
   /* canvas 尺寸自癒：viewport 變咗但 resize event 冇觸發（in-app browser 常見）就即刻校正 */
   if(renderer&&camera&&(Math.abs(renderer.domElement.clientWidth-innerWidth)>2||Math.abs(renderer.domElement.clientHeight-innerHeight)>2))
     window.__nsResizeRenderer();
