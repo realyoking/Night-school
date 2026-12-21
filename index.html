@@ -347,6 +347,13 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 .admin-grid button.on{background:linear-gradient(180deg,#2eae62,#177245);color:#fff;border-color:#7dff9d}
 .admin-sec{color:#ffd76a;font-weight:900;letter-spacing:.15em;font-size:12px;margin:16px 0 4px}
 #btnAdmin{border-color:rgba(255,85,69,.7);color:#ffb3ab}
+#btnAdminHud{position:absolute;top:calc(232px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:45;min-height:44px;padding:9px 14px;border-radius:99px;border:1px solid rgba(255,85,69,.8);background:rgba(40,8,10,.88);color:#ffb3ab;font-weight:900;font-size:14px;box-shadow:0 8px 22px rgba(0,0,0,.55);cursor:pointer}
+#adminScr .ns-card{width:min(620px,94vw);max-height:86dvh}
+#liftPanel{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);transform:translateX(-50%);z-index:72;display:none;gap:10px;align-items:center;background:rgba(8,10,14,.92);border:1px solid #d9a441;border-radius:16px;padding:12px 14px;box-shadow:0 16px 44px rgba(0,0,0,.7);max-width:94vw;box-sizing:border-box}
+#liftPanel .lift-title{color:#ffd76a;font-weight:900;white-space:nowrap}
+#liftPanel button{min-width:64px;min-height:52px;border-radius:12px;border:1px solid rgba(255,215,106,.55);background:linear-gradient(180deg,#2c343c,#141a20);color:#ffe9b0;font-weight:900;font-size:16px;cursor:pointer}
+#liftPanel button:disabled{opacity:.38;cursor:default}
+#liftPanel button:active{transform:translateY(2px)}
 .ns-close{position:absolute;top:12px;right:12px;width:46px;height:46px;border:0;border-radius:12px;background:linear-gradient(180deg,#ff5545,#c1272d);color:#fff;font-size:20px;font-weight:900;box-shadow:0 8px 20px rgba(193,39,45,.5);z-index:2}
 .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
 .mode-card{border:2px solid var(--line);border-radius:18px;padding:26px 20px;text-align:left;color:#fff;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;box-shadow:0 18px 44px rgba(0,0,0,.65)}
@@ -435,6 +442,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   <button class="tbtn" id="btnAttack">攻擊</button>
   <button class="tbtn" id="btnDrop">放低</button>
   <button class="tbtn" id="btnEmote" type="button" aria-label="Emote 動作">😀<br>動作</button>
+  <button id="btnAdminHud" type="button" style="display:none" aria-label="Admin Panel">Admin</button>
 </div>
 <div id="clawSlash" aria-hidden="true"><svg viewBox="0 0 520 420"><g stroke="#ff2a22" stroke-width="17" stroke-linecap="round" fill="none"><path d="M120 30 Q190 200 130 390"/><path d="M250 16 Q330 200 262 404"/><path d="M382 30 Q452 200 392 390"/></g><g stroke="#ffd7d4" stroke-width="5" stroke-linecap="round" fill="none"><path d="M120 30 Q190 200 130 390"/><path d="M250 16 Q330 200 262 404"/><path d="M382 30 Q452 200 392 390"/></g></svg></div>
 
@@ -2661,7 +2669,6 @@ function buildSchool(){
     {emissive:0x2eff70,emissiveIntensity:.35,fallbackColor:0x1d4a30,shadow:false,fbW:.1,fbD:.46});
   // 第二個假人企喺東翼走廊盡頭，望住嚟緊嘅人
   // v19：刪走廊白色假人吉祥物，走廊暢通
-  solidBox(63.6,-3.25,.34,.34,true);
 
   /* ---- v14 新海報：跟活動配房（取代吉祥物海報+文字通知） ---- */
   posterBoard(-18.5,1.95,-3.82,0,"notice-library-day.webp");      // 圖書館門外走廊牆
@@ -2676,13 +2683,12 @@ function buildSchool(){
   posterBoard(44,1.95,3.82,Math.PI,"notice-sports-day.webp");         // 禮堂門外走廊牆
   posterBoard(-11,1.95,-3.82,0,"notice-cleaning-day.webp");           // 走廊牆
   posterBoard(-35.75,1.95,4.5,Math.PI/2,"notice-school-trip.webp");   // 校門邊圍欄
-  const toyDefs=[
-    [-26.8,-6.4,0xd92b31],[-26.8,-6.4,0xffd23c],[-11.8,16.8,0x2f55c4],
-    [3.2,-16.8,0x2fae62],[11.8,6.4,0xff7ac2],[18.2,-6.4,0xff8c1a],
-    [26.8,16.8,0x6a2fb8],[-18.2,6.4,0x19b8c9]
+  const toyDefs=[ /* v28 清理：刪重疊堆疊，雜物減半貼牆 */
+    [-26.8,-6.4,0xd92b31],[-11.8,16.8,0x2f55c4],
+    [11.8,6.4,0xff7ac2],[26.8,16.8,0x6a2fb8]
   ];
   toyDefs.forEach((t,i)=>{
-    const stacked=i===1;
+    const stacked=false;
     addProp("box",t[0],stacked?.62:0,t[1],i*.7,stacked?.52:.62,"h",
       {tint:t[2],fallbackColor:t[2],shadow:false});
     addProp("pumpkin",t[0]+.85,0,t[1]+.35,i,.42,"h",
@@ -2744,8 +2750,8 @@ function buildSchool(){
   });
 
   /* ---- 捕獸夾（踩中：啪一聲，佢即刻知你喺邊） ---- */
-  const trapDefs=[[-18,2.5],[-2,-2.6],[10,2.6],[18,-2.5],[24.5,2.4],[-25,-8.5],[3,8.5],
-    [36,-2.5],[52,2.5],[62,-2.6],[48,10],[57,-8]];
+  const trapDefs=[[-18,3.15],[-2,-3.15],[10,3.15],[18,-3.15],[24.5,3.15],[-25,-8.5],[3,8.5],
+    [36,-3.15],[52,3.15],[62,-3.15],[48,10],[57,-8]]; /* v28：捕獸夾貼走廊邊，唔擋中線 */
   trapDefs.forEach((p,ti)=>{
     const g=new THREE.Group();g.position.set(p[0],.03,p[1]);g.rotation.y=ti*.83;scene.add(g);
     const steel=new THREE.MeshStandardMaterial({color:0x707a84,roughness:.66,metalness:.4});
@@ -2782,10 +2788,6 @@ function buildSchool(){
   /* v21：雕像已移除（Ali 要求），改用升降機；唔再砌底座/雕像 */
   if(false){box(scene,statueState.x,.21,statueState.z,1.15,.42,1.15,mat(0x4a545f,.92));
   box(scene,statueState.x,.45,statueState.z,1.3,.07,1.3,mat(0x5d6874,.9),false);}
-  signBoard(statueState.x-.62,.26,statueState.z,-Math.PI/2,1.05,.3,(g,w,h)=>{
-    g.fillStyle="#10141c";g.fillRect(0,0,w,h);g.fillStyle="#c9d6e8";
-    g.font="bold 48px sans-serif";g.textAlign="center";g.fillText("唔好眨眼",w/2,h/2+17);
-  },0x39434e);
   statueAvatar=null; // v21 雕像移除
   
   
@@ -3308,7 +3310,7 @@ function clawSlashFx(){
 function bossAttack(){
   if(!G.playing||G.role!=="ghost"||!G.alive||G.attackCd>0||G.caughtFreeze||G.inReadyRoom)return;
   ensureBossSelf();if(bossSelf)playAvatarAttack(bossSelf);
-  G.attackCd=1.05;G.attackSwingT=.42;
+  G.attackCd=1.45; // v28 nerf 玩家 boss 攻擊冷卻G.attackSwingT=.42;
   clawSlashFx();
   noiseBurst(.22,.2,1800,null,"bandpass");sGiggle(0,.1);
   if(navigator.vibrate)navigator.vibrate(60);
@@ -3724,7 +3726,7 @@ function bossReadyHud(){
 }
 function startBossReady(){
   buildReadyRoom();
-  G.bossReadyT=18;G.bossReleased=false;
+  G.bossReadyT=25; /* v28 nerf：ready 18→25 秒 */G.bossReleased=false;
   if(G.role==="ghost"){G.inReadyRoom=true;G.x=0;G.z=430;G.yaw=Math.PI;G.entered=true;}
   if(aiGhost){aiGhost.active=false;aiGhost.delay=999;aiGhost.av.group.visible=false;}
   bossReadyHud().style.display="block";
@@ -4422,7 +4424,7 @@ function ghostDoorLogic(dt){
     if(d>1.5){door.ghostTimer=0;return;}
     door.ghostTimer+=dt;
     if(door.locked){
-      const delay=gh.state==="chase"?2.1:(gh.state==="investigate"||gh.state==="search")?3.4:1.1;
+      const delay=gh.state==="chase"?3.2:(gh.state==="investigate"||gh.state==="search")?4.5:1.1; // v28 nerf 撞鎖門慢啲
       if(door.ghostTimer>=delay){
         door.ghostTimer=0;
         if(gh.state==="patrol"){pickPatrolPoint();gh.repath=0;}
@@ -4454,9 +4456,9 @@ function ghostAttackLogic(dt){
     gh.atkWindup-=dt;
     /* 揮爪前搖播 attack 動作（喺觸發嗰刻已播，呢度唔重播） */
     if(gh.atkWindup<=0){
-      gh.atkCd=1.15;
+      gh.atkCd=1.7; // v28 nerf 攻擊冷卻
       noiseBurst(.22,.2,1800,panTo(gh.x,gh.z),"bandpass");
-      if(target&&td<1.95&&hasLOS(gh.x,gh.z,target.x,target.z)){
+      if(target&&td<1.8&&hasLOS(gh.x,gh.z,target.x,target.z)){
         if(target.isPlayer)onCaught();
         else if(window.__v15DownBot)window.__v15DownBot(target.bot,"校長");
         else{target.bot.alive=false;target.bot.av.group.visible=false;updatePlayerList();}
@@ -4464,8 +4466,8 @@ function ghostAttackLogic(dt){
     }
     return;
   }
-  if(target&&td<1.8&&gh.atkCd<=0&&hasLOS(gh.x,gh.z,target.x,target.z)){
-    gh.atkWindup=.38;
+  if(target&&td<1.65&&gh.atkCd<=0&&hasLOS(gh.x,gh.z,target.x,target.z)){
+    gh.atkWindup=.55; // v28 nerf 前搖長啲閃得開
     playAvatarAttack(gh.av); // 校長舉爪揮擊動畫
     gh.yaw=Math.atan2(-(target.x-gh.x),-(target.z-gh.z));
     sGiggle(panTo(gh.x,gh.z),.14);
@@ -4493,7 +4495,7 @@ function updateSoloGhost(dt,now){
   const dist=Math.hypot(G.x-gh.x,G.z-gh.z);
   const los=hasLOS(gh.x,gh.z,G.x,G.z);
   // 貼到咁近一定發現你：即刻追，唔會企定唔郁
-  if(G.alive&&!G.hidden&&G.crawlT<=0&&dist<3.4&&los&&gh.state!=="chase")setGhostChase();
+  if(G.alive&&!G.hidden&&G.crawlT<=0&&dist<2.8&&los&&gh.state!=="chase")setGhostChase();
   bots.forEach(b=>{
     if(b.alive&&Math.hypot(b.x-gh.x,b.z-gh.z)<3.2&&gh.state==="patrol")
       setGhostInvestigate(b.x,b.z,true);
@@ -4505,12 +4507,12 @@ function updateSoloGhost(dt,now){
     const gf={x:-Math.sin(gh.yaw),z:-Math.cos(gh.yaw)};
     const toP={x:(G.x-gh.x)/(dist||1),z:(G.z-gh.z)/(dist||1)};
     const inFov=(gf.x*toP.x+gf.z*toP.z)>.28||dist<3.4;
-    const viewRange=G.crouch?8.5:(G.torchOn&&G.battery>0?19:13);
+    const viewRange=G.crouch?7:(G.torchOn&&G.battery>0?15:11); // v28 nerf 偵測距離
     if(los&&inFov&&dist<viewRange){
-      const rate=(2.4-dist/viewRange*1.5)*(G.crouch?.55:1)*(G.torchOn?1.2:.85);
+      const rate=(1.8-dist/viewRange*1.2) // v28 nerf 偵測速度*(G.crouch?.55:1)*(G.torchOn?1.2:.85);
       gh.detect=Math.min(1,gh.detect+dt*Math.max(.22,rate));
       gh.lastSeenX=G.x;gh.lastSeenZ=G.z;
-      if(gh.detect>=1||dist<7.5)setGhostChase(); // v17：近距離見到即追，唔好慢慢儲偵測
+      if(gh.detect>=1||dist<5.5)setGhostChase(); // v28 nerf 即追距離 7.5→5.5 // v17：近距離見到即追，唔好慢慢儲偵測
       else if(gh.detect>.4&&gh.state==="patrol")setGhostInvestigate(G.x,G.z,true);
     }else if(gh.state!=="chase"){
       gh.detect=Math.max(0,gh.detect-dt*.16);
@@ -4542,16 +4544,16 @@ function updateSoloGhost(dt,now){
     if(los&&!G.hidden){gh.lastSeenX=G.x;gh.lastSeenZ=G.z;gh.loseT=0;}
     else{
       gh.loseT+=dt;
-      if(gh.loseT>3.4&&dist>6){
+      if(gh.loseT>2.6&&dist>6){ // v28 nerf 跟甩快啲
         gh.state="search";gh.stateT=4;gh.stateAge=0;const st2=clampGhostTarget(gh.lastSeenX,gh.lastSeenZ);gh.targetX=st2[0];gh.targetZ=st2[1];gh.repath=0;
         toast("佢睇唔到你喇，喺附近搵緊…靜啲。");
       }
     }
-    speed=Math.min(4.5,4.25+G.keys*.05); // v17 追人快過玩家行路，跑先甩到
+    speed=Math.min(4.0,3.85+G.keys*.03); // v28 nerf：追速 4.25→3.85（跑 5.3 甩得開，行 3.25 仍危險）
     const ct=clampGhostTarget(los&&!G.hidden?G.x:gh.lastSeenX,los&&!G.hidden?G.z:gh.lastSeenZ);
     moveGhostToward(ct[0],ct[1],speed,dt);
   }else if(gh.state==="investigate"){
-    speed=3.8;
+    speed=3.3; // v28 nerf investigate 3.8→3.3
     const d=moveGhostToward(gh.targetX,gh.targetZ,speed,dt);
     if(Math.hypot(gh.x-gh.targetX,gh.z-gh.targetZ)<.8){
       gh.stateT-=dt;animateAvatar(gh.av,0,dt);
@@ -4559,7 +4561,7 @@ function updateSoloGhost(dt,now){
       if(gh.stateT<=0)setGhostPatrol();
     }
   }else if(gh.state==="search"){
-    speed=3.15;
+    speed=2.8; // v28 nerf search 3.15→2.8
     moveGhostToward(gh.targetX,gh.targetZ,speed,dt);
     if(Math.hypot(gh.x-gh.targetX,gh.z-gh.targetZ)<.9){
       gh.stateT-=dt;animateAvatar(gh.av,0,dt);
@@ -4567,7 +4569,7 @@ function updateSoloGhost(dt,now){
       if(gh.stateT<=0){setGhostPatrol();toast("佢行開咗…而家先好郁。");}
     }
   }else{ // patrol（校長守地面：追完上樓，巡邏就返地面）
-    speed=2.85;
+    speed=2.45; // v28 nerf patrol 2.85→2.45
     if(gh.z>90){gh.targetX=-2;gh.targetZ=0;}
     moveGhostToward(gh.targetX,gh.targetZ,speed,dt);
     if(Math.hypot(gh.x-gh.targetX,gh.z-gh.targetZ)<.9){
@@ -4796,7 +4798,7 @@ function step(dt,now){
   const wantRun=(keysDown["shift"]||touchRun)&&len>.1&&!G.crouch&&G.trapSlowT<=0;
   const running=wantRun&&G.stamina>1&&G.role==="student"&&G.alive;
   if(running)G.stamina=Math.max(0,G.stamina-dt*26);else G.stamina=Math.min(100,G.stamina+dt*15);
-  let speed=G.role==="ghost"?4.32:(running?5.3:(G.crouch?1.62:3.25));
+  let speed=G.role==="ghost"?4.05: /* v28 nerf 玩家 boss 4.32→4.05 */(running?5.3:(G.crouch?1.62:3.25));
   if(G.liftProtectT>0){G.liftProtectT-=dt;if(G.role==="student")speed*=1.35;}
   if(G.adminSpeed)speed*=1.8; // v24 admin 加速
   if(!G.alive)speed=4.6;
@@ -6396,42 +6398,102 @@ function buildStairFlights(){
       g.fillStyle="#ffd76a";g.font="bold 52px sans-serif";g.textAlign="center";g.fillText("升降機 LIFT",w/2,h/2+19);},0x39434e);
   });
 }
+/* v28 lift：行近 lift 出揀樓層掣，撳完先關門升降，唔再入去即 tp */
+const liftPanel=document.createElement("div");
+liftPanel.id="liftPanel";
+liftPanel.innerHTML='<span class="lift-title">🛗 去邊層？</span>'
+ +'<button type="button" data-lift-floor="1">地下</button>'
+ +'<button type="button" data-lift-floor="2">2樓</button>'
+ +'<button type="button" data-lift-floor="3">3樓</button>';
+document.body.appendChild(liftPanel);
+let liftNear=null;
+function liftDest(side,floor){
+  if(floor===1)return{x:side*27,z:0};
+  if(floor===2)return{x:side*28,z:F2};
+  return{x:side*28,z:F3};
+}
+function floorName(f){return f===2?"二樓":f===3?"三樓":"地下";}
+liftPanel.querySelectorAll("[data-lift-floor]").forEach(btn=>{
+  btn.onclick=()=>{
+    if(stairWalk||!liftNear||portalCd>0)return;
+    const floor=+btn.getAttribute("data-lift-floor");
+    const cur=zoneOf(G.x,G.z);
+    if(floor===cur)return;
+    const side=liftNear.x<0?-1:1,dest=liftDest(side,floor);
+    stairWalk={phase:"enter",t:0,stair:liftNear,side:side,fromFloor:cur,toFloor:floor,
+      fromX:G.x,fromZ:G.z,tx:dest.x,tz:dest.z,swapped:false,dinged:false};
+    G.stairWalk=true;
+    liftPanel.style.display="none";
+    toast("升降機去"+floorName(floor)+"，關門中…");
+    makeNoise(3,G.x,G.z);
+    try{tone(660,.12,"sine",.08);}catch(e){}
+  };
+});
 function updateLiftDoors(dt){
   liftDoors.forEach(L=>{
-    const near=G.playing&&Math.hypot(G.x-L.s.x,G.z-L.s.z)<3.2;
-    const target=(stairWalk&&stairWalk.stair===L.s)?(stairWalk.t<.45||stairWalk.t>1.85?1:0):(near?1:0);
-    L.open+=(target-L.open)*Math.min(1,dt*5);
+    const near=G.playing&&Math.hypot(G.x-L.s.x,G.z-L.s.z)<3.4;
+    let target=near?1:0;
+    if(stairWalk){
+      const w=stairWalk;
+      const atFrom=Math.abs(L.s.x)===Math.abs(w.stair.x)&&zoneOf(L.s.x,L.s.z)===w.fromFloor;
+      const atTo=Math.abs(L.s.x)===Math.abs(w.tx)&&zoneOf(L.s.x,L.s.z)===w.toFloor;
+      if(atFrom)target=(w.phase==="enter")?1:0;
+      else if(atTo)target=(w.phase==="open"||w.phase==="exit")?1:0;
+    }
+    L.open+=(target-L.open)*Math.min(1,dt*4.2);
     L.dl.position.z=L.lz-.52-L.open*.82;L.dr.position.z=L.lz+.52+L.open*.82;
   });
 }
 let stairWalk=null;
 function updateStairWalk(dt){
-  if(!G.playing||!G.alive||G.downed||G.dead)return;
+  if(!G.playing||!G.alive||G.downed||G.dead){liftPanel.style.display="none";return;}
   if(!stairWalk){
-    if(portalCd>0)return;
-    const s=STAIRS.find(s2=>Math.hypot(G.x-s2.x,G.z-s2.z)<1.55);
-    if(!s)return;
-    stairWalk={t:0,dur:2.3,stair:s,fromX:G.x,fromZ:G.z,swapped:false};
-    toast("升降機去"+(zoneOf(s.tx,s.tz)===2?"二樓":zoneOf(s.tx,s.tz)===3?"三樓":"地下")+"…出口有 3 秒保護，另一邊仲有第二部 lift。");
-    G.stairWalk=true;makeNoise(4,G.x,G.z);
+    liftNear=portalCd>0?null:(STAIRS.find(s2=>Math.hypot(G.x-s2.x,G.z-s2.z)<2.3)||null);
+    if(liftNear){
+      const cur=zoneOf(G.x,G.z);
+      liftPanel.querySelectorAll("[data-lift-floor]").forEach(b=>{
+        b.disabled=(+b.getAttribute("data-lift-floor")===cur);});
+      liftPanel.style.display="flex";
+    }else liftPanel.style.display="none";
+    return;
   }
+  liftPanel.style.display="none";
   const w=stairWalk,s=w.stair;w.t+=dt;
-  const p=Math.min(1,w.t/w.dur),dir=s.x<0?-1:1,lz=s.z+stairLaneZ(s);
-  G.stairY=Math.sin(p*Math.PI)*.18; // v21 lift 平穩，唔係行樓梯升降
-  if(p<.5){
-    const q=p*2,e=q*q*(3-2*q);
-    G.x=w.fromX+(s.x+dir*1.1-w.fromX)*e;
-    G.z=w.fromZ+(lz-w.fromZ)*e;
+  const dir=w.side,lz=s.z+stairLaneZ(s),cabinX=s.x+dir*1.1;
+  const ease=q=>q*q*(3-2*q);
+  if(w.phase==="enter"){ // 行入 lift 廂
+    const q=ease(Math.min(1,w.t/.75));
+    G.x=w.fromX+(cabinX-w.fromX)*q;
+    G.z=w.fromZ+(lz-w.fromZ)*q;
     G.yaw=Math.atan2(-dir,0);
-  }else{
-    if(!w.swapped){w.swapped=true;
-      bigMsg("升降機到"+(zoneOf(s.tx,s.tz)===2?"二樓":zoneOf(s.tx,s.tz)===3?"三樓":"地下"),"#ffd76a",1400);}
-    const q=(p-.5)*2,e=q*q*(3-2*q),dlz=s.tz+stairLaneZ({x:s.tx});
-    G.x=(s.tx+(s.tx<0?-1.1:1.1))+(s.tx-(s.tx+(s.tx<0?-1.1:1.1)))*e;
-    G.z=dlz+(s.tz-dlz)*e;
-    G.yaw=Math.atan2(s.tx<0?1:-1,0);
+    if(w.t>=.75){w.phase="close";w.t=0;}
+  }else if(w.phase==="close"){ // 關門
+    G.x=cabinX;G.z=lz;
+    if(w.t>=.65){w.phase="ride";w.t=0;w.dur=1.15+Math.abs(w.toFloor-w.fromFloor)*.85;
+      toast("升降機"+(w.toFloor>w.fromFloor?"上升":"下降")+"中…去"+floorName(w.toFloor));
+      try{tone(220,w.dur,"sine",.045,330);}catch(e){}}
+  }else if(w.phase==="ride"){ // 升降過程：鏡頭輕微郁，唔瞬移
+    const p=Math.min(1,w.t/w.dur);
+    G.stairY=Math.sin(p*Math.PI)*.22+Math.sin(w.t*22)*.012;
+    if(p>=.5&&!w.swapped){w.swapped=true;
+      const dlz=w.tz+stairLaneZ({x:w.tx});
+      G.x=w.tx+(w.tx<0?-1.1:1.1);G.z=dlz;
+      bigMsg("升降機到"+floorName(w.toFloor),"#ffd76a",1300);}
+    if(p>=1){w.phase="open";w.t=0;G.stairY=0;
+      if(!w.dinged){w.dinged=true;try{tone(880,.35,"sine",.1);tone(1174,.4,"sine",.07,null,.14);}catch(e){}}}
+  }else if(w.phase==="open"){ // 到層開門
+    if(w.t>=.6){w.phase="exit";w.t=0;w.exitFromX=G.x;w.exitFromZ=G.z;}
+  }else if(w.phase==="exit"){ // 行出 lift
+    const q=ease(Math.min(1,w.t/.7));
+    G.x=w.exitFromX+(w.tx-w.exitFromX)*q;
+    G.z=w.exitFromZ+(w.tz-w.exitFromZ)*q;
+    G.yaw=Math.atan2(w.tx<0?1:-1,0);
+    if(w.t>=.7){
+      G.x=w.tx;G.z=w.tz;G.stairY=0;G.stairWalk=false;stairWalk=null;portalCd=1.6;
+      G.liftProtectT=3; // 防 camp 出口保護保留
+      toast("升降機出口保護 3 秒：短暫無敵＋加速，快啲走！");
+    }
   }
-  if(p>=1){G.x=s.tx;G.z=s.tz;G.stairY=0;G.stairWalk=false;stairWalk=null;portalCd=1.6;G.liftProtectT=3;toast("升降機出口保護 3 秒：短暫無敵＋加速，快啲走！");}
 }
 window.__v19Stair={update:updateStairWalk,build:buildStairFlights,get walking(){return !!stairWalk;}};
 window.__v15Route=function(sx,sz,tx,tz){
@@ -6528,7 +6590,7 @@ function buildFloor(cz,floor,rooms){
     }
     if(r.safe)addProp("box",rx+3.6,0,mainZ,0,1.1,"h",{tint:0x2c343c,fallbackColor:0x2c343c,shadow:false});
     // 學生枱椅 2x2（枱連椅模型 .85m，避開門口中央通道 x=rx±1.4）
-    [-2.7,2.7].forEach(off=>[-5,-1.5,2.2,5.9].forEach(dz=>{
+    [-2.7,2.7].forEach(off=>[-4.2,0,4.2].forEach(dz=>{ /* v28 枱椅減密 */
       const dx2=rx+off,dz2=rz+dir*dz;
       addProp(Math.abs(Math.round(dx2*3+dz2*5))%2?"desk":"desk2",dx2,0,dz2,
         face+(Math.abs(Math.round(dx2*3+dz2*5))%2?-.75:Math.PI),.85,"h",
@@ -6544,9 +6606,6 @@ function buildFloor(cz,floor,rooms){
   });
   // v19：走廊唔再放樓梯模型（後加嘅，比例方向錯又擋路）；原本樓梯間嗰座保留原參數。
   // 上落樓靠互動傳送，淨係留牆牌指示，走廊完全暢通。
-  [-28,28].forEach(x=>{
-    sign(x,2.7,cz+(x<0?-3.72:3.72),x<0?0:Math.PI,"升降機","入 lift 自動去");
-  });
 }
 function buildCity(){
   /* v16 校門外：日式廢棄街道（學校本身保持香港學校，刻意反差）
@@ -6567,9 +6626,9 @@ function buildCity(){
   [-50,-80,-110].forEach(cx=>{for(let z=-4.6;z<=4.6;z+=1.55)
     box(scene,cx,.03,z,3.4,.035,.95,mat(0xb9b4a4,.95),false);});
   // 馬路裂紋 + 雜物（碎石、紙箱、倒地路牌）
-  for(let i=0;i<26;i++){const x=-44-((i*37)%82),z=((i*53)%9)-4.5;
+  for(let i=0;i<14;i++){const x=-44-((i*37)%82),z=((i*53)%9)-4.5;
     const cr=box(scene,x,.032,z,1.4+(i%4)*.5,.02,.09,mat(0x0a0c0f,1),false);cr.rotation.y=(i*1.7)%3;}
-  for(let i=0;i<14;i++){const x=-46-((i*29)%78),z=(i%2?6.4:-6.4)+((i*13)%3-1)*.5;
+  for(let i=0;i<7;i++){const x=-46-((i*29)%78),z=(i%2?6.4:-6.4)+((i*13)%3-1)*.5;
     box(scene,x,.18,z,.55,.36,.55,mat(i%3?0x4d4030:0x39424c,.97),false);}
   // 電線桿 + 電線（日式街道標誌）
   const poleMat=mat(0x2e2a26,.95),wireMat=basic(0x05070a);
@@ -6748,7 +6807,6 @@ function buildWorld(){
   buildCity();
   buildStairFlights(); // v21 升降機
   // 地下樓梯口標示
-  [-27,27].forEach(x=>{sign(x,2.7,3.6,Math.PI,"升降機","入 lift 上二樓");}); // v19：刪走廊後加樓梯模型，唔擋路
   makeNun();
 }
 function makeNun(){
@@ -6967,13 +7025,13 @@ function updateAiPrincipal(dt){if(G.adminBossFreeze){if(aiPrincipal)aiPrincipal.
     if(aiPrincipal.path&&aiPrincipal.pathI<aiPrincipal.path.length){
       wx=aiPrincipal.path[aiPrincipal.pathI].x;wz=aiPrincipal.path[aiPrincipal.pathI].z;
       if(Math.hypot(aiPrincipal.x-wx,aiPrincipal.z-wz)<.6)aiPrincipal.pathI++;}}
-  const d=Math.hypot(wx-aiPrincipal.x,wz-aiPrincipal.z),speed=3.9;
+  const d=Math.hypot(wx-aiPrincipal.x,wz-aiPrincipal.z),speed=3.55; // v28 nerf
   if(d>.08){moveEntity(aiPrincipal,(wx-aiPrincipal.x)/d*speed*dt,(wz-aiPrincipal.z)/d*speed*dt,.36);
     aiPrincipal.yaw=Math.atan2(-(wx-aiPrincipal.x),-(wz-aiPrincipal.z));}
   aiPrincipal.stairY=Math.max(0,(aiPrincipal.stairY||0)-dt*1.4);aiPrincipal.av.group.position.set(aiPrincipal.x,aiPrincipal.stairY||0,aiPrincipal.z);
   aiPrincipal.av.group.rotation.y=aiPrincipal.yaw;animateAvatar(aiPrincipal.av,speed,dt);
   if(Math.hypot(t.x-aiPrincipal.x,t.z-aiPrincipal.z)<1.7&&aiPrincipal.atkCd<=0){
-    aiPrincipal.atkCd=2;playAvatarAttack(aiPrincipal.av);
+    aiPrincipal.atkCd=2.6; // v28 nerfplayAvatarAttack(aiPrincipal.av);
     if(t.remote&&playersRef)playersRef.child(t.remote.id).update({downed:true,downs:(t.remote.downs||0)+1,alive:(t.remote.downs||0)+1<2,dead:(t.remote.downs||0)+1>=2});
   }
   if(stateRef){aiPrincipal.syncT-=dt;if(aiPrincipal.syncT<=0){aiPrincipal.syncT=.25;
@@ -6999,16 +7057,16 @@ function updateNun(dt){
   nun.atkCd=Math.max(0,nun.atkCd-dt);nun.phase+=dt;
   const targets=nunTargets().sort((a,b)=>Math.hypot(a.x-nun.x,a.z-nun.z)-Math.hypot(b.x-nun.x,b.z-nun.z));
   const t=targets[0];
-  let tx=nun.tx,tz=nun.tz,speed=2.4;
+  let tx=nun.tx,tz=nun.tz,speed=2.1; // v28 nerf 巡邏 2.4→2.1
   // v17：修女守 2 樓巡邏；同層見到人即追，追緊先跟落樓，甩咗就返 2 樓（地面唔好兩隻 boss）
   const sameZone=t&&zoneOf(t.x,t.z)===zoneOf(nun.x,nun.z);
-  if(t&&((sameZone&&Math.hypot(t.x-nun.x,t.z-nun.z)<30)||nun.chasing)){
-    tx=t.x;tz=t.z;speed=3.95;nun.chasing=true;
-    if(sameZone&&Math.hypot(t.x-nun.x,t.z-nun.z)<34)nun.loseT=0;
-    else{nun.loseT=(nun.loseT||0)+dt;if(nun.loseT>5){nun.chasing=false;nun.loseT=0;}}
+  if(t&&((sameZone&&Math.hypot(t.x-nun.x,t.z-nun.z)<18&&hasLOS(nun.x,nun.z,t.x,t.z))||nun.chasing)){ // v28 nerf 偵測 30→18 要視線
+    tx=t.x;tz=t.z;speed=3.55; // v28 nerf 追速 3.95→3.55nun.chasing=true;
+    if(sameZone&&Math.hypot(t.x-nun.x,t.z-nun.z)<20)nun.loseT=0;
+    else{nun.loseT=(nun.loseT||0)+dt;if(nun.loseT>3.5){nun.chasing=false;nun.loseT=0;}}
   }else{
     nun.chasing=false;
-    if(zoneOf(nun.x,nun.z)!==2){tx=-14;tz=F2;speed=3.2;} // 返 2 樓守
+    if(zoneOf(nun.x,nun.z)!==2){tx=-14;tz=F2;speed=2.8;} // 返 2 樓守
     else{nun.patrolT-=dt;
       if(nun.patrolT<=0){nun.patrolT=7;nun.tx=-22+Math.random()*44;nun.tz=F2;}
       tx=nun.tx;tz=nun.tz;}
@@ -7036,8 +7094,8 @@ function updateNun(dt){
   nun.group.rotation.y=nun.yaw;
   nun.group.rotation.z=Math.sin(nun.phase*1.7)*.045;
   nun.group.rotation.x=Math.sin(nun.phase*1.3)*.03;
-  if(t&&!(t.isPlayer&&G.liftProtectT>0)&&Math.hypot(t.x-nun.x,t.z-nun.z)<1.45&&nun.atkCd<=0){
-    nun.atkCd=2.2;sScream();bigMsg("修女捉到人！","#ffb3ab",1900);
+  if(t&&!(t.isPlayer&&G.liftProtectT>0)&&Math.hypot(t.x-nun.x,t.z-nun.z)<1.3&&nun.atkCd<=0){
+    nun.atkCd=2.8; // v28 nerfsScream();bigMsg("修女捉到人！","#ffb3ab",1900);
     if(t.isPlayer)onCaught();
     else if(t.bot)downBot(t.bot,"修女");
     else if(t.remote&&playersRef)playersRef.child(t.remote.id).update({downed:true,downs:(t.remote.downs||0)+1,alive:(t.remote.downs||0)+1<2,dead:(t.remote.downs||0)+1>=2});
@@ -7678,6 +7736,7 @@ function el(id){return document.getElementById(id);}
 function refreshAdminBtn(){
   var b=el("btnAdmin");if(!b)return;
   b.style.display=isAdmin()?"":"none";
+  var bh=el("btnAdminHud");if(bh)bh.style.display=(isAdmin()&&typeof G!=="undefined"&&G.playing)?"":"none";
   if(!isAdmin()){var p=el("adminScr");if(p)p.classList.add("hidden");}
   var g=el("btnAdminGod"),sp=el("btnAdminSpeed"),fz=el("btnAdminFreeze");
   if(g){g.textContent="無敵："+(G.adminGod?"開":"關");g.classList.toggle("on",!!G.adminGod);}
@@ -8049,7 +8108,9 @@ var actions={
 function bind(){
   var b=el("btnAdmin"),p=el("adminScr"),c=el("btnAdminClose");
   if(!b||!p)return;
-  b.onclick=function(){if(!guard())return;refreshAdminBtn();refreshPlayerList();p.classList.remove("hidden");};
+  var openAdmin=function(){if(!guard())return;refreshAdminBtn();refreshPlayerList();p.classList.remove("hidden");};
+  b.onclick=openAdmin;
+  var bh=el("btnAdminHud");if(bh)bh.onclick=openAdmin;
   if(c)c.onclick=function(){p.classList.add("hidden");};
   p.addEventListener("click",function(e){if(e.target===p)p.classList.add("hidden");});
   Array.prototype.forEach.call(p.querySelectorAll("[data-admin]"),function(btn){
