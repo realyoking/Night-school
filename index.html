@@ -3240,7 +3240,7 @@ function bossAttack(){
     if(hit){
       mpCatch(hit.p.id);
       addCoins(30);G.earned+=30;sScream();
-      bigMsg("捉到 "+hit.p.name+"！+30","#ff7b7b",2000);
+      bigMsg("捉到 "+playerDisplayName(hit.p)+"！+30","#ff7b7b",2000);
       updateHUD();updatePlayerList();
     }else{
       // 揮爪打門：鎖門俾校長撞開
@@ -3454,18 +3454,19 @@ function updatePlayerList(){
   const el=$("hudPlayers");
   if(G.mode==="solo"){
     if(!bots.length){el.innerHTML="";return;}
-    el.innerHTML="<div><img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>"+escapeHtml(G.name)+"（你）</div>"+bots.map(b=>
-      "<div class='"+(b.alive?"":"dead")+"'><img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>"+escapeHtml(b.name)+(b.alive?"":"（俾捉到）")+"</div>").join("");
+    el.innerHTML="<div><img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>"+escapeHtml(playerDisplayName(G))+"（你）</div>"+bots.map(b=>
+      "<div class='"+(b.alive?"":"dead")+"'><img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>"+escapeHtml(playerDisplayName(b))+(b.alive?"":"（俾捉到）")+"</div>").join("");
     return;
   }
   if(G.mode!=="mp"){el.innerHTML="";return;}
-  let html="<div>"+(G.role==="ghost"?"<span class='g'>校長·":"<img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>")+escapeHtml(G.name)+"（你）</span></div>";
+  let html="<div>"+(G.role==="ghost"?"<span class='g'>"+(G.bossKind==="nun"?"修女":"小丑校長")+(G.name?"·":""):"<img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>")+escapeHtml(G.name||"")+"（你）</span></div>";
   Object.values(remotes).forEach(p=>{
-    html+="<div class='"+(p.alive?"":"dead")+"'>"+(p.role==="ghost"?"<span class='g'>校長·":"<img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>")+escapeHtml(p.name)+"</span></div>";
+    html+="<div class='"+(p.alive?"":"dead")+"'>"+(p.role==="ghost"?"<span class='g'>"+(p.bossKind==="nun"?"修女":"小丑校長")+(p.name?"·":""):"<img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>")+escapeHtml(p.name||(p.role==="ghost"?"":"學生"))+"</span></div>";
   });
   el.innerHTML=html;
 }
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function playerDisplayName(p){if(p&&p.name)return p.name;if(p&&p.role==="ghost")return p.bossKind==="nun"?"修女":"小丑校長";return "學生";}
+function escapeHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
 /* ================= 開局 / 結束 ================= */
 function resetWorld(){
@@ -5115,13 +5116,13 @@ function ensureFirebase(opts){
   return fbLoadPromise;
 }
 function myPlayerData(){
-  return {name:G.name,x:G.x,z:G.z,yaw:G.yaw,role:G.role,alive:G.alive,downed:!!G.downed,downs:G.downs||0,dead:!!G.dead,skin:save.skin,host:G.isHost,
+  return {name:G.name||playerDisplayName(G),x:G.x,z:G.z,yaw:G.yaw,role:G.role,alive:G.alive,downed:!!G.downed,downs:G.downs||0,dead:!!G.dead,skin:save.skin,host:G.isHost,
     ready:!!G.ready,bossPref:(document.getElementById('bossPrefSel')||{}).value||'principal',bossKind:G.bossKind||'',liftProtect:G.liftProtectT>0,atk:G.lastAtk||0,ts:Date.now()};
 }
 function mpSyncSelf(force){
   if(G.mode!=="mp"||!playersRef)return;
   if(G.role==="ghost"&&G.attackSwingT>0)G.lastAtk=Date.now();
-  playersRef.child(G.myId).update({x:+G.x.toFixed(2),z:+G.z.toFixed(2),yaw:+G.yaw.toFixed(3),
+  playersRef.child(G.myId).update({name:G.name||playerDisplayName(G),x:+G.x.toFixed(2),z:+G.z.toFixed(2),yaw:+G.yaw.toFixed(3),
     alive:G.alive,downed:!!G.downed,downs:G.downs||0,dead:!!G.dead,role:G.role,skin:save.skin,ready:!!G.ready,bossPref:(document.getElementById('bossPrefSel')||{}).value||'principal',bossKind:G.bossKind||'',atk:G.lastAtk||0,ts:Date.now()});
 }
 function mpSyncDoor(door){
@@ -5200,7 +5201,7 @@ function listenRoom(){
     $("lobbyCount").textContent=Object.keys(players).length+" / 12";
     Object.entries(players).forEach(([id,p])=>{
       const li=document.createElement("li");
-      li.innerHTML="<span>"+(p.ready?"✅ ":"⏳ ")+escapeHtml(p.name)+(id===G.myId?"（你）":"")
+      li.innerHTML="<span>"+(p.ready?"✅ ":"⏳ ")+escapeHtml(playerDisplayName(p))+(id===G.myId?"（你）":"")
         +"</span><span class='tag'>"+(p.host?"房主":"玩家")+" · "+skinOf(p.skin).name+(p.ready?" · Ready":"")+"</span>";
       ul.appendChild(li);
     });
@@ -5213,13 +5214,13 @@ function listenRoom(){
         return;
       }
       if(!remotes[id]){
-        remotes[id]={id:id,av:makeAvatar(p.skin,p.role==="ghost",p.name,p.bossKind==="nun"?"nun":null),bossKind:p.bossKind||"",x:p.x||0,z:p.z||0,tx:p.x||0,tz:p.z||0,yaw:p.yaw||0,tyaw:p.yaw||0,name:p.name,role:p.role,alive:p.alive!==false,skin:p.skin};
+        remotes[id]={id:id,av:makeAvatar(p.skin,p.role==="ghost",playerDisplayName(p),p.bossKind==="nun"?"nun":null),bossKind:p.bossKind||"",x:p.x||0,z:p.z||0,tx:p.x||0,tz:p.z||0,yaw:p.yaw||0,tyaw:p.yaw||0,name:playerDisplayName(p),role:p.role,alive:p.alive!==false,skin:p.skin};
         remotes[id].av.group.visible=G.playing;
       }
       const r=remotes[id];
-      r.tx=p.x;r.tz=p.z;r.tyaw=p.yaw;r.name=p.name;r.atk=p.atk||0;r.downed=!!p.downed;r.downs=p.downs||0;r.dead=!!p.dead;
+      r.tx=p.x;r.tz=p.z;r.tyaw=p.yaw;r.name=playerDisplayName(p);r.atk=p.atk||0;r.downed=!!p.downed;r.downs=p.downs||0;r.dead=!!p.dead;
       if(r.role!==p.role||r.skin!==p.skin||r.bossKind!==(p.bossKind||"")){r.bossKind=p.bossKind||"";
-        disposeAvatar(r.av);r.av=makeAvatar(p.skin,p.role==="ghost",p.name,p.bossKind==="nun"?"nun":null);r.role=p.role;r.skin=p.skin;
+        disposeAvatar(r.av);r.av=makeAvatar(p.skin,p.role==="ghost",playerDisplayName(p),p.bossKind==="nun"?"nun":null);r.role=p.role;r.skin=p.skin;
         r.av.group.position.set(r.x,0,r.z);
       }
       r.alive=p.alive!==false;
@@ -6978,7 +6979,7 @@ $id("v15specBtn").onclick=()=>{
   if(!list.length){toast("冇隊友可以觀戰。");return;}
   spectIdx=(spectIdx+1)%list.length;spectTarget=list[spectIdx];
   G.spectate=true;G.playing=true;$id("hud").classList.remove("hidden");
-  toast("觀戰緊："+spectTarget.name);
+  toast("觀戰緊："+playerDisplayName(spectTarget));
 };
 $id("v15lobbyBtn").onclick=()=>{G.playing=false;G.dead=false;G.spectate=false;spectTarget=null;G.stairY=0;
   $id("v15spec").style.display="none";
