@@ -402,6 +402,38 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 .icon-btn{padding:8px 8px 9px}
 .lobby-side h3{display:flex;align-items:center}
 @media (max-width:820px){.ic-img{width:42px;height:42px;border-radius:11px}.mode-ic{width:64px;height:64px;border-radius:15px}.ic-play{width:32px;height:32px;vertical-align:-9px}}
+
+/* v29 shop */
+.shop-panel{width:min(980px,100%)}
+.shop-topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.shop-currency{display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.72);border-radius:999px;padding:7px 16px 7px 9px;font-weight:900;color:#ffd76a;font-size:17px}
+.shop-currency.crystal{color:#8fe8ff}.shop-currency.crystal span:first-child{font-size:20px}
+.shop-title{margin-left:auto;font-family:"Noto Serif TC",serif;font-size:24px;font-weight:900;color:#f5eee0;text-shadow:0 0 18px rgba(193,39,45,.6)}
+.shop-sub{margin:8px 0 4px}
+.shop-tabs{display:flex;gap:7px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}
+.shop-tabs::-webkit-scrollbar{display:none}
+.shop-tab{flex:1 0 auto;border:0;border-radius:999px;padding:10px 16px;background:rgba(0,0,0,.78);color:#fff;font-weight:900;font-size:14.5px;min-height:44px}
+.shop-tab.on{background:#fff;color:#111}
+.shop-tab.shop-close{flex:0 0 52px;background:linear-gradient(180deg,#ff5a4d,#d61f26);font-size:17px}
+.shop-page{padding-bottom:6px}
+.shop-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.shop-item.rar-green{background:linear-gradient(180deg,#37c94e,#15962e)}
+.shop-item.rar-blue{background:linear-gradient(180deg,#25b6e8,#0d7fc4)}
+.shop-item.rar-red{background:linear-gradient(180deg,#f03a2e,#b80f18)}
+.shop-item.rar-gold{background:linear-gradient(180deg,#ffb03a,#e06a00)}
+.shop-item .nm{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.55)}
+.shop-item .desc{color:rgba(255,255,255,.92);font-size:12px;line-height:1.5;min-height:36px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.price-pill{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#8dff3a,#43c90f);color:#0c2b05;font-weight:900;border-radius:999px;padding:5px 16px;font-size:15px;margin:4px 0 9px;box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 10px rgba(0,0,0,.4)}
+.price-pill.crystal{background:linear-gradient(180deg,#7deaff,#19b6e8);color:#04303f}
+.owned-check{position:absolute;right:10px;bottom:58px;color:#2bff62;font-size:30px;font-weight:900;text-shadow:0 2px 6px #000}
+.limited-tag{position:absolute;top:8px;right:8px;background:#e02b31;color:#fff;font-size:10.5px;font-weight:900;letter-spacing:.08em;border-radius:6px;padding:3px 8px}
+.value-tag{position:absolute;top:38px;right:8px;background:#ff2e4d;color:#fff;font-size:11px;font-weight:900;border-radius:6px;padding:3px 8px}
+.shop-hero{border-radius:16px;padding:18px;margin:8px 0 14px;background:linear-gradient(120deg,#3a2158,#7a1020 60%,#1a0d12);border:1px solid rgba(255,215,106,.45);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.shop-hero .big{font-size:26px;font-weight:900;color:#fff}
+.shop-hero .desc{color:#ffe9b0;font-size:13.5px;line-height:1.6;flex:1;min-width:200px}
+.shop-hero button{border:0;border-radius:12px;padding:13px 22px;font-weight:900;background:linear-gradient(180deg,#54b6ff,#0d47b8);color:#fff;min-height:48px}
+.pass-track{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:10px 0}
+@media (max-width:560px){.shop-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.shop-title{font-size:19px}.shop-item .pv{height:88px}.shop-item .pv img{height:84px}}
 </style>
 </head>
 <body>
@@ -756,20 +788,39 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   </div>
 </div>
 
-<!-- SHOP -->
+<!-- SHOP v29 Rivals-style -->
 <div class="screen hidden" id="shopScr">
-  <div class="panel" style="width:min(560px,100%)">
-    <div class="shop-head">
-      <div><h2><img loading="lazy" decoding="async" class="ic-sm" src="assets/icons/shop.png" alt="商店">商店</h2><p class="sub" style="margin:0">贏一局 +100 · 拎鎖匙 +20 · 捉到人 +30</p></div>
-      <div class="coins-bar"><span><img decoding="async" class="ic-coin" src="assets/icons/coin.png" alt="金幣"> 金幣</span><span id="shopCoins">0</span></div>
+  <div class="panel shop-panel">
+    <div class="shop-topbar">
+      <div class="shop-currency"><img decoding="async" class="ic-coin" src="assets/icons/coin.png" alt="金幣"><span id="shopCoins">0</span></div>
+      <div class="shop-currency crystal"><span aria-hidden="true">❄</span><span id="shopCrystals">0</span></div>
+      <div class="shop-title">夜校商店</div>
     </div>
-    <div class="sec-t">角色皮膚（真模型預覽）</div>
-    <div class="shop-grid" id="skinGrid"></div>
-    <div class="sec-t">電筒光色</div>
-    <div class="shop-grid" id="torchGrid"></div>
-    <div class="sec-t">Emote 動作（買咗入動作輪，撳「動作」掣或者 B 開）</div>
-    <div class="shop-grid" id="emoteGrid"></div>
-    <button class="btn btn-ghost" id="btnShopBack">返主選單</button>
+    <p class="sub shop-sub">金幣：贏一局 +100 · 鎖匙 +20 · 捉到人 +30　|　水晶：逃生 +10 · 每日任務 +5（全部遊戲貨幣，唔使真錢）</p>
+    <div class="shop-tabs" role="tablist">
+      <button type="button" class="shop-tab on" data-shop-tab="home">🏠 Home</button>
+      <button type="button" class="shop-tab" data-shop-tab="bundles">🎁 Bundles</button>
+      <button type="button" class="shop-tab" data-shop-tab="skins">👕 Skins</button>
+      <button type="button" class="shop-tab" data-shop-tab="daily">🛒 Daily</button>
+      <button type="button" class="shop-tab" data-shop-tab="keys">🔑 Keys</button>
+      <button type="button" class="shop-tab" data-shop-tab="more">✨ More</button>
+      <button type="button" class="shop-tab shop-close" id="btnShopBack" aria-label="閂商店">✕</button>
+    </div>
+    <div class="shop-page" data-shop-page="home"><div id="shopHome"></div></div>
+    <div class="shop-page hidden" data-shop-page="bundles"><div id="shopBundles"></div></div>
+    <div class="shop-page hidden" data-shop-page="skins">
+      <div class="sec-t">角色皮膚（真模型預覽，裝備真係變色）</div>
+      <div class="shop-grid" id="skinGrid"></div>
+      <div class="sec-t">電筒光色</div>
+      <div class="shop-grid" id="torchGrid"></div>
+    </div>
+    <div class="shop-page hidden" data-shop-page="daily">
+      <div id="shopDailyHead"></div>
+      <div class="sec-t">Emote 動作（買咗入動作輪，撳「動作」掣或者 B 開）</div>
+      <div class="shop-grid" id="emoteGrid"></div>
+    </div>
+    <div class="shop-page hidden" data-shop-page="keys"><div id="shopKeys"></div></div>
+    <div class="shop-page hidden" data-shop-page="more"><div id="shopMore"></div></div>
   </div>
 </div>
 
@@ -793,7 +844,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 <div class="screen hidden" id="lobbyScr">
   <div class="panel">
     <h2 style="text-align:center">Piggy 大堂 · <span id="lobbyCount">1 / 12</span></h2>
-    <p class="sub" style="text-align:center">將房間號俾朋友，最多 12 人一齊玩。撳「準備」話俾房主知你 ready。<br>開局隨機抽 boss（1-4 人 1 個 boss，5 人或以上 2 個 boss：校長+修女），其餘人合作解鎖逃生門；限時 10 分鐘。</p>
+    <p class="sub" style="text-align:center">將房間號俾朋友，最多 12 人一齊玩。撳「準備」話俾房主知你 ready。<br>開局隨機抽 boss（總人數 5 人或以下 1 個 boss 小丑校長，6 人或以上 2 個 boss：小丑校長+修女），其餘人合作解鎖逃生門；限時 10 分鐘。</p>
     <div class="roomcode" id="lobbyCode">----</div>
     <ul class="plist" id="lobbyList"></ul>
     <div class="divider">邀 請 在 線 玩 家</div>
@@ -881,15 +932,31 @@ const SKINS=[
  {id:"clown",name:"小丑",price:300,model:"char-clown",body:0xd43a3a,head:0xf6f0e6,legs:0xf2c230,css:"#d43a3a",nose:true},
  {id:"ghost",name:"幽靈",price:500,model:"ghost",body:0xdfe8ee,head:0xe8f2f6,legs:0xc9d6de,css:"#dfe8ee",ghostly:true},
  {id:"robot",name:"機械人",price:800,model:"char-robot",body:0x8d99a6,head:0xb8c4cf,legs:0x59636e,css:"#8d99a6",antenna:true},
- {id:"king",name:"夜校之王",price:1500,model:"char-king",body:0x3a2158,head:0xf2c79b,legs:0x191224,css:"#3a2158",crown:true}
+ {id:"king",name:"夜校之王",price:1500,model:"char-king",body:0x3a2158,head:0xf2c79b,legs:0x191224,css:"#3a2158",crown:true},
+ {id:"sport",name:"運動員",price:120,model:"char-student",body:0x1e9e57,head:0xf2c79b,legs:0xffffff,css:"#1e9e57"},
+ {id:"pink",name:"粉紅校服",price:180,model:"char-student",body:0xff7fb2,head:0xffd9c2,legs:0x7a2b4d,css:"#ff7fb2"},
+ {id:"ninja",name:"夜行忍者",price:350,model:"char-student",body:0x14161c,head:0x2a2e38,legs:0x0c0e12,css:"#14161c"},
+ {id:"vampire",name:"吸血鬼學生",price:450,model:"char-student",body:0x5c0f16,head:0xf3e6da,legs:0x1a1a22,css:"#5c0f16"},
+ {id:"zombie",name:"喪屍學生",price:550,model:"char-student",body:0x4a6b3a,head:0xa8c686,legs:0x333a2e,css:"#4a6b3a"},
+ {id:"skeleton",name:"骷髏學生",price:650,model:"char-student",body:0xe8e4d8,head:0xf4f0e4,legs:0x222222,css:"#e8e4d8"},
+ {id:"gold",name:"金身學生",price:40,cur:"crystal",model:"char-king",body:0xffc93c,head:0xffe08a,legs:0xb8860b,css:"#ffc93c",crown:true},
+ {id:"joker-skin",name:"小丑校長學生版",price:60,cur:"crystal",model:"char-clown",body:0x1d2c52,head:0xf6f0e6,legs:0x5c0f16,css:"#1d2c52",nose:true},
+ {id:"nun-skin",name:"修女學生版",price:60,cur:"crystal",model:"char-student",body:0x191920,head:0xf3e6da,legs:0x101014,css:"#191920"},
+ {id:"rainbow",name:"彩虹夜校",price:90,cur:"crystal",model:"char-clown",body:0xff5d8f,head:0xffe6a8,legs:0x3a86ff,css:"#ff5d8f",nose:true}
 ];
 const TORCHES=[
  {id:"white",name:"白光",price:0,color:0xfff2d8,css:"#fff2d8"},
  {id:"green",name:"鬼火綠",price:200,color:0x5dff9d,css:"#5dff9d"},
  {id:"red",name:"血紅",price:400,color:0xff3b30,css:"#ff3b30"},
- {id:"purple",name:"紫魅",price:700,color:0xc05dff,css:"#c05dff"}
+ {id:"purple",name:"紫魅",price:700,color:0xc05dff,css:"#c05dff"},
+ {id:"blue",name:"冰藍",price:150,color:0x54b6ff,css:"#54b6ff"},
+ {id:"orange",name:"南瓜橙",price:250,color:0xff8c1a,css:"#ff8c1a"},
+ {id:"pink",name:"櫻花粉",price:350,color:0xff7fb2,css:"#ff7fb2"},
+ {id:"cyan",name:"幽靈青",price:500,color:0x2affd5,css:"#2affd5"},
+ {id:"gold",name:"聖光金",price:25,cur:"crystal",color:0xffd76a,css:"#ffd76a"},
+ {id:"rainbow",name:"彩虹光",price:50,cur:"crystal",color:0xff5d8f,css:"#ff5d8f"}
 ];
-const SAVE_DEFAULTS={coins:0,skins:["student"],torches:["white"],emotes:["wave"],skin:"student",torch:"white",name:"",tutDone:false,playedOnce:false,bots:true,quality:"auto",sound:true,daily:{date:"",solo:0,escape:0,keys:0,claimed:{}}};
+const SAVE_DEFAULTS={coins:0,crystals:0,decor:[],decorEq:{},bundles:[],pass:{owned:false,claimed:[]},dailyShop:{date:"",bought:[]},skins:["student"],torches:["white"],emotes:["wave"],skin:"student",torch:"white",name:"",tutDone:false,playedOnce:false,bots:true,quality:"auto",sound:true,daily:{date:"",solo:0,escape:0,keys:0,claimed:{}}};
 let save=JSON.parse(JSON.stringify(SAVE_DEFAULTS));
 let currentAccount=null; // {key,username} — 登入後先有，唔登入入唔到主頁
 function normSaveEmotes(sv){ /* v25 emote：舊存檔冇 emotes 就俾 starter wave，唔整爛舊存檔 */
@@ -905,7 +972,7 @@ let cloudSaveTimer=null;
 function cloudSaveNow(){
   if(!currentAccount||!currentAccount.uid||typeof db==="undefined"||!db)return;
   try{db.ref("users/"+currentAccount.uid).set({
-    name:save.name||"",coins:save.coins||0,skins:save.skins||["student"],
+    name:save.name||"",coins:save.coins||0,crystals:save.crystals||0,decor:save.decor||[],decorEq:save.decorEq||{},bundles:save.bundles||[],pass:save.pass||{owned:false,claimed:[]},dailyShop:save.dailyShop||{date:"",bought:[]},skins:save.skins||["student"],
     torches:save.torches||["white"],emotes:(save.emotes&&save.emotes.length)?save.emotes:["wave"],skin:save.skin||"student",torch:save.torch||"white",
     tutDone:!!save.tutDone,playedOnce:!!save.playedOnce,quality:save.quality||"auto",sound:save.sound!==false,daily:save.daily||{date:"",solo:0,escape:0,keys:0,claimed:{}},updatedAt:Date.now()
   }).catch(()=>{});}catch(e){}
@@ -3786,7 +3853,7 @@ function endGame(won,title,desc,emoji){
   $("interactPrompt").classList.add("hidden");$("detectWrap").style.opacity=0;
   if(statueAvatar)statueAvatar.group.visible=false;
   save.playedOnce=true;persist();$("tutHint").classList.add("hidden");
-  if(won){addCoins(100);G.earned+=100;sWin();if(window.__nsTrackTask)try{window.__nsTrackTask("escape",1);}catch(e){}}
+  if(won){addCoins(100);if(window.__nsAddCrystals)window.__nsAddCrystals(10);G.earned+=100;sWin();if(window.__nsTrackTask)try{window.__nsTrackTask("escape",1);}catch(e){}}
   const thumb=(G.role==="ghost"||!won?(thumbs.principal||thumbs.ghost):thumbs[skinOf(save.skin).model])||thumbs.principal||thumbs.ghost;
   if(thumb)$("endImg").src=thumb;
   $("endTitle").textContent=title;$("endDesc").textContent=desc;
@@ -5441,8 +5508,8 @@ async function hostStart(){
     toast("仲有 "+notReady.length+" 人未準備。再撳一次開始就強制開局。");
     return;
   }
-  /* v15 boss 人數：1-4 人 1 個 boss，5 人或以上 2 個 boss */
-  const bossCount=ids.length>=5?2:1;
+  /* v29 boss 人數（Ali 最新）：總玩家（包括 boss）5 人或以下 1 個 boss，6 人或以上先 2 個 */
+  const bossCount=ids.length>=6?2:1;
   const shuffled=ids.slice().sort(()=>Math.random()-.5);
   let ghostIds=shuffled.slice(0,bossCount);
   try{ /* v26 admin 指定 boss（大堂指定，開局生效） */
@@ -5453,7 +5520,7 @@ async function hostStart(){
   }catch(e){}
   const bossKinds={};
   if(bossCount===2){bossKinds[ghostIds[0]]="principal";bossKinds[ghostIds[1]]="nun";}
-  else bossKinds[ghostIds[0]]=(players[ghostIds[0]]&&players[ghostIds[0]].bossPref)==="nun"?"nun":"principal";
+  else bossKinds[ghostIds[0]]="principal"; /* v29：1 boss 一定係小丑校長 */
   randomizeQuestItems();
   const updates={};
   ids.forEach(id=>{
@@ -5794,7 +5861,7 @@ function renderTasks(){
     b.textContent=claimed?"已領取 ✓":done?"領取 +"+t.reward+" 金幣":"未完成";
     b.disabled=!done||claimed;
     b.onclick=()=>{const dd=daily();if(dd.claimed[t.id]||(dd[t.id]||0)<t.goal)return;
-      dd.claimed[t.id]=true;addCoins(t.reward);persist();renderTasks();
+      dd.claimed[t.id]=true;addCoins(t.reward);if(window.__nsAddCrystals)window.__nsAddCrystals(5);persist();renderTasks();
       toast("每日任務完成：+"+t.reward+" 金幣！");try{sPickup();}catch(e){}};
     row.appendChild(b);list.appendChild(row);
   });
@@ -7006,7 +7073,7 @@ function nunTargets(){
 let aiPrincipal=null;
 function updateAiPrincipal(dt){if(G.adminBossFreeze){if(aiPrincipal)aiPrincipal.av.group.visible=true;return;}if(G.adminBossOff){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}if(G.bossReadyT>0){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}
   // 1 boss 玩家揀修女時，校長由 AI 控制（host 模擬+同步；單人校長本身已係 AI）
-  const need=G.playing&&G.mode==="mp"&&G.bossKind==="nun"&&Object.keys(window.__v15BossKinds||{}).length===1;
+  const need=G.playing&&G.mode==="mp"&&G.bossKind==="nun"&&Object.keys(window.__v15BossKinds||{}).length>=2&&!Object.values(window.__v15BossKinds||{}).includes("principal"); /* v29：AI 校長淨係 2 boss 局補位，唔會令 1 boss 局變 2 隻 */
   if(!need){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}
   if(!aiPrincipal){aiPrincipal={av:makeAvatar("ghost",true,"小丑校長（AI）"),x:44,z:0,yaw:0,atkCd:0,syncT:0,repath:0,path:null,pathI:0};}
   if(!G.isHost){aiPrincipal.av.group.visible=true;return;}
@@ -7045,6 +7112,11 @@ function updateNun(dt){
   updateAiPrincipal(dt);
   const playerIsNun=G.mode==="mp"&&(G.bossKind==="nun"||Object.values(remotes).some(r=>r.bossKind==="nun"));
   if(playerIsNun){nun.active=false;nun.group.visible=false;return;}
+  /* v29 boss 規則：總玩家 5 人或以下淨係 1 個 boss（小丑校長），6+ 先有修女；
+     單人 AI 隊友唔計真人，所以單人 AI 修女唔出。AI 修女淨係 2 boss 局冇玩家修女嗰陣補位。 */
+  const totalPlayers=G.mode==="mp"?Object.keys(remotes).length+1:1;
+  const bossTotal=G.mode==="mp"?Math.max(Object.keys(window.__v15BossKinds||{}).length,totalPlayers>=6?2:1):1;
+  if(bossTotal<2){nun.active=false;nun.group.visible=false;return;}
   const shouldRun=G.playing&&(G.mode==="solo"||(G.mode==="mp"&&G.isHost));
   nun.group.visible=G.playing;
   if(G.mode==="mp"&&!G.isHost){ // client 只 render host 同步位置
@@ -7390,11 +7462,17 @@ const EMOTES=[
  {id:"laugh",zh:"大笑", en:"Laugh",          price:250, icon:"😂", dur:2.6},
  {id:"cheer",zh:"歡呼", en:"Cheer",          price:300, icon:"🙌", dur:2.6},
  {id:"dance",zh:"跳舞", en:"Dance",          price:400, icon:"🕺", dur:4.0},
- {id:"spin", zh:"轉圈", en:"Spin",           price:500, icon:"🌀", dur:2.8}
+ {id:"spin", zh:"轉圈", en:"Spin",           price:500, icon:"🌀", dur:2.8},
+ {id:"kneel",zh:"跪低", en:"Kneel",          price:180, icon:"🧎", dur:2.6},
+ {id:"horsey",zh:"騎馬",en:"Horsey",         price:220, icon:"🐴", dur:3.0},
+ {id:"hero", zh:"英雄", en:"Superhero",      price:280, icon:"🦸", dur:2.8},
+ {id:"scared",zh:"驚到震",en:"Scared",      price:320, icon:"😱", dur:2.8},
+ {id:"sleepy",zh:"瞌眼瞓",en:"Sleepy",      price:380, icon:"😴", dur:3.2},
+ {id:"robot-dance",zh:"機械舞",en:"Robot Dance",price:600,icon:"🤖",dur:4.0}
 ];
 const emoteOf=id=>EMOTES.find(e=>e.id===id)||null;
 function ownedEmotes(){try{normSaveEmotes(save);}catch(e){}return save.emotes||["wave"];}
-window.__nsEmoteIds=EMOTES.map(e=>e.id);
+window.__nsEmoteIds=EMOTES.map(e=>e.id);window.__nsEmoteDefs=EMOTES;
 
 let selfState=null;      // {id,at,dur,av,context:"lobby"|"game"}
 let selfAv=null,selfAvSkin=null;
@@ -7445,6 +7523,12 @@ function poseFor(id,t,dur){
     P.twist=.48*S(t*3.1);P.tilt=.2*S(t*6.2);P.headTilt=.28*S(t*3.1);
     P.bounce=.1*Math.abs(S(t*6.2));
     P.legLf=.5*Math.max(0,S(t*6.2));P.legRf=.5*Math.max(0,-S(t*6.2));}
+  else if(id==="kneel"){const k=smooth(Math.min(u/.3,(1-u)/.3,1));P.bend=.55*k;P.headFwd=.5*k;P.armLf=.4*k;P.armRf=.4*k;P.bounce=-.28*k;}
+  else if(id==="horsey"){P.bounce=.16*Math.abs(S(t*7));P.armLf=1.1;P.armRf=1.1;P.legLf=.6*S(t*7);P.legRf=.6*S(t*7+Math.PI);P.bend=.18;}
+  else if(id==="hero"){P.armRs=2.95;P.armLs=.25;P.headBack=.3;P.bend=-.12;P.bounce=.06*S(t*3);}
+  else if(id==="scared"){P.armLf=1.5;P.armRf=1.5;P.armLs=-.6;P.armRs=-.6;P.tilt=.09*S(t*30);P.headBack=.35;P.bounce=.05*Math.abs(S(t*15));}
+  else if(id==="sleepy"){P.headTilt=.42*S(t*1.8);P.headFwd=.32;P.bend=.2;P.armLs=.18;P.armRs=.18;P.tilt=.08*S(t*1.8);}
+  else if(id==="robot-dance"){const q=Math.floor(t*4)/4;P.armLs=1.6+.9*S(q*6.2);P.armRs=1.6+.9*S(q*6.2+Math.PI);P.twist=.4*S(q*3.1);P.headTilt=.3*S(q*6.2);P.bounce=.05*Math.abs(S(t*6.2));}
   else if(id==="spin"){const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
     P.spin=e*Math.PI*4;P.armLs=1.5;P.armRs=1.5;P.headBack=.16;
     P.bounce=.07*Math.abs(S(u*Math.PI*4));}
@@ -8073,7 +8157,8 @@ var actions={
   "unlock":function(){
     save.skins=SKINS.map(function(s){return s.id;});
     save.torches=TORCHES.map(function(t){return t.id;});
-    save.emotes=["wave","brush","shiver","bow","laugh","cheer","dance","spin"]; /* v25 */
+    save.emotes=(window.__nsEmoteIds||["wave"]).slice(); /* v29 全部 emote */
+    if(window.__nsAdminUnlockShop)window.__nsAdminUnlockShop();
     persist();refreshCoins();
     try{renderShop();}catch(e){}
     try{applySaveToUI();}catch(e){}
@@ -8144,6 +8229,364 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else bind();
 window.__nsAdmin={isAdmin:isAdmin,isAdminUid:isAdminUid,ADMIN_UID:ADMIN_UID,refresh:refreshAdminBtn,
   refreshPlayers:refreshPlayerList,checkBan:checkBan};
+})();
+</script>
+<script>
+/* ================= v29 商店大改（Rivals-style，夜校主題） =================
+   貨幣：金幣 + 水晶（逃生/每日任務賺），全部遊戲貨幣唔使真錢。
+   分頁 Home/Bundles/Skins/Daily/Keys/More；稀有度綠/藍/紅/金。 */
+(function(){
+"use strict";
+function normShopSave(){
+  if(typeof save.crystals!=="number"||isNaN(save.crystals))save.crystals=0;
+  if(!Array.isArray(save.decor))save.decor=[];
+  if(!save.decorEq||typeof save.decorEq!=="object")save.decorEq={};
+  if(!Array.isArray(save.bundles))save.bundles=[];
+  if(!save.pass||typeof save.pass!=="object")save.pass={owned:false,claimed:[]};
+  if(!Array.isArray(save.pass.claimed))save.pass.claimed=[];
+  if(!save.dailyShop||typeof save.dailyShop!=="object")save.dailyShop={date:"",bought:[]};
+  if(!Array.isArray(save.dailyShop.bought))save.dailyShop.bought=[];
+}
+window.__nsAddCrystals=function(n){normShopSave();save.crystals+=n;persist();refreshCoins();};
+var _refreshCoins=refreshCoins;
+refreshCoins=function(){normShopSave();_refreshCoins();
+  var c=document.getElementById("shopCrystals");if(c)c.textContent=save.crystals;
+  var m=document.getElementById("menuCrystals");if(m)m.textContent=save.crystals;};
+function pay(cur,price){
+  normShopSave();
+  if(cur==="crystal"){if(save.crystals<price){toast("水晶唔夠！逃生 +10，每日任務 +5，或者去 Keys 頁用金幣換。");tone(200,.2,"square",.12);return false;}
+    save.crystals-=price;}
+  else{if(save.coins<price){toast("金幣唔夠！贏一局 +100，拎鎖匙 +20，捉到人 +30。");tone(200,.2,"square",.12);return false;}
+    save.coins-=price;}
+  return true;
+}
+function pricePill(cur,price){
+  return '<span class="price-pill'+(cur==="crystal"?" crystal":"")+'">'+(cur==="crystal"?"❄":'<img class="coin-ic-img" src="assets/icons/coin.png" alt="">')+" "+price+"</span>";
+}
+function rarity(price,cur){if(cur==="crystal")return price>=60?"rar-red":price>=30?"rar-blue":"rar-green";
+  return price>=900?"rar-red":price>=350?"rar-blue":"rar-green";}
+function card(o){
+  var d=document.createElement("div");
+  d.className="shop-item "+(o.rar||"rar-green")+(o.equipped?" equipped":"")+(o.owned?"":" locked");
+  d.innerHTML=(o.limited?'<div class="limited-tag">LIMITED</div>':"")
+    +(o.value?'<div class="value-tag">'+o.value+"</div>":"")
+    +'<div class="pv"'+(o.pvBg?' style="background:'+o.pvBg+'"':"")+">"+o.pv+"</div>"
+    +'<div class="nm">'+o.name+"</div>"
+    +(o.desc?'<div class="desc">'+o.desc+"</div>":"")
+    +(o.owned?'<div class="owned-check">✓</div><div class="pr" style="color:#fff">已擁有</div>':"<div>"+pricePill(o.cur,o.price)+"</div>");
+  var b=document.createElement("button");
+  b.textContent=o.btn||(o.equipped?"使用中 ✓":o.owned?"裝備":"買");
+  b.className=o.equipped?"on":o.owned?"":"buy";
+  b.onclick=function(){audio();o.onClick&&o.onClick();};
+  d.appendChild(b);return d;
+}
+function grant(kind,id){
+  var arr=kind==="skin"?save.skins:kind==="torch"?save.torches:kind==="emote"?save.emotes:save.decor;
+  if(!arr.includes(id))arr.push(id);
+}
+function buyItem(kind,item,equip){
+  normShopSave();
+  var owned=(kind==="skin"?save.skins:kind==="torch"?save.torches:kind==="emote"?save.emotes:save.decor).includes(item.id);
+  if(!owned){if(!pay(item.cur,item.price))return;grant(kind,item.id);
+    toast("解鎖咗「"+item.name+"」！");sPickup();}
+  if(equip)equip();
+  persist();renderShop();refreshCoins();
+}
+/* ---------- 裝飾 More ---------- */
+var DECOR=[
+ {id:"frame-gold",kind:"frame",name:"金色名牌框",price:200,icon:"🖼️",css:"#ffd76a",desc:"大堂名牌金框"},
+ {id:"frame-blood",kind:"frame",name:"血紅名牌框",price:350,icon:"🩸",css:"#ff3b30",desc:"大堂名牌血框"},
+ {id:"frame-crystal",kind:"frame",name:"水晶名牌框",price:20,cur:"crystal",icon:"❄️",css:"#54e0ff",desc:"大堂名牌冰框"},
+ {id:"trail-ghost",kind:"trail",name:"幽靈足跡",price:300,icon:"👻",css:"#9fe8ff",desc:"腳下青色光圈"},
+ {id:"trail-fire",kind:"trail",name:"火焰足跡",price:500,icon:"🔥",css:"#ff8c1a",desc:"腳下橙色光圈"},
+ {id:"trail-rainbow",kind:"trail",name:"彩虹足跡",price:35,cur:"crystal",icon:"🌈",css:"#ff5d8f",desc:"腳下粉紅光圈"},
+ {id:"aura-nun",kind:"aura",name:"修女光環",price:600,icon:"🕯️",css:"#fff2d8",desc:"頭頂聖光圈"},
+ {id:"aura-joker",kind:"aura",name:"小丑光環",price:45,cur:"crystal",icon:"🤡",css:"#c05dff",desc:"頭頂紫色光圈"},
+ {id:"scare-red",kind:"scare",name:"血紅 Jumpscare",price:250,icon:"😱",css:"#ff3b30",desc:"被捉畫面血紅濾鏡"},
+ {id:"scare-green",kind:"scare",name:"鬼火 Jumpscare",price:400,icon:"💚",css:"#5dff9d",desc:"被捉畫面鬼火濾鏡"},
+ {id:"scare-purple",kind:"scare",name:"紫魅 Jumpscare",price:30,cur:"crystal",icon:"💜",css:"#c05dff",desc:"被捉畫面紫色濾鏡"}
+];
+window.__nsDecorIds=DECOR.map(function(d){return d.id;});
+function decorOf(id){return DECOR.find(function(d){return d.id===id;});}
+function applyDecor(){
+  normShopSave();
+  var frame=decorOf(save.decorEq.frame);
+  ["lobbyDisplayName","accountName"].forEach(function(id){
+    var el=document.getElementById(id);if(!el)return;
+    el.style.textShadow=frame?("0 0 10px "+frame.css+",0 0 22px "+frame.css):"";
+    el.style.color=frame?frame.css:"";
+  });
+}
+/* 足跡/光環：跟住玩家嘅光圈（遊戲 + 大堂） */
+var trailMesh=null,auraMesh=null;
+setInterval(function(){
+  try{
+    normShopSave();applyDecor();
+    var scare=decorOf(save.decorEq.scare),sc=document.getElementById("scare");
+    if(sc)sc.style.filter=(scare&&sc.classList.contains("show"))?("drop-shadow(0 0 60px "+scare.css+") saturate(1.6)"):"";
+    if(typeof THREE==="undefined"||typeof scene==="undefined"||!scene)return;
+    var trail=decorOf(save.decorEq.trail),aura=decorOf(save.decorEq.aura);
+    function ring(old,color,y,r){
+      if(!color){if(old)old.visible=false;return old;}
+      if(!old){old=new THREE.Mesh(new THREE.TorusGeometry(r,.045,8,40),
+        new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));
+        old.rotation.x=Math.PI/2;scene.add(old);}
+      old.material.color.set(color);old.visible=true;old.position.y=y;return old;
+    }
+    trailMesh=ring(trailMesh,trail&&trail.css,.06,.55);
+    auraMesh=ring(auraMesh,aura&&aura.css,2.55,.34);
+    var x=null,z=null;
+    if(typeof G!=="undefined"&&G.playing){x=G.x;z=G.z;}
+    else if(window.__nsLobbyPos){var lp=window.__nsLobbyPos();if(lp&&lp.inLobby){x=lp.x;z=lp.z;}}
+    [trailMesh,auraMesh].forEach(function(m){
+      if(!m||!m.visible)return;
+      if(x==null){m.visible=false;return;}
+      m.position.x=x;m.position.z=z;
+    });
+  }catch(e){}
+},160);
+/* ---------- Bundles ---------- */
+var BUNDLES=[
+ {id:"starter",name:"新生包",price:250,value:"x3 VALUE",icon:"🎒",desc:"運動員皮膚＋冰藍電筒＋跪低 Emote",
+  items:[["skin","sport"],["torch","blue"],["emote","kneel"]]},
+ {id:"horror",name:"恐怖夜包",price:800,value:"x4 VALUE",icon:"🌙",desc:"吸血鬼＋血紅電筒＋驚到震＋血紅名牌框",
+  items:[["skin","vampire"],["torch","red"],["emote","scared"],["decor","frame-blood"]]},
+ {id:"joker-pack",name:"小丑校長包",price:70,cur:"crystal",value:"x5 VALUE",icon:"🤡",desc:"小丑校長學生版＋紫魅電筒＋小丑光環",limited:true,
+  items:[["skin","joker-skin"],["torch","purple"],["decor","aura-joker"]]},
+ {id:"nun-pack",name:"修女包",price:70,cur:"crystal",value:"x5 VALUE",icon:"🕯️",desc:"修女學生版＋聖光金電筒＋修女光環",limited:true,
+  items:[["skin","nun-skin"],["torch","gold"],["decor","aura-nun"]]},
+ {id:"party",name:"派對包",price:900,value:"x4 VALUE",icon:"🎉",desc:"粉紅校服＋櫻花粉電筒＋跳舞＋歡呼",
+  items:[["skin","pink"],["torch","pink"],["emote","dance"],["emote","cheer"]]},
+ {id:"king-pack",name:"夜校之王包",price:1800,value:"x3 VALUE",icon:"👑",desc:"夜校之王＋金色名牌框＋英雄 Emote",
+  items:[["skin","king"],["decor","frame-gold"],["emote","hero"]]}
+];
+window.__nsBundleIds=BUNDLES.map(function(b){return b.id;});
+/* ---------- Season Pass ---------- */
+var PASS_PRICE=800;
+var PASS_REWARDS=[
+ {name:"+300 金幣",icon:"🪙",give:function(){save.coins+=300;}},
+ {name:"冰藍電筒",icon:"🔦",give:function(){grant("torch","blue");}},
+ {name:"+20 水晶",icon:"❄️",give:function(){save.crystals+=20;}},
+ {name:"騎馬 Emote",icon:"🐴",give:function(){grant("emote","horsey");}},
+ {name:"幽靈足跡",icon:"👻",give:function(){grant("decor","trail-ghost");}},
+ {name:"喪屍學生",icon:"🧟",give:function(){grant("skin","zombie");}},
+ {name:"+50 水晶",icon:"❄️",give:function(){save.crystals+=50;}},
+ {name:"金身學生",icon:"👑",give:function(){grant("skin","gold");}}
+];
+/* ---------- 寶箱 ---------- */
+function openChest(cur,price){
+  if(!pay(cur,price))return;
+  var pool=[
+    function(){save.coins+=200;return "+200 金幣";},
+    function(){save.coins+=500;return "+500 金幣";},
+    function(){save.crystals+=15;return "+15 水晶";},
+    function(){grant("emote","sleepy");return "瞌眼瞓 Emote";},
+    function(){grant("torch","orange");return "南瓜橙電筒";},
+    function(){grant("decor","trail-fire");return "火焰足跡";},
+    function(){grant("skin","skeleton");return "骷髏學生皮膚";}
+  ];
+  var msg=pool[Math.floor(Math.random()*pool.length)]();
+  persist();renderShop();refreshCoins();sPickup();
+  toast("🎁 開箱得到："+msg+"！",4200);
+}
+/* ---------- Daily 輪換 ---------- */
+function dailyItems(){
+  var today=new Date(),seed=today.getFullYear()*372+(today.getMonth()+1)*31+today.getDate();
+  function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
+  var pool=[];
+  SKINS.filter(function(s){return s.price>0;}).forEach(function(s){pool.push({kind:"skin",item:s});});
+  TORCHES.filter(function(t){return t.price>0;}).forEach(function(t){pool.push({kind:"torch",item:t});});
+  DECOR.forEach(function(d){pool.push({kind:"decor",item:d});});
+  var out=[],copy=pool.slice();
+  while(out.length<6&&copy.length){out.push(copy.splice(Math.floor(rnd()*copy.length),1)[0]);}
+  return out;
+}
+function msToMidnight(){var n=new Date(),m=new Date(n);m.setHours(24,0,0,0);return m-n;}
+/* ---------- render ---------- */
+var shopTab="home";
+document.querySelectorAll("[data-shop-tab]").forEach(function(b){
+  b.onclick=function(){audio();shopTab=b.getAttribute("data-shop-tab");renderShop();};
+});
+function skinCard(sk,discount){
+  var owned=save.skins.includes(sk.id),eq=save.skin===sk.id;
+  var price=discount?Math.ceil(sk.price*.7):sk.price;
+  var thumb=(typeof thumbs!=="undefined")?thumbs[sk.model]:null;
+  return card({name:sk.name,rar:rarity(sk.price,sk.cur),cur:sk.cur,price:price,owned:owned,equipped:eq,
+    limited:!!sk.cur,pvBg:"radial-gradient(circle at 50% 82%,"+sk.css+"66,rgba(0,0,0,.3) 72%)",
+    pv:thumb?'<img alt="'+sk.name+'" src="'+thumb+'">':'<span style="font-size:52px;align-self:center">👕</span>',
+    onClick:function(){
+      var it=Object.assign({},sk,{price:price});
+      buyItem("skin",it,function(){save.skin=sk.id;});
+      try{refreshShowcase();updateMenuPreview();}catch(e){}
+      if(typeof G!=="undefined"&&G.mode==="mp")mpSyncSelf(true);
+    }});
+}
+function torchCard(t,discount){
+  var owned=save.torches.includes(t.id),eq=save.torch===t.id;
+  var price=discount?Math.ceil(t.price*.7):t.price;
+  var thumb=(typeof thumbs!=="undefined")?thumbs["torch-"+t.id]:null;
+  return card({name:t.name+"電筒",rar:rarity(t.price,t.cur),cur:t.cur,price:price,owned:owned,equipped:eq,
+    limited:!!t.cur,pvBg:"radial-gradient(circle at 50% 80%,"+t.css+"66,rgba(0,0,0,.3) 72%)",
+    pv:thumb?'<img alt="'+t.name+'" src="'+thumb+'">':'<span style="font-size:52px;align-self:center;color:'+t.css+'">🔦</span>',
+    onClick:function(){
+      buyItem("torch",Object.assign({},t,{price:price}),function(){save.torch=t.id;});
+      try{flash.color.setHex(t.color);}catch(e){}
+    }});
+}
+function decorCard(d,discount){
+  var owned=save.decor.includes(d.id),eq=save.decorEq[d.kind]===d.id;
+  var price=discount?Math.ceil(d.price*.7):d.price;
+  return card({name:d.name,desc:d.desc,rar:rarity(d.price,d.cur),cur:d.cur,price:price,owned:owned,equipped:eq,
+    limited:!!d.cur,pvBg:"radial-gradient(circle at 50% 80%,"+d.css+"55,rgba(0,0,0,.3) 72%)",
+    pv:'<span style="font-size:56px;align-self:center">'+d.icon+"</span>",
+    btn:eq?"使用中 ✓":owned?"裝備":"買",
+    onClick:function(){
+      buyItem("decor",Object.assign({},d,{price:price}),function(){save.decorEq[d.kind]=d.id;applyDecor();});
+    }});
+}
+function bundleCard(b){
+  var owned=save.bundles.includes(b.id);
+  return card({name:b.name,desc:b.desc,rar:b.cur?"rar-red":"rar-blue",cur:b.cur,price:b.price,
+    owned:owned,limited:b.limited,value:b.value,
+    pv:'<span style="font-size:60px;align-self:center">'+b.icon+"</span>",
+    btn:owned?"已擁有 ✓":"買組合包",
+    onClick:function(){
+      if(owned)return;
+      if(!pay(b.cur,b.price))return;
+      b.items.forEach(function(it){grant(it[0],it[1]);});
+      save.bundles.push(b.id);persist();renderShop();refreshCoins();sPickup();
+      toast("🎁 買咗「"+b.name+"」，入面嘅嘢全部解鎖！",4200);
+    }});
+}
+renderShop=function(){
+  normShopSave();refreshCoins();
+  document.querySelectorAll("[data-shop-tab]").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-shop-tab")===shopTab);});
+  document.querySelectorAll("[data-shop-page]").forEach(function(pg){
+    pg.classList.toggle("hidden",pg.getAttribute("data-shop-page")!==shopTab);});
+  /* Home */
+  var home=document.getElementById("shopHome");home.innerHTML="";
+  var hero=document.createElement("div");hero.className="shop-hero";
+  hero.innerHTML='<div class="big">🎟️ Season Pass<br>夜校通行證</div>'
+    +'<div class="desc">一次過解鎖 8 級獎勵：金幣、水晶、電筒、Emote、足跡、喪屍同金身皮膚。'
+    +(save.pass.owned?"已擁有，去下面逐級領取！":"")+"</div>";
+  var hb=document.createElement("button");
+  hb.textContent=save.pass.owned?"已擁有 ✓":"🪙 "+PASS_PRICE+" 買 Pass";
+  hb.onclick=function(){audio();
+    if(save.pass.owned)return;
+    if(!pay(null,PASS_PRICE))return;
+    save.pass.owned=true;persist();renderShop();sPickup();toast("🎟️ Season Pass 解鎖！逐級領獎啦。");};
+  hero.appendChild(hb);home.appendChild(hero);
+  var track=document.createElement("div");track.className="pass-track";
+  PASS_REWARDS.forEach(function(r,i){
+    var claimed=save.pass.claimed.includes(i);
+    track.appendChild(card({name:"Lv"+(i+1)+" "+r.name,rar:i>=6?"rar-red":i>=3?"rar-blue":"rar-green",
+      price:0,owned:claimed,pv:'<span style="font-size:52px;align-self:center">'+r.icon+"</span>",
+      btn:claimed?"已領取 ✓":save.pass.owned?"領取":"買 Pass 先",
+      onClick:function(){
+        if(claimed)return;
+        if(!save.pass.owned){toast("買咗 Season Pass 先領到獎。");return;}
+        r.give();save.pass.claimed.push(i);persist();renderShop();refreshCoins();sPickup();
+        toast("🎟️ 領咗 Lv"+(i+1)+"："+r.name);
+      }}));
+  });
+  home.appendChild(track);
+  var sec=document.createElement("div");sec.className="sec-t";sec.textContent="精選寶箱同組合包";
+  home.appendChild(sec);
+  var grid=document.createElement("div");grid.className="shop-grid";
+  grid.appendChild(card({name:"夜校寶箱",desc:"隨機金幣／水晶／皮膚／Emote",rar:"rar-blue",price:150,
+    pv:'<span style="font-size:60px;align-self:center">🎁</span>',btn:"開箱",
+    onClick:function(){openChest(null,150);}}));
+  grid.appendChild(card({name:"水晶寶箱",desc:"隨機獎勵，稀有嘢機會高啲",rar:"rar-red",cur:"crystal",price:10,limited:true,
+    pv:'<span style="font-size:60px;align-self:center">🧰</span>',btn:"開箱",
+    onClick:function(){openChest("crystal",10);}}));
+  BUNDLES.slice(0,2).forEach(function(b){grid.appendChild(bundleCard(b));});
+  SKINS.filter(function(s){return s.cur;}).slice(0,2).forEach(function(s){grid.appendChild(skinCard(s));});
+  home.appendChild(grid);
+  /* Bundles */
+  var bb=document.getElementById("shopBundles");bb.innerHTML="";
+  var bg=document.createElement("div");bg.className="shop-grid";
+  BUNDLES.forEach(function(b){bg.appendChild(bundleCard(b));});
+  bb.appendChild(bg);
+  /* Skins */
+  var sg=document.getElementById("skinGrid");sg.innerHTML="";
+  SKINS.forEach(function(sk){sg.appendChild(skinCard(sk));});
+  var tg=document.getElementById("torchGrid");tg.innerHTML="";
+  TORCHES.forEach(function(t){tg.appendChild(torchCard(t));});
+  /* Daily */
+  var today=new Date(),ds=today.getFullYear()+"-"+(today.getMonth()+1)+"-"+today.getDate();
+  if(save.dailyShop.date!==ds){save.dailyShop={date:ds,bought:[]};}
+  var ms=msToMidnight(),hh=Math.floor(ms/3600000),mm=Math.floor(ms%3600000/60000);
+  document.getElementById("shopDailyHead").innerHTML=
+    '<div class="sec-t">今日精選（7 折，'+hh+" 小時 "+mm+' 分後刷新）</div>';
+  var dg=document.createElement("div");dg.className="shop-grid";
+  dailyItems().forEach(function(it){
+    dg.appendChild(it.kind==="skin"?skinCard(it.item,true)
+      :it.kind==="torch"?torchCard(it.item,true):decorCard(it.item,true));
+  });
+  var dh=document.getElementById("shopDailyHead");dh.appendChild(dg);
+  if(window.__nsRenderEmoteShop)window.__nsRenderEmoteShop();
+  /* Keys 貨幣互換 */
+  var kk=document.getElementById("shopKeys");kk.innerHTML="";
+  var ksec=document.createElement("div");ksec.className="sec-t";ksec.textContent="金幣換水晶（遊戲貨幣，唔使真錢）";
+  kk.appendChild(ksec);
+  var kg=document.createElement("div");kg.className="shop-grid";
+  [[10,200],[40,700],[90,1400],[250,3500]].forEach(function(pk){
+    kg.appendChild(card({name:"水晶包 +"+pk[0],desc:"即刻入帳",rar:pk[0]>=90?"rar-red":"rar-gold",
+      price:pk[1],pv:'<span style="font-size:60px;align-self:center">❄️</span>',btn:"換",
+      onClick:function(){if(!pay(null,pk[1]))return;save.crystals+=pk[0];
+        persist();renderShop();refreshCoins();sPickup();toast("❄ +"+pk[0]+" 水晶！");}}));
+  });
+  kk.appendChild(kg);
+  var ksec2=document.createElement("div");ksec2.className="sec-t";ksec2.textContent="水晶換金幣";
+  kk.appendChild(ksec2);
+  var kg2=document.createElement("div");kg2.className="shop-grid";
+  [[10,250],[40,1100],[90,2600]].forEach(function(pk){
+    kg2.appendChild(card({name:"金幣包 +"+pk[1],desc:"即刻入帳",rar:"rar-gold",cur:"crystal",price:pk[0],
+      pv:'<span style="font-size:60px;align-self:center">🪙</span>',btn:"換",
+      onClick:function(){if(!pay("crystal",pk[0]))return;save.coins+=pk[1];
+        persist();renderShop();refreshCoins();sPickup();toast("🪙 +"+pk[1]+" 金幣！");}}));
+  });
+  kk.appendChild(kg2);
+  /* More 裝飾 */
+  var mo=document.getElementById("shopMore");mo.innerHTML="";
+  [["frame","名牌框"],["trail","足跡"],["aura","光環"],["scare","Jumpscare 特效"]].forEach(function(gr){
+    var s2=document.createElement("div");s2.className="sec-t";s2.textContent=gr[1];mo.appendChild(s2);
+    var g2=document.createElement("div");g2.className="shop-grid";
+    DECOR.filter(function(d){return d.kind===gr[0];}).forEach(function(d){g2.appendChild(decorCard(d));});
+    mo.appendChild(g2);
+  });
+};
+/* Emote 商店卡跟新風格（覆寫 v25 render，買邏輯不變） */
+var _emoteShop=window.__nsRenderEmoteShop;
+window.__nsRenderEmoteShop=function(){
+  var grid=document.getElementById("emoteGrid");if(!grid)return;
+  grid.innerHTML="";
+  var owned=save.emotes||["wave"];
+  (window.__nsEmoteDefs||[]).forEach(function(def){
+    var has=owned.includes(def.id);
+    grid.appendChild(card({name:def.zh+" "+def.en,rar:rarity(def.price),price:def.price,owned:has,
+      pv:'<span style="font-size:56px;align-self:center">'+def.icon+"</span>",
+      btn:has?"已擁有 ✓":"解鎖",
+      onClick:function(){
+        if(has)return;
+        if(!pay(null,def.price))return;
+        save.emotes.push(def.id);persist();renderShop();sPickup();
+        toast("解鎖咗「"+def.zh+" "+def.en+"」！撳「動作」掣開 wheel 用啦。");
+      }}));
+  });
+  if(!window.__nsEmoteDefs&&_emoteShop)_emoteShop();
+};
+/* Admin 解鎖全部包新物品 */
+window.__nsAdminUnlockShop=function(){
+  normShopSave();
+  save.decor=DECOR.map(function(d){return d.id;});
+  save.bundles=BUNDLES.map(function(b){return b.id;});
+  save.pass.owned=true;
+  save.crystals+=500;
+  persist();renderShop();refreshCoins();
+};
+normShopSave();applyDecor();
 })();
 </script>
 </body>
