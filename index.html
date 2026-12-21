@@ -342,6 +342,11 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 /* overlays */
 .ns-overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-sizing:border-box;background:rgba(3,2,3,.78);backdrop-filter:blur(6px)}
 .ns-card{position:relative;width:min(760px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;background:linear-gradient(180deg,rgba(26,18,20,.97),rgba(10,7,9,.98));border:1px solid rgba(255,255,255,.12);border-top:3px solid var(--red);border-radius:20px;padding:24px;box-shadow:0 34px 90px rgba(0,0,0,.9);scrollbar-width:thin}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.admin-grid button{min-height:48px;border-radius:12px;border:1px solid rgba(255,215,106,.45);background:linear-gradient(180deg,rgba(60,44,20,.95),rgba(24,17,19,.95));color:#ffe9b0;font-weight:900;font-size:14px;padding:10px 8px;cursor:pointer}
+.admin-grid button.on{background:linear-gradient(180deg,#2eae62,#177245);color:#fff;border-color:#7dff9d}
+.admin-sec{color:#ffd76a;font-weight:900;letter-spacing:.15em;font-size:12px;margin:16px 0 4px}
+#btnAdmin{border-color:rgba(255,85,69,.7);color:#ffb3ab}
 .ns-close{position:absolute;top:12px;right:12px;width:46px;height:46px;border:0;border-radius:12px;background:linear-gradient(180deg,#ff5545,#c1272d);color:#fff;font-size:20px;font-weight:900;box-shadow:0 8px 20px rgba(193,39,45,.5);z-index:2}
 .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
 .mode-card{border:2px solid var(--line);border-radius:18px;padding:26px 20px;text-align:left;color:#fff;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;box-shadow:0 18px 44px rgba(0,0,0,.65)}
@@ -564,6 +569,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
         <button class="icon-btn" id="btnTasks" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/task.png" alt="任務">任務</button>
         <button class="icon-btn" id="btnShop" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/shop.png" alt="商店">商店</button>
         <button class="icon-btn" id="btnSettings" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/settings.png" alt="設定">設定</button>
+        <button class="icon-btn" id="btnAdmin" type="button" style="display:none"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/key.png" alt="Admin">Admin</button>
       </div>
     </div>
   </div>
@@ -639,8 +645,6 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
     <button class="ns-close" id="btnSettingsClose" type="button" aria-label="閂">✕</button>
     <div class="eyebrow">設 定</div>
     <h2><img loading="lazy" decoding="async" class="ic-sm" src="assets/icons/settings.png" alt="設定">設定</h2>
-    <label class="f" for="nameIn">你嘅名（遊戲入面顯示）</label>
-    <input type="text" id="nameIn" maxlength="12" placeholder="例如：阿明" autocomplete="off">
     <div class="set-row"><span class="lab">畫質</span>
       <span class="seg">
         <button type="button" id="btnQAuto">自動</button>
@@ -665,6 +669,44 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
       <div class="status" id="presenceHint" style="display:none"></div>
     </div>
     <p class="credits">3D 模型：Kenney（kenney.nl）CC0 模型包（Mini Characters / Building / Furniture / Graveyard / Nature / City Roads）<br>Sketchfab 原版模型（CC 授權）：「School Desk」by barism09（CC BY）、「Chinese High School Desk Chair」by renderedbyzhai、「Skeleton」by diegoluga、「Wheel Chair」by Mohamed_Zain、「Saloon Piano」by addddy（CC BY-NC）、「CCTV Camera」by Smoggybeard、「Medkit」by bumstrum、「Crowbar」by SuperiorOne、「H4n Pro Audio Recorder」by Lillya、「1980s Walky Talky」by sketchgod<br>小丑校長：玩家提供嘅 rigged 3D 模型（idle／walk／run／attack 動作）<br>新資產（Sketchfab，玩家下載）：「Door Classroom」by Mehdi Shahsavan、「Old Bookshelf」by Sanzid、「Chalkboard」by hellfa、「Old Office Window」by sudreyskr、「LOW POLY OLD LOCKER」by akhalas、「Classic wall/school Clock」by JaaLyy、「Dirty Public Toilet」by lucianofgatto、「Damaged Metal Cafeteria Tables」by RBG_illustrations、「PSX Low-poly Fire Extinguisher」by korkskrew2000（CC BY-SA）、「Vending Machine - PS1 Low Poly」by Wersaus33、「EXIT Arrow Sign - Rusted」by My Name Is This、「Low Poly Spooky Mannequin Man」by Duck、「Low Poly Theater Stage」by lain（Sketchfab Standard）、「Basketball Hoop」by Alec Huxley、「Building staircase low poly」by ahmagh2e、「Ceiling fluorescent lamps」by Metallerz（Sketchfab Standard）、「Dirty plaster wall with rusty door」by orphanrtg、「Fences &amp; Gates」by LordSamueliSolo、「Damaged Concrete Tiles」地板貼圖 by CATholic（以上除註明外均 CC BY）</p>
+  </div>
+</div>
+
+<!-- Admin panel（淨係 admin 帳戶見到） -->
+<div class="ns-overlay hidden" id="adminScr" role="dialog" aria-label="Admin Panel" style="z-index:90">
+  <div class="ns-card">
+    <button class="ns-close" id="btnAdminClose" type="button" aria-label="閂">✕</button>
+    <div class="eyebrow">A D M I N</div>
+    <h2>Admin Panel</h2>
+    <p class="sub">淨係 admin 帳戶用到。傳送／Boss／任務功能入咗遊戲先即刻生效，喺大堂撳會排隊入局自動做。</p>
+    <div class="admin-sec">獎勵</div>
+    <div class="admin-grid">
+      <button type="button" data-admin="coins">+1000 金幣</button>
+      <button type="button" data-admin="unlock">解鎖全部皮膚＋電筒色</button>
+    </div>
+    <div class="admin-sec">傳送</div>
+    <div class="admin-grid">
+      <button type="button" data-admin="tp-gate">校門口</button>
+      <button type="button" data-admin="tp-f1">地下走廊</button>
+      <button type="button" data-admin="tp-f2">二樓</button>
+      <button type="button" data-admin="tp-f3">三樓</button>
+      <button type="button" data-admin="tp-city">校門外城市</button>
+    </div>
+    <div class="admin-sec">Boss</div>
+    <div class="admin-grid">
+      <button type="button" data-admin="boss-summon">召喚 Boss 嚟身邊</button>
+      <button type="button" data-admin="boss-dismiss">趕走 Boss</button>
+    </div>
+    <div class="admin-sec">狀態</div>
+    <div class="admin-grid">
+      <button type="button" data-admin="god" id="btnAdminGod">無敵：關</button>
+      <button type="button" data-admin="speed" id="btnAdminSpeed">加速：關</button>
+    </div>
+    <div class="admin-sec">任務</div>
+    <div class="admin-grid">
+      <button type="button" data-admin="quest">完成當前任務一步</button>
+      <button type="button" data-admin="escape-key">拎逃生匙</button>
+    </div>
   </div>
 </div>
 
@@ -876,7 +918,6 @@ function validateAuth(id,pw,isSignup){
   return "";
 }
 function applySaveToUI(){
-  if(save.name)$("nameIn").value=save.name;
   $("accountName").textContent=currentAccount?currentAccount.username:"—";
   const _ldn=$("lobbyDisplayName");if(_ldn)_ldn.textContent=save.name||(currentAccount?currentAccount.username:"學生");
   refreshCoins();renderShop();updateMenuPreview();
@@ -3593,8 +3634,7 @@ function updateBots(dt){
 }
 function setupSolo(){
   audio();startAmbient();
-  G.mode="solo";G.role="student";G.name=($("nameIn").value.trim()||"學生");
-  save.name=G.name;persist();
+  G.mode="solo";G.role="student";G.name=save.name||(currentAccount?displayNameOf(currentAccount.username):"學生");
   resetWorld();
   G.x=-52.5;G.z=0;G.yaw=-Math.PI/2;G.pendingPlay=true;
   if(aiGhost)disposeAvatar(aiGhost.av);
@@ -3736,6 +3776,7 @@ function jumpscare(then){
   },2050);
 }
 function onCaught(){
+  if(G.adminGod)return; // v24 admin 無敵
   if(G.liftProtectT>0)return; // v21 lift 出口防 camp 保護
   if(!G.alive||G.ended||G.caughtFreeze)return;
   G.caughtFreeze=true;G.chasing=false;G.detection=1;
@@ -4392,6 +4433,7 @@ function ghostAttackLogic(dt){
 function updateSoloGhost(dt,now){
   const gh=aiGhost;
   if(!gh)return 999;
+  if(G.adminBossOff){gh.av.group.visible=false;return Math.hypot(G.x-gh.x,G.z-gh.z);} // v24 admin 趕走 boss
   gh.av.group.visible=G.playing&&G.bossReleased;
   if(G.bossReadyT>0)return Math.hypot(G.x-gh.x,G.z-gh.z);
   if(!G.playing||G.caughtFreeze)return Math.hypot(G.x-gh.x,G.z-gh.z);
@@ -4713,6 +4755,7 @@ function step(dt,now){
   if(running)G.stamina=Math.max(0,G.stamina-dt*26);else G.stamina=Math.min(100,G.stamina+dt*15);
   let speed=G.role==="ghost"?4.32:(running?5.3:(G.crouch?1.62:3.25));
   if(G.liftProtectT>0){G.liftProtectT-=dt;if(G.role==="student")speed*=1.35;}
+  if(G.adminSpeed)speed*=1.8; // v24 admin 加速
   if(!G.alive)speed=4.6;
   if(G.trapSlowT>0)speed*=.36;
   const prevX=G.x,prevZ=G.z;
@@ -5139,7 +5182,7 @@ function mpWin(winner){if(stateRef)stateRef.update({phase:"ended",winner:winner}
 
 async function joinRoom(create){
   audio();
-  G.name=($("nameIn").value.trim()||"學生");save.name=G.name;persist();
+  G.name=save.name||(currentAccount?displayNameOf(currentAccount.username):"學生");
   let code=$("roomIn").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
   if(!code){code=randomCode();$("roomIn").value=code;}
   toast("連接緊 Firebase…");
@@ -5586,7 +5629,6 @@ function init(){
   loadModels();
   bindLook(document.body);
   bindJoystick();
-  if(save.name)$("nameIn").value=save.name;
   $("roomIn").value=randomCode();
   refreshCoins();renderShop();updateMenuPreview();
   setFbStatus();
@@ -5872,11 +5914,6 @@ $id("btnSoundToggle").onclick=()=>{
   renderSettings();if(save.sound!==false){audio();tone(700,.08,"sine",.1);}
   toast("音效："+(save.sound===false?"關":"開"));
 };
-$id("nameIn").addEventListener("input",e=>{
-  save.name=e.target.value.trim();persist();
-  const d=$id("lobbyDisplayName");if(d)d.textContent=save.name||"學生";
-  if(presenceRef)presenceRef.update({name:myName(),ts:Date.now()}).catch(()=>{});
-});
 $id("btnInviteAccept").onclick=()=>resolveInvite(true);
 $id("btnInviteDecline").onclick=()=>resolveInvite(false);
 document.addEventListener("keydown",e=>{
@@ -6667,6 +6704,7 @@ function attachNun(){
 }
 /* ---------- 救援狀態機 ---------- */
 function downPlayer(source){
+  if(G.adminGod)return; // v24 admin 無敵
   if(G.dead||G.downed)return;
   G.downs=(G.downs||0)+1;
   if(G.carry)dropCarried(G.x,G.z);
@@ -6685,7 +6723,7 @@ function downPlayer(source){
   });
 }
 const _onCaught=onCaught;
-onCaught=function(){ if(G.role==="student"&&G.alive&&!G.ended&&!G.caughtFreeze){G.caughtFreeze=true;downPlayer("校長");} else _onCaught(); };
+onCaught=function(){ if(G.adminGod)return; if(G.role==="student"&&G.alive&&!G.ended&&!G.caughtFreeze){G.caughtFreeze=true;downPlayer("校長");} else _onCaught(); };
 function revivePlayer(by){
   if(!G.downed)return;G.downed=false;G.downT=0;G.stamina=70;G.battery=Math.max(G.battery,40);
   bigMsg("俾"+by+"救返！","#7dff9d",2000);toast("快走！再倒地就真死。");
@@ -6838,7 +6876,7 @@ function nunTargets(){
   return list;
 }
 let aiPrincipal=null;
-function updateAiPrincipal(dt){if(G.bossReadyT>0){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}
+function updateAiPrincipal(dt){if(G.adminBossOff){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}if(G.bossReadyT>0){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}
   // 1 boss 玩家揀修女時，校長由 AI 控制（host 模擬+同步；單人校長本身已係 AI）
   const need=G.playing&&G.mode==="mp"&&G.bossKind==="nun"&&Object.keys(window.__v15BossKinds||{}).length===1;
   if(!need){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}
@@ -6873,6 +6911,7 @@ function updateAiPrincipal(dt){if(G.bossReadyT>0){if(aiPrincipal)aiPrincipal.av.
 }
 function updateNun(dt){
   if(!nun)return;attachNun();
+  if(G.adminBossOff){nun.active=false;nun.group.visible=false;try{if(aiPrincipal)aiPrincipal.av.group.visible=false;}catch(e){}return;} // v24 admin 趕走 boss
   if(G.bossReadyT>0){nun.active=false;nun.group.visible=false;updateAiPrincipal(dt);return;}
   updateAiPrincipal(dt);
   const playerIsNun=G.mode==="mp"&&(G.bossKind==="nun"||Object.values(remotes).some(r=>r.bossKind==="nun"));
@@ -7172,6 +7211,150 @@ window.__v17={cull:cull,classify:classify,
     lightsOn:pointLights.filter(l=>l.visible).length,
     visibleChildren:scene?scene.children.filter(c=>c.visible).length:0,
     children:scene?scene.children.length:0})};
+})();
+</script>
+
+<script>
+/* ================= v24 Admin Panel（淨係 admin 帳戶） =================
+   判定：登入名係 admin，或者電郵 admin@ 開頭（大小寫不分）。
+   非 admin 唔顯示掣；每個功能執行前再驗證，唔淨係藏 UI。 */
+(function(){
+"use strict";
+var pendingTp=null,pendingSummon=false;
+function isAdmin(){
+  try{
+    if(!currentAccount||!currentAccount.username)return false;
+    var u=String(currentAccount.username).trim().toLowerCase();
+    return u==="admin"||u.indexOf("admin@")===0;
+  }catch(e){return false;}
+}
+function el(id){return document.getElementById(id);}
+function refreshAdminBtn(){
+  var b=el("btnAdmin");if(!b)return;
+  b.style.display=isAdmin()?"":"none";
+  if(!isAdmin()){var p=el("adminScr");if(p)p.classList.add("hidden");}
+  var g=el("btnAdminGod"),sp=el("btnAdminSpeed");
+  if(g){g.textContent="無敵："+(G.adminGod?"開":"關");g.classList.toggle("on",!!G.adminGod);}
+  if(sp){sp.textContent="加速："+(G.adminSpeed?"開":"關");sp.classList.toggle("on",!!G.adminSpeed);}
+}
+function guard(){
+  if(isAdmin())return true;
+  refreshAdminBtn();toast("Admin 功能淨係 admin 帳戶用到。");return false;
+}
+function teleport(x,z,label){
+  if(!guard())return;
+  if(G.playing&&!G.inReadyRoom){G.x=x;G.z=z;G.stairY=0;toast("Admin 傳送："+label);}
+  else{pendingTp={x:x,z:z,label:label};toast("Admin 傳送排隊：入局自動去"+label);}
+}
+function summonBoss(){
+  if(!guard())return;
+  G.adminBossOff=false;
+  if(!G.playing){pendingSummon=true;toast("Admin 召喚排隊：入局自動召喚 Boss");return;}
+  try{if(G.bossReadyT>0&&typeof releaseBoss==="function")releaseBoss();}catch(e){}
+  try{
+    if(aiGhost){aiGhost.x=G.x+5;aiGhost.z=G.z;aiGhost.active=true;aiGhost.state="chase";
+      aiGhost.path=[];aiGhost.repath=0;aiGhost.av.group.position.set(aiGhost.x,0,aiGhost.z);
+      aiGhost.av.group.visible=true;}
+  }catch(e){}
+  try{
+    if(nun){nun.x=G.x-5;nun.z=G.z;nun.tx=nun.x;nun.tz=nun.z;nun.active=true;nun.chasing=true;
+      nun.group.position.set(nun.x,.14,nun.z);nun.group.visible=true;}
+  }catch(e){}
+  toast("Admin：Boss 召喚到身邊！");
+}
+function dismissBoss(){
+  if(!guard())return;
+  G.adminBossOff=true;pendingSummon=false;
+  try{if(aiGhost){aiGhost.active=false;aiGhost.av.group.visible=false;}}catch(e){}
+  try{if(nun){nun.active=false;nun.group.visible=false;}}catch(e){}
+  try{if(aiPrincipal)aiPrincipal.av.group.visible=false;}catch(e){}
+  toast("Admin：Boss 趕走咗。");
+}
+function completeQuestStep(){
+  if(!guard())return;
+  if(!G.playing){toast("入咗遊戲先完成到任務。");return;}
+  try{
+    if(G.keys<5){G.keys=5;G.keysTaken=[true,true,true,true,true];toast("Admin：金鎖匙齊晒 5/5");}
+    else if(!G.gateOpen){G.fuseTaken=true;if(typeof openGate==="function")openGate();else G.gateOpen=true;toast("Admin：東翼閘開咗");}
+    else if(doors.filter(function(d){return d.lock;}).some(function(d){return d.locked;})){
+      doors.forEach(function(d){if(d.lock&&d.locked){d.locked=false;try{setDoor(d,true,{});}catch(e){}try{if(G.mode==="mp")mpSyncDoor(d);}catch(e){}}});
+      toast("Admin：彩色鎖門全部開晒");
+    }
+    else if(!G.quest.plank){G.quest.plank=true;toast("Admin：木板鋪好");}
+    else if(!G.quest.power){G.quest.power=true;toast("Admin：逃生門電源修好");}
+    else if(!G.quest.boards){G.quest.boards=true;toast("Admin：封板拆咗");}
+    else if(!G.quest.safe){G.quest.safe=true;toast("Admin：保險箱開咗，逃生匙出現");}
+    else{toast("Admin：任務差最後開校門大閘，拎逃生匙去開啦");return;}
+    try{applyQuestState(G.quest);}catch(e){}
+    try{syncQuest();}catch(e){}
+    try{updateHUD();}catch(e){}
+    try{updateQuestHUD();}catch(e){}
+  }catch(e){toast("Admin 任務完成失敗");}
+}
+function giveEscapeKey(){
+  if(!guard())return;
+  if(!G.playing){toast("入咗遊戲先拎到逃生匙。");return;}
+  try{
+    var ek=questItems.find(function(i){return i.kind==="escapeKey";});
+    if(!ek){toast("搵唔到逃生匙物件");return;}
+    if(G.carry===ek){toast("已經拎住逃生匙");return;}
+    pickupItem(ek);
+  }catch(e){toast("Admin 拎逃生匙失敗");}
+}
+var actions={
+  "coins":function(){addCoins(1000);toast("Admin：+1000 金幣（而家 "+save.coins+"）");},
+  "unlock":function(){
+    save.skins=SKINS.map(function(s){return s.id;});
+    save.torches=TORCHES.map(function(t){return t.id;});
+    persist();refreshCoins();
+    try{renderShop();}catch(e){}
+    try{applySaveToUI();}catch(e){}
+    toast("Admin：全部皮膚＋電筒色解鎖晒");
+  },
+  "tp-gate":function(){teleport(-52.5,0,"校門口");},
+  "tp-f1":function(){teleport(-2,0,"地下走廊");},
+  "tp-f2":function(){teleport(0,224,"二樓");},
+  "tp-f3":function(){teleport(0,324,"三樓");},
+  "tp-city":function(){teleport(-80,0,"校門外城市");},
+  "boss-summon":summonBoss,
+  "boss-dismiss":dismissBoss,
+  "god":function(){G.adminGod=!G.adminGod;refreshAdminBtn();toast("Admin 無敵："+(G.adminGod?"開":"關"));},
+  "speed":function(){G.adminSpeed=!G.adminSpeed;refreshAdminBtn();toast("Admin 加速："+(G.adminSpeed?"開":"關"));},
+  "quest":completeQuestStep,
+  "escape-key":giveEscapeKey
+};
+function bind(){
+  var b=el("btnAdmin"),p=el("adminScr"),c=el("btnAdminClose");
+  if(!b||!p)return;
+  b.onclick=function(){if(!guard())return;refreshAdminBtn();p.classList.remove("hidden");};
+  if(c)c.onclick=function(){p.classList.add("hidden");};
+  p.addEventListener("click",function(e){if(e.target===p)p.classList.add("hidden");});
+  Array.prototype.forEach.call(p.querySelectorAll("[data-admin]"),function(btn){
+    btn.onclick=function(){
+      if(!guard())return;
+      var fn=actions[btn.getAttribute("data-admin")];
+      if(fn)fn();
+      refreshAdminBtn();
+    };
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape")p.classList.add("hidden");
+  });
+  refreshAdminBtn();
+  setInterval(function(){
+    refreshAdminBtn();
+    if(pendingTp&&G.playing&&!G.inReadyRoom&&isAdmin()){
+      G.x=pendingTp.x;G.z=pendingTp.z;G.stairY=0;
+      toast("Admin 傳送："+pendingTp.label);pendingTp=null;
+    }
+    if(pendingSummon&&G.playing&&!G.inReadyRoom&&isAdmin()){
+      pendingSummon=false;summonBoss();
+    }
+  },700);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);
+else bind();
+window.__nsAdmin={isAdmin:isAdmin,refresh:refreshAdminBtn};
 })();
 </script>
 </body>
