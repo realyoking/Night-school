@@ -149,6 +149,13 @@ kbd{background:#241a12;border:1px solid rgba(217,164,65,.5);border-bottom-width:
 #vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(150,0,0,.72) 100%);opacity:0;transition:opacity .25s}
 #darkVignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 34%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.94) 100%);opacity:.92}
 #nightTint{position:absolute;inset:0;background:rgba(255,40,40,.06);mix-blend-mode:screen;opacity:0}
+/* v33 Boss 夜視鏡：綠色 vignette + scanline，唔遮 HUD/掣（喺 hud 底層，pointer-events none） */
+#nightVision{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(ellipse at center,rgba(46,255,120,.10) 0%,rgba(20,180,80,.16) 55%,rgba(2,40,16,.55) 100%)}
+#nightVision:after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 4px)}
+body.ghost-role #nightVision{opacity:1}
+#btnAttack.cd{filter:grayscale(.7) brightness(.55);transform:scale(.88)} /* v33 攻擊冷卻視覺 */
 #grain{position:fixed;inset:-60px;z-index:46;pointer-events:none;opacity:.075;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");animation:grainShift .42s steps(4) infinite}
 @keyframes grainShift{0%{transform:translate(0,0)}25%{transform:translate(-22px,14px)}50%{transform:translate(16px,-20px)}75%{transform:translate(-12px,-10px)}100%{transform:translate(20px,16px)}}
 #hideSlats{position:fixed;inset:0;z-index:14;pointer-events:none;opacity:0;transition:opacity .22s;background:repeating-linear-gradient(180deg,rgba(2,3,5,.94) 0 15px,rgba(2,3,5,.05) 15px 46px,rgba(2,3,5,.94) 46px 61px);box-shadow:inset 0 0 180px 70px #000}
@@ -443,7 +450,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
 <div id="hideSlats"></div>
 <div id="crawlOverlay">爬 緊 通 風 管 …</div>
 <div id="hud" class="hidden">
-  <div id="darkVignette"></div><div id="vignette"></div><div id="nightTint"></div><div id="cross"></div>
+  <div id="darkVignette"></div><div id="vignette"></div><div id="nightTint"></div><div id="nightVision"></div><div id="cross"></div>
   <div class="hud-top">
     <div class="hud-box" id="hudKeys"><img loading="lazy" decoding="async" class="ic-hud" src="assets/icons/key.png" alt="鎖匙"><span id="keySlots"><i></i><i></i><i></i><i></i><i></i></span><span id="keyCount">0/5</span></div>
     <div class="hud-box student" id="hudRole">學生 · 逃出去</div>
@@ -3265,13 +3272,15 @@ function bindLook(el){
   el.addEventListener("pointerdown",e=>{
     if(!G.playing||window.__nsWheelOpen)return; /* v25 wheel 開住唔轉鏡 */
     if(e.target.closest("button,input,select,.panel,#joy"))return; // 搖桿/按鈕嘅手指唔入鏡頭控制
-    lookPointerId=e.pointerId; // v30 新手指接管，唔俾舊 stuck id 霸住lastPX=e.clientX;lastPY=e.clientY;
+    lookPointerId=e.pointerId;lastPX=e.clientX;lastPY=e.clientY; // v33 修：v30 comment 吞咗 lastPX 賦值，鏡頭一撳跳 180 度
     lookDownAt=performance.now();lookDownX=e.clientX;lookDownY=e.clientY;
   });
   addEventListener("pointermove",e=>{
     if(e.pointerId!==lookPointerId||!G.playing)return; // 只跟轉鏡嗰隻手指
-    G.yaw-=(e.clientX-lastPX)*.0036;
-    G.pitch=Math.max(-1.25,Math.min(1.25,G.pitch-(e.clientY-lastPY)*.0028));
+    /* v33 保險：單格 dx/dy clamp，任何情況唔可以一格跳 180 度，拖動 smooth 跟手 */
+    const ldx=Math.max(-70,Math.min(70,e.clientX-lastPX)),ldy=Math.max(-70,Math.min(70,e.clientY-lastPY));
+    G.yaw-=ldx*.0036;
+    G.pitch=Math.max(-1.25,Math.min(1.25,G.pitch-ldy*.0028));
     if(G.hidden&&G.hideSpot){ // 櫃入面只可以喺百葉縫偷望
       let dy=G.yaw-G.hideSpot.faceYaw;
       while(dy>Math.PI)dy-=Math.PI*2;while(dy<-Math.PI)dy+=Math.PI*2;
@@ -3476,32 +3485,102 @@ function clawSlashFx(){
   const el=$("clawSlash");
   el.classList.remove("show");void el.offsetWidth;el.classList.add("show");
 }
+/* v33 攻擊判定：範圍 2.4 米、面向前方 70 度內先中，貼身 1.2 米任何方向都中 */
+function bossHitCheck(tx,tz){
+  const dx=tx-G.x,dz=tz-G.z,d=Math.hypot(dx,dz);
+  if(d>2.4)return 0;
+  if(d>1.2){
+    const f=forwardVec(),dot=(dx*f.x+dz*f.z)/(d||1);
+    if(dot<Math.cos(70*Math.PI/180))return 0; /* 背後/側後唔中 */
+  }
+  return hasLOS(G.x,G.z,tx,tz)?d:0;
+}
 function bossAttack(){
   if(!G.playing||G.role!=="ghost"||!G.alive||G.attackCd>0||G.caughtFreeze||G.inReadyRoom)return;
   ensureBossSelf();if(bossSelf)playAvatarAttack(bossSelf);
-  G.attackCd=1.45; // v28 nerf 玩家 boss 攻擊冷卻G.attackSwingT=.42;
+  G.attackCd=1.1;G.attackSwingT=.42; /* v33 冷卻 1.45→1.1；修 comment 吞 attackSwingT */
   clawSlashFx();
   noiseBurst(.22,.2,1800,null,"bandpass");sGiggle(0,.1);
   if(navigator.vibrate)navigator.vibrate(60);
+  /* v33 揮爪向前突進約 0.5 米（分步行，撞牆停，唔穿牆） */
+  const f=forwardVec();
+  for(let i=0;i<5;i++)moveEntity(G,f.x*.1,f.z*.1,.36);
+  let hitAny=false;
   if(G.mode==="mp"){
     mpSyncSelf(true); // atk 時間戳同步俾其他人睇揮爪
     let hit=null;
     Object.values(remotes).forEach(p=>{
-      if(p.role!=="student"||!p.alive||p.liftProtect)return;
-      const d=Math.hypot(G.x-p.x,G.z-p.z);
-      if(d<1.95&&hasLOS(G.x,G.z,p.x,p.z)&&(!hit||d<hit.d))hit={p:p,d:d};
+      if(p.role!=="student"||!p.alive||p.downed||p.dead||p.liftProtect)return;
+      const d=bossHitCheck(p.x,p.z);
+      if(d&&(!hit||d<hit.d))hit={p:p,d:d};
     });
     if(hit){
+      hitAny=true;
       mpCatch(hit.p.id);
       addCoins(30);G.earned+=30;sScream();
       bigMsg("捉到 "+playerDisplayName(hit.p)+"！+30","#ff7b7b",2000);
       updateHUD();updatePlayerList();
-    }else{
-      // 揮爪打門：鎖門俾校長撞開
-      const door=doors.find(d=>d.locked&&Math.hypot(G.x-d.x,G.z-d.z)<1.9);
-      if(door)unlockDoor(door,true);
+    }
+  }else if(G.mode==="solo"){
+    /* v33 單人做 Boss（admin 指定）：打 AI 隊友，判定同多人一致 */
+    let hit=null;
+    bots.forEach(b=>{
+      if(!b.alive||b.downed)return;
+      const d=bossHitCheck(b.x,b.z);
+      if(d&&(!hit||d<hit.d))hit={b:b,d:d};
+    });
+    if(hit){
+      hitAny=true;
+      if(window.__v15DownBot)window.__v15DownBot(hit.b,"校長");
+      addCoins(30);G.earned+=30;sScream();
+      bigMsg("捉到 "+hit.b.name+"！+30","#ff7b7b",2000);
+      updateHUD();updatePlayerList();
     }
   }
+  if(hitAny&&navigator.vibrate)navigator.vibrate([40,30,90]); /* v33 打中回饋加強 */
+  if(!hitAny){
+    // 揮爪打門：鎖門俾校長撞開（範圍跟新攻擊範圍 2.4）
+    const door=doors.find(d=>d.locked&&Math.hypot(G.x-d.x,G.z-d.z)<2.4);
+    if(door)unlockDoor(door,true);
+  }
+}
+/* ================= v33 Boss 夜視學生標記 =================
+   淨係本機 Boss client 畫：紅色菱形隔牆見到（depthTest false），
+   25 米外唔顯示，越遠越細越淡；倒地/死亡唔標。hidden 未同步，
+   匿櫃學生暫時照標（老實限制，唔好扮做到）。 */
+let nvMarkers=[],nvTex=null;
+function nvMarkerSprite(){
+  if(!nvTex)nvTex=canvasTex(96,96,(c)=>{
+    c.translate(48,48);c.rotate(Math.PI/4);
+    c.fillStyle="rgba(255,42,34,.92)";c.strokeStyle="#fff";c.lineWidth=5;
+    c.beginPath();c.rect(-19,-19,38,38);c.fill();c.stroke();
+    c.rotate(-Math.PI/4);c.fillStyle="#fff";
+    c.beginPath();c.arc(0,0,7,0,Math.PI*2);c.fill();
+  });
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:nvTex,transparent:true,depthTest:false,depthWrite:false}));
+  sp.renderOrder=999;sp.visible=false;scene.add(sp);return sp;
+}
+function updateBossNightVision(){
+  const on=G.playing&&G.role==="ghost"&&G.alive;
+  const targets=[];
+  if(on){
+    if(G.mode==="mp")Object.values(remotes).forEach(p=>{
+      if(p.role==="student"&&p.alive&&!p.downed&&!p.dead)targets.push(p);
+    });
+    else if(G.mode==="solo")bots.forEach(b=>{if(b.alive&&!b.downed)targets.push(b);});
+  }
+  while(nvMarkers.length<targets.length)nvMarkers.push(nvMarkerSprite());
+  nvMarkers.forEach((sp,i)=>{
+    const t=targets[i];
+    if(!t){sp.visible=false;return;}
+    const d=Math.hypot(G.x-t.x,G.z-t.z);
+    if(d>25){sp.visible=false;return;}
+    sp.visible=true;
+    sp.position.set(t.x,2.55,t.z);
+    const sc=Math.max(.28,.85-d*.022); /* 越遠越細 */
+    sp.scale.set(sc,sc,1);
+    sp.material.opacity=Math.max(.35,1-d/28); /* 越遠越淡 */
+  });
 }
 
 /* ================= 第一身手臂 Viewmodel（獨立圖層渲染，唔穿牆） =================
@@ -4907,6 +4986,7 @@ function step(dt,now){
 
   if(cineActive){if(window.__nsLobbyHide)window.__nsLobbyHide();updateCine(dt);renderFrame();return;}
   if(!G.playing){
+    updateBossNightVision(); /* v33 非遊戲狀態收起夜視標記 */
     ambientLight.intensity=.56;hemiLight.intensity=.48;
     scene.fog.density=.017;
     if(aiGhost)aiGhost.av.group.visible=false;
@@ -4944,6 +5024,8 @@ function step(dt,now){
   updateDoors(dt);updateBots(dt);
   G.attackCd=Math.max(0,G.attackCd-dt);
   if(G.attackSwingT>0)G.attackSwingT-=dt;
+  updateBossNightVision(); /* v33 Boss 夜視標記跟住學生位置 */
+  {const ab=$("btnAttack");if(ab)ab.classList.toggle("cd",G.role==="ghost"&&G.attackCd>0);} /* v33 冷卻視覺 */
   questItems.forEach((it,i)=>{
     if(it.state==="world"){
       it.group.rotation.y+=dt*1.8;
@@ -4978,7 +5060,7 @@ function step(dt,now){
   }else{
     G.stamina=Math.min(100,G.stamina+dt*15);
   }
-  let speed=G.role==="ghost"?4.05: /* v28 nerf 玩家 boss 4.32→4.05 */(running?5.3:(G.crouch?1.62:3.25));
+  let speed=G.role==="ghost"?4.2: /* v33 玩家 boss 4.05→4.2（v28 nerf 前 4.32，唔去返咁快） */(running?5.3:(G.crouch?1.62:3.25));
   if(G.liftProtectT>0){G.liftProtectT-=dt;if(G.role==="student")speed*=1.35;}
   if(G.adminSpeed)speed*=1.8; // v24 admin 加速
   if(!G.alive)speed=4.6;
@@ -5076,10 +5158,11 @@ function step(dt,now){
   const isGhost=G.role==="ghost";
   if(isGhost||!G.alive){
     flash.intensity=0;playerGlow.intensity=isGhost?2.4:1.2;
-    ambientLight.intensity+=((isGhost?1.02:.68)-ambientLight.intensity)*Math.min(1,dt*3);
-    hemiLight.intensity+=((isGhost?.78:.52)-hemiLight.intensity)*Math.min(1,dt*3);
-    scene.fog.density+=(.02-scene.fog.density)*Math.min(1,dt*2);
-    $("nightTint").style.opacity=isGhost?1:.4;
+    /* v33 Boss 夜視：場景光啲、霧薄啲，綠色 overlay 代替紅 tint */
+    ambientLight.intensity+=((isGhost?1.38:.68)-ambientLight.intensity)*Math.min(1,dt*3);
+    hemiLight.intensity+=((isGhost?1.02:.52)-hemiLight.intensity)*Math.min(1,dt*3);
+    scene.fog.density+=((isGhost?.011:.02)-scene.fog.density)*Math.min(1,dt*2);
+    $("nightTint").style.opacity=isGhost?0:.4;
   }else{
     const outside=G.x<-30;
     const ambT=G.blackoutT>0?.035:(outside?.36:.19);
@@ -6444,8 +6527,9 @@ document.addEventListener("pointerdown",e=>{
 });
 addEventListener("pointermove",e=>{
   if(e.pointerId!==dragId)return;
-  L.viewYaw-=(e.clientX-dragX)*.0045;
-  L.pitch=Math.max(.02,Math.min(.5,L.pitch+(e.clientY-dragY)*.0032));
+  const ddx=Math.max(-70,Math.min(70,e.clientX-dragX)),ddy=Math.max(-70,Math.min(70,e.clientY-dragY)); /* v33 大堂拖鏡同加 clamp */
+  L.viewYaw-=ddx*.0045;
+  L.pitch=Math.max(.02,Math.min(.5,L.pitch+ddy*.0032));
   dragX=e.clientX;dragY=e.clientY;
   if(e.cancelable)e.preventDefault();
 },{passive:false});
@@ -6846,7 +6930,7 @@ function buildCity(){
       lamp.position.set(1.32+i*.38,4.25,.17);g.add(lamp);});
     colliders.push({minX:x-.25,maxX:x+.25,minZ:z-.25,maxZ:z+.25});
   }
-  trafficLight(-58,-6.2,0,true); // v19：移離spawn鏡頭trafficLight(-82,6.2,Math.PI,false);trafficLight(-112,-6.2,0,true);
+  trafficLight(-58,-6.2,0,true);trafficLight(-82,6.2,Math.PI,false);trafficLight(-112,-6.2,0,true); // v33 修：後兩支交通燈俾 comment 吞咗
   // 路牌（日式）
   function roadSign(x,z,ry,text,sub){
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.06,3,8),poleMat);
@@ -7250,7 +7334,7 @@ function updateNun(dt){
   // v17：修女守 2 樓巡邏；同層見到人即追，追緊先跟落樓，甩咗就返 2 樓（地面唔好兩隻 boss）
   const sameZone=t&&zoneOf(t.x,t.z)===zoneOf(nun.x,nun.z);
   if(t&&((sameZone&&Math.hypot(t.x-nun.x,t.z-nun.z)<18&&hasLOS(nun.x,nun.z,t.x,t.z))||nun.chasing)){ // v28 nerf 偵測 30→18 要視線
-    tx=t.x;tz=t.z;speed=3.55; // v28 nerf 追速 3.95→3.55nun.chasing=true;
+    tx=t.x;tz=t.z;speed=3.55;nun.chasing=true; // v33 修：nun.chasing 俾 comment 吞咗
     if(sameZone&&Math.hypot(t.x-nun.x,t.z-nun.z)<20)nun.loseT=0;
     else{nun.loseT=(nun.loseT||0)+dt;if(nun.loseT>3.5){nun.chasing=false;nun.loseT=0;}}
   }else{
@@ -7284,7 +7368,7 @@ function updateNun(dt){
   nun.group.rotation.z=Math.sin(nun.phase*1.7)*.045;
   nun.group.rotation.x=Math.sin(nun.phase*1.3)*.03;
   if(t&&!(t.isPlayer&&G.liftProtectT>0)&&Math.hypot(t.x-nun.x,t.z-nun.z)<1.3&&nun.atkCd<=0){
-    nun.atkCd=2.8; // v28 nerfsScream();bigMsg("修女捉到人！","#ffb3ab",1900);
+    nun.atkCd=2.8;sScream();bigMsg("修女捉到人！","#ffb3ab",1900); // v33 修：音效/bigMsg 俾 comment 吞咗
     if(t.isPlayer)onCaught();
     else if(t.bot)downBot(t.bot,"修女");
     else if(t.remote&&playersRef)playersRef.child(t.remote.id).update({downed:true,downs:(t.remote.downs||0)+1,alive:(t.remote.downs||0)+1<2,dead:(t.remote.downs||0)+1>=2});
