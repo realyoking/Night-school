@@ -426,7 +426,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="meter" style="margin-bottom:5px"><i id="stamFill" style="width:100%"></i></div>
     <div class="mlabel"><span>你嘅聲音</span><span id="noiseLabel">安靜</span></div>
   </div>
-  <div id="hint">WASD 移動 · 拖動望四周 · Shift 跑（好嘈）· C 蹲低靜行 · E 互動 · F 電筒</div>
+  <div id="hint">WASD 移動 · 拖動望四周 · Shift 跑（好嘈）· C 蹲低靜行 · E 互動 · F 電筒 · B 動作</div>
   <div id="joy"><div id="joyKnob"></div></div>
   <button class="tbtn" id="btnRun">跑</button>
   <button class="tbtn" id="btnTorch">電筒</button>
@@ -434,6 +434,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
   <button class="tbtn" id="btnInteract">互動</button>
   <button class="tbtn" id="btnAttack">攻擊</button>
   <button class="tbtn" id="btnDrop">放低</button>
+  <button class="tbtn" id="btnEmote" type="button" aria-label="Emote 動作">😀<br>動作</button>
 </div>
 <div id="clawSlash" aria-hidden="true"><svg viewBox="0 0 520 420"><g stroke="#ff2a22" stroke-width="17" stroke-linecap="round" fill="none"><path d="M120 30 Q190 200 130 390"/><path d="M250 16 Q330 200 262 404"/><path d="M382 30 Q452 200 392 390"/></g><g stroke="#ffd7d4" stroke-width="5" stroke-linecap="round" fill="none"><path d="M120 30 Q190 200 130 390"/><path d="M250 16 Q330 200 262 404"/><path d="M382 30 Q452 200 392 390"/></g></svg></div>
 
@@ -568,6 +569,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
         <button class="icon-btn" id="btnHeroShop" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/character.png" alt="角色">角色</button>
         <button class="icon-btn" id="btnTasks" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/task.png" alt="任務">任務</button>
         <button class="icon-btn" id="btnShop" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/shop.png" alt="商店">商店</button>
+        <button class="icon-btn" id="btnEmoteLobby" type="button"><span class="ic-img emote-ic" aria-hidden="true">😀</span>動作</button>
         <button class="icon-btn" id="btnSettings" type="button"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/settings.png" alt="設定">設定</button>
         <button class="icon-btn" id="btnAdmin" type="button" style="display:none"><img loading="lazy" decoding="async" class="ic-img" src="assets/icons/key.png" alt="Admin">Admin</button>
       </div>
@@ -625,6 +627,8 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="shop-grid" id="invSkinGrid"></div>
     <div class="sec-t">已解鎖電筒顏色（撳裝備）</div>
     <div class="shop-grid" id="invTorchGrid"></div>
+    <div class="sec-t">已解鎖 Emote 動作（撳就播）</div>
+    <div class="shop-grid" id="invEmoteGrid"></div>
   </div>
 </div>
 
@@ -678,7 +682,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
     <button class="ns-close" id="btnAdminClose" type="button" aria-label="閂">✕</button>
     <div class="eyebrow">A D M I N</div>
     <h2>Admin Panel</h2>
-    <p class="sub">淨係 admin 帳戶用到。傳送／Boss／任務功能入咗遊戲先即刻生效，喺大堂撳會排隊入局自動做。</p>
+    <p class="sub">淨係 Admin UID 帳戶用到（UID 鎖死，改名冇用）。傳送／Boss／任務功能入咗遊戲先即刻生效，喺大堂撳會排隊入局自動做。</p>
     <div class="admin-sec">獎勵</div>
     <div class="admin-grid">
       <button type="button" data-admin="coins">+1000 金幣</button>
@@ -707,6 +711,27 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
       <button type="button" data-admin="quest">完成當前任務一步</button>
       <button type="button" data-admin="escape-key">拎逃生匙</button>
     </div>
+    <div class="admin-sec">管理玩家（房間／在線）</div>
+    <div class="admin-grid">
+      <select id="adminPlayerSel" aria-label="揀玩家" style="min-height:48px;border-radius:12px;background:rgba(24,17,19,.95);color:#ffe9b0;border:1px solid rgba(255,215,106,.45);font-weight:900;padding:10px 8px;grid-column:1/-1"></select>
+      <button type="button" data-admin="players-refresh">重新整理玩家名單</button>
+      <button type="button" data-admin="kick">踢出房間</button>
+      <button type="button" data-admin="ban">封鎖玩家</button>
+      <button type="button" data-admin="unban">解除封鎖</button>
+      <button type="button" data-admin="make-boss-sel">指定佢做 Boss</button>
+      <button type="button" data-admin="make-boss-self">指定自己做 Boss</button>
+    </div>
+    <div class="admin-sec">全服廣播</div>
+    <div class="admin-grid">
+      <input id="adminBroadcastIn" type="text" maxlength="120" placeholder="廣播訊息…" aria-label="廣播訊息" style="min-height:48px;border-radius:12px;background:rgba(24,17,19,.95);color:#ffe9b0;border:1px solid rgba(255,215,106,.45);font-weight:900;padding:10px 8px;grid-column:1/-1;box-sizing:border-box">
+      <button type="button" data-admin="broadcast">傳送廣播</button>
+    </div>
+    <div class="admin-sec">世界</div>
+    <div class="admin-grid">
+      <button type="button" data-admin="open-doors">開晒全部門</button>
+      <button type="button" data-admin="boss-freeze" id="btnAdminFreeze">定住 Boss：關</button>
+      <button type="button" data-admin="end-game">即刻結束一局</button>
+    </div>
   </div>
 </div>
 
@@ -734,6 +759,8 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="shop-grid" id="skinGrid"></div>
     <div class="sec-t">電筒光色</div>
     <div class="shop-grid" id="torchGrid"></div>
+    <div class="sec-t">Emote 動作（買咗入動作輪，撳「動作」掣或者 B 開）</div>
+    <div class="shop-grid" id="emoteGrid"></div>
     <button class="btn btn-ghost" id="btnShopBack">返主選單</button>
   </div>
 </div>
@@ -854,19 +881,24 @@ const TORCHES=[
  {id:"red",name:"血紅",price:400,color:0xff3b30,css:"#ff3b30"},
  {id:"purple",name:"紫魅",price:700,color:0xc05dff,css:"#c05dff"}
 ];
-const SAVE_DEFAULTS={coins:0,skins:["student"],torches:["white"],skin:"student",torch:"white",name:"",tutDone:false,playedOnce:false,bots:true,quality:"auto",sound:true,daily:{date:"",solo:0,escape:0,keys:0,claimed:{}}};
+const SAVE_DEFAULTS={coins:0,skins:["student"],torches:["white"],emotes:["wave"],skin:"student",torch:"white",name:"",tutDone:false,playedOnce:false,bots:true,quality:"auto",sound:true,daily:{date:"",solo:0,escape:0,keys:0,claimed:{}}};
 let save=JSON.parse(JSON.stringify(SAVE_DEFAULTS));
 let currentAccount=null; // {key,username} — 登入後先有，唔登入入唔到主頁
+function normSaveEmotes(sv){ /* v25 emote：舊存檔冇 emotes 就俾 starter wave，唔整爛舊存檔 */
+  if(!Array.isArray(sv.emotes))sv.emotes=["wave"];
+  sv.emotes=sv.emotes.filter(x=>typeof x==="string");
+  if(!sv.emotes.includes("wave"))sv.emotes.unshift("wave");
+  return sv;}
 function loadGuestSave(){let s=JSON.parse(JSON.stringify(SAVE_DEFAULTS));
   try{const g=JSON.parse(localStorage.getItem("nightSchoolSaveV1")||"null");if(g&&typeof g==="object")s=Object.assign(s,g);}catch(e){}
-  return s;}
+  return normSaveEmotes(s);}
 save=loadGuestSave();
 let cloudSaveTimer=null;
 function cloudSaveNow(){
   if(!currentAccount||!currentAccount.uid||typeof db==="undefined"||!db)return;
   try{db.ref("users/"+currentAccount.uid).set({
     name:save.name||"",coins:save.coins||0,skins:save.skins||["student"],
-    torches:save.torches||["white"],skin:save.skin||"student",torch:save.torch||"white",
+    torches:save.torches||["white"],emotes:(save.emotes&&save.emotes.length)?save.emotes:["wave"],skin:save.skin||"student",torch:save.torch||"white",
     tutDone:!!save.tutDone,playedOnce:!!save.playedOnce,quality:save.quality||"auto",sound:save.sound!==false,daily:save.daily||{date:"",solo:0,escape:0,keys:0,claimed:{}},updatedAt:Date.now()
   }).catch(()=>{});}catch(e){}
 }
@@ -930,6 +962,7 @@ function enterHome(welcome){
   $("authScr").classList.add("hidden");
   showScr("menuScr");
   applySaveToUI();
+  if(window.__nsCheckBan)try{window.__nsCheckBan();}catch(e){} /* v26 登入封鎖檢查 */
   /* v13：歡迎/成功通知直接移除，唔好停喺大堂頂部（Ali 要求） */
 }
 function showGate(){
@@ -975,6 +1008,7 @@ function syncCloudSaveInBackground(uid){
         save=Object.assign(JSON.parse(JSON.stringify(SAVE_DEFAULTS)),v);
         if(!Array.isArray(save.skins)||!save.skins.length)save.skins=["student"];
         if(!Array.isArray(save.torches)||!save.torches.length)save.torches=["white"];
+        normSaveEmotes(save);
         if(!save.name)save.name=displayNameOf(currentAccount.username);
         applySaveToUI();
       }
@@ -1046,6 +1080,7 @@ async function doAuth(isSignup){
     save=Object.assign(JSON.parse(JSON.stringify(SAVE_DEFAULTS)),res.save||{});
     if(!Array.isArray(save.skins)||!save.skins.length)save.skins=["student"];
     if(!Array.isArray(save.torches)||!save.torches.length)save.torches=["white"];
+    normSaveEmotes(save);
     if(!save.name)save.name=displayNameOf(res.username);
     try{localStorage.setItem(SES_KEY,JSON.stringify({key:res.key}));}catch(e){}
     persist();audio();
@@ -1107,6 +1142,7 @@ function enterWithSave(account,rawSave){
   save=Object.assign(JSON.parse(JSON.stringify(SAVE_DEFAULTS)),rawSave||{});
   if(!Array.isArray(save.skins)||!save.skins.length)save.skins=["student"];
   if(!Array.isArray(save.torches)||!save.torches.length)save.torches=["white"];
+  normSaveEmotes(save);
   if(!save.name)save.name=displayNameOf(account.username);
   try{localStorage.setItem(SES_KEY,JSON.stringify({key:account.key}));}catch(e){}
   enterHome("");
@@ -1617,6 +1653,9 @@ function tryAttachAvatar(av){
     :av.isGhost?{tint:0x2a44b8,opacity:.985,emissive:0x08164a,emissiveIntensity:.35}
     :{});
   av.group.add(obj);av.model=obj;
+  /* v25 emote：存骨引用做程序式 pose */
+  av.bones={};["root","leg-left","leg-right","torso","arm-left","arm-right","head"].forEach(n=>{const o=obj.getObjectByName(n);if(o)av.bones[n]=o;});
+  av.modelBaseY=obj.position.y;av.modelBaseRotY=obj.rotation.y;
   if(av.fallback){av.group.remove(av.fallback);av.fallback=null;}
   if(gltf.animations&&gltf.animations.length){
     av.mixer=new THREE.AnimationMixer(obj);
@@ -2900,6 +2939,7 @@ function animateAvatar(av,speed,dt){
     }
     if(act)act.timeScale=want==="attack"?1.55:want==="idle"?1:Math.max(.7,Math.min(1.7,speed/(want==="run"?3.9:3.1)));
     av.mixer.update(dt);
+    if(window.__nsApplyEmotePose)window.__nsApplyEmotePose(av,dt,speed); /* v25 emote pose 覆寫骨 */
     /* v18 雕像高度由 updateStatue 控制（底座 .42 / 地面 0），呢度唔覆寫 */
     if(!av.statue&&av.isGhost)av.group.position.y=speed>.25?Math.abs(Math.sin(av.walkPhase))*.045:0;
     return;
@@ -2907,7 +2947,9 @@ function animateAvatar(av,speed,dt){
   av.walkPhase+=dt*(2+speed*2.6);
   const sw=speed>.25?Math.sin(av.walkPhase)*.65:Math.sin(av.walkPhase)*.04;
   av.armL.rotation.x=sw;av.armR.rotation.x=-sw;av.legL.rotation.x=-sw;av.legR.rotation.x=sw;
+  av.armL.rotation.z=0;av.armR.rotation.z=0;av.legL.rotation.z=0;av.legR.rotation.z=0;
   if(!av.statue)av.group.position.y=speed>.25?Math.abs(Math.sin(av.walkPhase))*.05:0;
+  if(window.__nsApplyEmotePose)window.__nsApplyEmotePose(av,dt,speed); /* v25 方塊後備 emote */
 }
 </script>
 <script>
@@ -3059,7 +3101,7 @@ addEventListener("keyup",e=>{keysDown[e.key.toLowerCase()]=false;});
 let lookPointerId=null,lastPX=0,lastPY=0,lookDownAt=0,lookDownX=0,lookDownY=0;
 function bindLook(el){
   el.addEventListener("pointerdown",e=>{
-    if(!G.playing)return;
+    if(!G.playing||window.__nsWheelOpen)return; /* v25 wheel 開住唔轉鏡 */
     if(e.target.closest("button,input,select,.panel,#joy"))return; // 搖桿/按鈕嘅手指唔入鏡頭控制
     if(lookPointerId!==null)return; // 已有一隻手指轉緊鏡，唔搶
     lookPointerId=e.pointerId;lastPX=e.clientX;lastPY=e.clientY;
@@ -3412,7 +3454,7 @@ function updateViewmodel(dt,now,moving,running){
     vmLens.material.color.setHex(c);vmGlow.material.color.setHex(c);vmLight.color.setHex(c);
   }
   const isBoss=G.role==="ghost";
-  vmSurv.visible=!isBoss;vmBoss.visible=false; // v21 boss 第三身，唔出第一身爪
+  vmSurv.visible=!isBoss&&!window.__nsEmoting; /* v25 emoting 第三身唔出第一身手 */vmBoss.visible=false; // v21 boss 第三身，唔出第一身爪
   // 郁動 bob + 呼吸 + 轉鏡滯後（手跟唔切鏡頭嗰種真實感）
   vmMoveSm+=(((moving)?1:0)-vmMoveSm)*Math.min(1,dt*8);
   let dyaw=G.yaw-vmLastYaw;
@@ -4435,6 +4477,7 @@ function updateSoloGhost(dt,now){
   if(!gh)return 999;
   if(G.adminBossOff){gh.av.group.visible=false;return Math.hypot(G.x-gh.x,G.z-gh.z);} // v24 admin 趕走 boss
   gh.av.group.visible=G.playing&&G.bossReleased;
+  if(G.adminBossFreeze)return Math.hypot(G.x-gh.x,G.z-gh.z); // v26 admin 定住 boss
   if(G.bossReadyT>0)return Math.hypot(G.x-gh.x,G.z-gh.z);
   if(!G.playing||G.caughtFreeze)return Math.hypot(G.x-gh.x,G.z-gh.z);
   if(!gh.active){
@@ -4747,7 +4790,7 @@ function step(dt,now){
   if(keysDown["d"]||keysDown["arrowright"])mx+=1;
   mx+=joyVec.x;mz-=joyVec.y;
   let len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len;len=1;}
-  const immobilized=G.hidden||G.crawlT>0||G.caughtFreeze||G.downed||G.stairWalk;
+  const immobilized=G.hidden||G.crawlT>0||G.caughtFreeze||G.downed||G.stairWalk||window.__nsWheelOpen||window.__nsEmoting||(G.adminBossFreeze&&G.role==="ghost"); /* v25 + v26 admin 定住 boss */
   if(immobilized){mx=0;mz=0;len=0;}
   if(G.trapSlowT>0)G.trapSlowT-=dt;
   const wantRun=(keysDown["shift"]||touchRun)&&len>.1&&!G.crouch&&G.trapSlowT<=0;
@@ -4819,8 +4862,12 @@ function step(dt,now){
       bossSelf.group.rotation.y=Math.atan2(-f.x,-f.z);animateAvatar(bossSelf,moving?speed:0,dt);}
     const camD=G.inReadyRoom?3.1:4.4;camera.position.set(G.x-f.x*camD,2.65+bob,G.z-f.z*camD);
     camera.lookAt(G.x+f.x*2.2,1.45+Math.sin(G.pitch)*2,G.z+f.z*2.2);
+  }else if(window.__nsEmoteCamStep&&window.__nsEmoteCamStep(f,bob,dt)){
+    /* v25 學生 emoting：第三身（__nsEmoteCamStep 處理 avatar+鏡頭） */
+    if(bossSelf)bossSelf.group.visible=false;
   }else{
     if(bossSelf)bossSelf.group.visible=false;
+    if(window.__nsEmoteHideSelf)window.__nsEmoteHideSelf();
     camera.position.set(G.x,eyeH+bob+sway,G.z);
     const look=new THREE.Vector3(G.x+f.x*Math.cos(G.pitch),eyeH+bob+sway+Math.sin(G.pitch),G.z+f.z*Math.cos(G.pitch));
     camera.lookAt(look);
@@ -5099,6 +5146,7 @@ function renderShop(){
     };
     d.appendChild(b);tg.appendChild(d);
   });
+  if(window.__nsRenderEmoteShop)window.__nsRenderEmoteShop(); /* v25 */
 }
 function showScr(id){["menuScr","shopScr","tutScr","lobbyScr","endScr"].forEach(s=>$(s).classList.toggle("hidden",s!==id));}
 
@@ -5153,14 +5201,14 @@ function ensureFirebase(opts){
   return fbLoadPromise;
 }
 function myPlayerData(){
-  return {name:G.name||playerDisplayName(G),x:G.x,z:G.z,yaw:G.yaw,role:G.role,alive:G.alive,downed:!!G.downed,downs:G.downs||0,dead:!!G.dead,skin:save.skin,host:G.isHost,
-    ready:!!G.ready,bossPref:(document.getElementById('bossPrefSel')||{}).value||'principal',bossKind:G.bossKind||'',liftProtect:G.liftProtectT>0,atk:G.lastAtk||0,ts:Date.now()};
+  return {uid:(currentAccount&&currentAccount.uid)||"",name:G.name||playerDisplayName(G),x:G.x,z:G.z,yaw:G.yaw,role:G.role,alive:G.alive,downed:!!G.downed,downs:G.downs||0,dead:!!G.dead,skin:save.skin,host:G.isHost,
+    ready:!!G.ready,bossPref:(document.getElementById('bossPrefSel')||{}).value||'principal',bossKind:G.bossKind||'',liftProtect:G.liftProtectT>0,atk:G.lastAtk||0,emote:(window.__nsEmoteSyncState?window.__nsEmoteSyncState().emote:""),emoteAt:(window.__nsEmoteSyncState?window.__nsEmoteSyncState().emoteAt:0),ts:Date.now()}; /* v25 emote 同步 */
 }
 function mpSyncSelf(force){
   if(G.mode!=="mp"||!playersRef)return;
   if(G.role==="ghost"&&G.attackSwingT>0)G.lastAtk=Date.now();
-  playersRef.child(G.myId).update({name:G.name||playerDisplayName(G),x:+G.x.toFixed(2),z:+G.z.toFixed(2),yaw:+G.yaw.toFixed(3),
-    alive:G.alive,downed:!!G.downed,downs:G.downs||0,dead:!!G.dead,role:G.role,skin:save.skin,ready:!!G.ready,bossPref:(document.getElementById('bossPrefSel')||{}).value||'principal',bossKind:G.bossKind||'',atk:G.lastAtk||0,ts:Date.now()});
+  playersRef.child(G.myId).update({uid:(currentAccount&&currentAccount.uid)||"",name:G.name||playerDisplayName(G),x:+G.x.toFixed(2),z:+G.z.toFixed(2),yaw:+G.yaw.toFixed(3),
+    alive:G.alive,downed:!!G.downed,downs:G.downs||0,dead:!!G.dead,role:G.role,skin:save.skin,ready:!!G.ready,bossPref:(document.getElementById('bossPrefSel')||{}).value||'principal',bossKind:G.bossKind||'',atk:G.lastAtk||0,emote:(window.__nsEmoteSyncState?window.__nsEmoteSyncState().emote:""),emoteAt:(window.__nsEmoteSyncState?window.__nsEmoteSyncState().emoteAt:0),ts:Date.now()}); /* v25 */
 }
 function mpSyncDoor(door){
   if(G.mode!=="mp"||!stateRef)return;
@@ -5195,6 +5243,10 @@ async function joinRoom(create){
     toast("多人模式要先用 Firebase 帳戶登入（而家係本機帳戶）。登出再用雲端帳戶登入，或者玩住單人先。");
     return;
   }
+  try{ /* v26 封鎖檢查：banned/$uid 有記錄就唔俾入房（rules 未發布讀唔到就唔擋） */
+    const banSnap=await db.ref("banned/"+firebase.auth().currentUser.uid).once("value");
+    if(banSnap.exists()){toast("你嘅帳戶俾 Admin 封鎖咗，入唔到房間。");return;}
+  }catch(e){}
   G.room=code;G.mode="mp";G.isHost=!!create;G.role="student";G.alive=true;G.ready=!!create;
   G.x=-52.5;G.z=0;G.yaw=-Math.PI/2;
   bots.forEach(b=>disposeAvatar(b.av));bots.length=0;
@@ -5246,6 +5298,12 @@ function listenRoom(){
     Object.keys(remotes).forEach(id=>{if(!players[id]){disposeAvatar(remotes[id].av);delete remotes[id];}});
     Object.entries(players).forEach(([id,p])=>{
       if(id===G.myId){
+        if(G.playing&&p.role&&p.role!==G.role){ /* v26 admin 指定 boss：即時轉角色 */
+          G.role=p.role;G.bossKind=p.bossKind||(p.role==="ghost"?"principal":"");
+          G.downed=false;G.dead=false;G.alive=true;G.spectate=false;
+          try{ensureBossSelf();}catch(e){} try{updateHUD();updatePlayerList();}catch(e){}
+          toast(p.role==="ghost"?"Admin 指定你做 Boss！":"Admin 將你變返學生。");
+        }
         if(G.playing&&p.downed&&!G.downed&&G.alive&&G.role==="student"){G.downs=Math.max(G.downs||0,(p.downs||1)-1);onCaught();}
         if(p.dead){G.dead=true;G.alive=false;G.downed=false;G.spectate=true;}
         return;
@@ -5255,12 +5313,13 @@ function listenRoom(){
         remotes[id].av.group.visible=G.playing;
       }
       const r=remotes[id];
-      r.tx=p.x;r.tz=p.z;r.tyaw=p.yaw;r.name=playerDisplayName(p);r.atk=p.atk||0;r.downed=!!p.downed;r.downs=p.downs||0;r.dead=!!p.dead;
+      r.tx=p.x;r.tz=p.z;r.tyaw=p.yaw;r.name=playerDisplayName(p);r.uid=p.uid||"";r.atk=p.atk||0;r.downed=!!p.downed;r.downs=p.downs||0;r.dead=!!p.dead;
       if(r.role!==p.role||r.skin!==p.skin||r.bossKind!==(p.bossKind||"")){r.bossKind=p.bossKind||"";
         disposeAvatar(r.av);r.av=makeAvatar(p.skin,p.role==="ghost",playerDisplayName(p),p.bossKind==="nun"?"nun":null);r.role=p.role;r.skin=p.skin;
         r.av.group.position.set(r.x,0,r.z);
       }
       r.alive=p.alive!==false;
+      if(window.__nsRemoteEmote)window.__nsRemoteEmote(r.av,p.emote,p.emoteAt,p.role); /* v25 睇到人哋 dance */
     });
     updatePlayerList();
     // ghost win check (host decides)
@@ -5312,13 +5371,14 @@ function listenRoom(){
     }
     if(st.phase==="ended"&&!G.ended){
       const ghostWon=st.winner==="ghost"||st.winner==="ghost-timeout";
-      const iWon=(ghostWon&&G.role==="ghost")||(!ghostWon&&G.role==="student"&&G.alive);
+      const adminEnded=st.winner==="admin";
+      const iWon=!adminEnded&&((ghostWon&&G.role==="ghost")||(!ghostWon&&G.role==="student"&&G.alive));
       jumpscareIfCaughtThen(()=>{
         endGame(iWon,
-          st.winner==="ghost-timeout"?(G.role==="ghost"?"時間到，你贏咗！":"時間到，逃唔切…")
+          adminEnded?"Admin 結束咗呢局":st.winner==="ghost-timeout"?(G.role==="ghost"?"時間到，你贏咗！":"時間到，逃唔切…")
             :ghostWon?(G.role==="ghost"?"你捉晒所有人！":"校長捉晒所有學生…")
             :(G.role==="student"?"成功逃走！":"學生逃走咗…"),
-          ghostWon?"夜校再次回復寂靜。撳「再玩一局」返大堂再嚟。":"逃生門打開，晨光照入嚟，你哋自由喇！",
+          adminEnded?"呢局俾 Admin 即刻結束。撳「再玩一局」返大堂再嚟。":ghostWon?"夜校再次回復寂靜。撳「再玩一局」返大堂再嚟。":"逃生門打開，晨光照入嚟，你哋自由喇！",
           ghostWon?"ghost":"win");
       });
     }
@@ -5382,7 +5442,13 @@ async function hostStart(){
   /* v15 boss 人數：1-4 人 1 個 boss，5 人或以上 2 個 boss */
   const bossCount=ids.length>=5?2:1;
   const shuffled=ids.slice().sort(()=>Math.random()-.5);
-  const ghostIds=shuffled.slice(0,bossCount);
+  let ghostIds=shuffled.slice(0,bossCount);
+  try{ /* v26 admin 指定 boss（大堂指定，開局生效） */
+    const fbSnap=await db.ref("admin/forceBoss").once("value");const fb=fbSnap.val();
+    if(fb&&fb.room===G.room&&fb.playerId&&ids.includes(fb.playerId)){
+      ghostIds=[fb.playerId].concat(shuffled.filter(id=>id!==fb.playerId)).slice(0,bossCount);
+    }
+  }catch(e){}
   const bossKinds={};
   if(bossCount===2){bossKinds[ghostIds[0]]="principal";bossKinds[ghostIds[1]]="nun";}
   else bossKinds[ghostIds[0]]=(players[ghostIds[0]]&&players[ghostIds[0]].bossPref)==="nun"?"nun":"principal";
@@ -5763,6 +5829,7 @@ function renderInv(){
     b.onclick=()=>{if(equipped)return;audio();save.torch=t.id;persist();try{flash.color.setHex(t.color);}catch(e){}renderInv();renderShop();};
     d.appendChild(b);tg.appendChild(d);
   });
+  if(window.__nsRenderEmoteInv)window.__nsRenderEmoteInv(); /* v25 */
 }
 
 /* ---------- 設定：畫質 / 音效 ---------- */
@@ -6128,7 +6195,7 @@ function myDisplayName(){
   try{return save.name||(currentAccount?currentAccount.username:"學生");}catch(e){return "學生";}
 }
 function panelOpen(){
-  return ["modeScr","friendsScr","invScr","tasksScr","settingsScr","inviteScr"]
+  return ["modeScr","friendsScr","invScr","tasksScr","settingsScr","inviteScr","emoteScr"] /* v25 wheel 開住大堂唔行 */
     .some(id=>{const el=$id(id);return el&&!el.classList.contains("hidden");});
 }
 function lobbyActive(){
@@ -6176,6 +6243,7 @@ window.__nsLobbySyncOnline=function(users){
       o.tx=u.x;o.tz=u.z;o.tyaw=(typeof u.yaw==="number")?u.yaw:o.tyaw;
       o.moving=!!u.moving;o.ts=u.ts;
     }
+    if(window.__nsRemoteEmote)window.__nsRemoteEmote(o.av,u.emote,u.emoteAt,"student"); /* v25 大堂睇到人哋 dance */
   });
   Object.keys(others).forEach(uid=>{
     if(!seen.has(uid)){disposeAvatar(others[uid].av);delete others[uid];}
@@ -6209,7 +6277,7 @@ function sendPos(now,force){
   if(!force&&now-L.lastSent<200)return; // 約每 200ms 一次，唔好每幀寫 Firebase
   L.lastSent=now;L.lastSentX=L.x;L.lastSentZ=L.z;L.lastSentYaw=L.yaw;L.lastMoving=L.moving;
   try{P.ref().update(Object.assign({name:myDisplayName(),skin:save.skin,ts:Date.now()},
-    window.__nsLobbyPos())).catch(()=>{});}catch(e){}
+    window.__nsLobbyPos(),window.__nsEmoteSyncState?window.__nsEmoteSyncState():{})).catch(()=>{});}catch(e){} /* v25 emote presence */
 }
 window.__nsLobbyStep=function(dt,now){
   if(!lobbyActive()){window.__nsLobbyHide();return false;}
@@ -6285,6 +6353,8 @@ window.__nsLobbyStep=function(dt,now){
   renderFrame();
   return true;
 };
+window.__nsLobbyAvatar=function(){return L.av;}; /* v25 emote 播喺大堂自己 avatar */
+window.__nsLobbySendPosForce=function(){sendPos(performance.now(),true);}; /* v25 emote 開始/停即刻同步 */
 /* 入大堂即刻報位置，等其他人即刻見到你 */
 const _enter=window.__nsOnEnterHome;
 window.__nsOnEnterHome=function(){
@@ -6876,7 +6946,7 @@ function nunTargets(){
   return list;
 }
 let aiPrincipal=null;
-function updateAiPrincipal(dt){if(G.adminBossOff){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}if(G.bossReadyT>0){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}
+function updateAiPrincipal(dt){if(G.adminBossFreeze){if(aiPrincipal)aiPrincipal.av.group.visible=true;return;}if(G.adminBossOff){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}if(G.bossReadyT>0){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}
   // 1 boss 玩家揀修女時，校長由 AI 控制（host 模擬+同步；單人校長本身已係 AI）
   const need=G.playing&&G.mode==="mp"&&G.bossKind==="nun"&&Object.keys(window.__v15BossKinds||{}).length===1;
   if(!need){if(aiPrincipal)aiPrincipal.av.group.visible=false;return;}
@@ -6912,6 +6982,7 @@ function updateAiPrincipal(dt){if(G.adminBossOff){if(aiPrincipal)aiPrincipal.av.
 function updateNun(dt){
   if(!nun)return;attachNun();
   if(G.adminBossOff){nun.active=false;nun.group.visible=false;try{if(aiPrincipal)aiPrincipal.av.group.visible=false;}catch(e){}return;} // v24 admin 趕走 boss
+  if(G.adminBossFreeze){nun.group.visible=G.playing;return;} // v26 admin 定住 boss
   if(G.bossReadyT>0){nun.active=false;nun.group.visible=false;updateAiPrincipal(dt);return;}
   updateAiPrincipal(dt);
   const playerIsNun=G.mode==="mp"&&(G.bossKind==="nun"||Object.values(remotes).some(r=>r.bossKind==="nun"));
@@ -7214,33 +7285,670 @@ window.__v17={cull:cull,classify:classify,
 })();
 </script>
 
+<style>
+/* ================= v25 Emote ================= */
+#toast{z-index:95}
+.emote-ic{display:flex;align-items:center;justify-content:center;font-size:34px;background:linear-gradient(180deg,rgba(60,44,52,.95),rgba(20,14,18,.95))}
+.shop-item .pv.emote-pv{align-items:center;font-size:60px;line-height:1}
+#btnEmote{display:block;right:104px;bottom:calc(292px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:58px;height:58px;font-size:11px;line-height:1.25}
+body.ghost-role #btnEmote{display:none!important} /* v25 Boss 冇 emote 掣 */
+#emoteScr{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(2,2,4,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#emoteScr.hidden{display:none}
+#emoteWheel{position:relative;width:min(78vw,420px,72dvh);aspect-ratio:1/1;filter:drop-shadow(0 18px 44px rgba(0,0,0,.75))}
+#emoteWheel svg{position:absolute;inset:0;width:100%;height:100%}
+#emoteWheel .sector{fill:rgba(12,12,16,.88);stroke:rgba(255,255,255,.09);stroke-width:1;cursor:pointer;transition:fill .12s}
+#emoteWheel .sector:hover{fill:rgba(74,58,84,.95);stroke:rgba(255,215,106,.65)}
+#emoteWheel .sector.locked{fill:rgba(8,8,10,.55);cursor:default}
+#emoteWheel .sector.locked:hover{fill:rgba(20,18,22,.7);stroke:rgba(255,255,255,.09)}
+.emote-lab{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#fff;width:26%}
+.emote-lab .e{font-size:clamp(26px,7vw,40px);line-height:1.05;text-shadow:0 3px 10px #000}
+.emote-lab .n{font-size:clamp(10px,2.6vw,13px);font-weight:800;text-shadow:0 2px 6px #000;white-space:nowrap}
+#emoteCenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:29%;aspect-ratio:1/1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#ffe9b0;font-weight:900;font-size:clamp(12px,3vw,16px);text-align:center;text-shadow:0 2px 8px #000}
+#emoteCenter .c{font-size:clamp(20px,5vw,30px);line-height:1.1}
+@media (max-width:430px){.icon-row{gap:6px}.icon-btn{min-width:52px;padding:7px 3px;font-size:11.5px}.icon-btn .ic-img{width:38px;height:38px}}
+#emoteHint{background:rgba(8,5,6,.78);border:1px solid rgba(255,215,106,.35);color:#e6dac2;border-radius:999px;padding:7px 18px;font-size:12.5px;font-weight:700;white-space:nowrap;max-width:94vw}
+</style>
+<div id="emoteScr" class="hidden" role="dialog" aria-label="Emote 動作輪">
+  <div id="emoteWheel">
+    <svg id="emoteSvg" viewBox="0 0 400 400" aria-hidden="true"></svg>
+    <div id="emoteLabs"></div>
+    <div id="emoteCenter"><div class="c">😀</div><div id="emoteCenterName">揀動作</div></div>
+  </div>
+  <div id="emoteHint">撳動作即播 · 未買嘅空格去商店買 · Esc 閂</div>
+</div>
 <script>
-/* ================= v24 Admin Panel（淨係 admin 帳戶） =================
-   判定：登入名係 admin，或者電郵 admin@ 開頭（大小寫不分）。
-   非 admin 唔顯示掣；每個功能執行前再驗證，唔淨係藏 UI。 */
+"use strict";
+/* ================= v25 Emote 系統 =================
+   Roblox 式 8 格動作輪；emote 喺商店用金幣買（wave 免費 starter）。
+   只有學生玩家可以播，Boss（role=ghost）冇掣、播唔到；AI boss/bots 唔播。
+   Emoting 第三身；撳 joystick / 任何 button / 移動鍵即停。
+   多人房 + 大堂 presence 同步 emote+emoteAt，其他人睇到。 */
+(function(){
+const EMOTES=[
+ {id:"wave", zh:"揮手", en:"Wave",           price:0,   icon:"👋", dur:2.4},
+ {id:"brush",zh:"掃膊", en:"Shoulder Brush", price:150, icon:"🫳", dur:2.6},
+ {id:"shiver",zh:"發震",en:"Shivering",      price:200, icon:"🥶", dur:2.6},
+ {id:"bow",  zh:"鞠躬", en:"Bow",            price:200, icon:"🙇", dur:2.4},
+ {id:"laugh",zh:"大笑", en:"Laugh",          price:250, icon:"😂", dur:2.6},
+ {id:"cheer",zh:"歡呼", en:"Cheer",          price:300, icon:"🙌", dur:2.6},
+ {id:"dance",zh:"跳舞", en:"Dance",          price:400, icon:"🕺", dur:4.0},
+ {id:"spin", zh:"轉圈", en:"Spin",           price:500, icon:"🌀", dur:2.8}
+];
+const emoteOf=id=>EMOTES.find(e=>e.id===id)||null;
+function ownedEmotes(){try{normSaveEmotes(save);}catch(e){}return save.emotes||["wave"];}
+window.__nsEmoteIds=EMOTES.map(e=>e.id);
+
+let selfState=null;      // {id,at,dur,av,context:"lobby"|"game"}
+let selfAv=null,selfAvSkin=null;
+window.__nsWheelOpen=false;
+window.__nsEmoting=false;
+window.__nsEmoteSyncState=function(){
+  return {emote:selfState?selfState.id:"",emoteAt:selfState?selfState.at:0};
+};
+function syncSelfEmote(){
+  try{if(typeof G!=="undefined"&&G.mode==="mp"&&typeof mpSyncSelf==="function")mpSyncSelf(true);}catch(e){}
+  try{if(window.__nsLobbySendPosForce)window.__nsLobbySendPosForce();}catch(e){}
+}
+
+/* ---------- 程序式 pose（GLB 骨 + 方塊後備） ---------- */
+function resetAvatarPose(av){
+  if(!av)return;
+  if(av.model){av.model.rotation.y=(av.modelBaseRotY!=null?av.modelBaseRotY:Math.PI);
+    av.model.position.y=(av.modelBaseY!=null?av.modelBaseY:0);}
+  if(av.fallback){av.fallback.rotation.set(0,0,0);av.fallback.position.y=0;}
+}
+function clearAvatarEmote(av){
+  if(!av)return;
+  av.emote=null;resetAvatarPose(av);
+}
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const smooth=v=>{v=clamp01(v);return v*v*(3-2*v);};
+function poseFor(id,t,dur){
+  const u=dur>0?t/dur:1, P={armLf:0,armLs:0,armRf:0,armRs:0,legLf:0,legRf:0,
+    bend:0,twist:0,tilt:0,headBack:0,headFwd:0,headTilt:0,bounce:0,spin:0};
+  const S=Math.sin;
+  if(id==="wave"){P.armRs=2.7+.38*S(t*9);P.armRf=.25;P.headTilt=.16;P.tilt=.05;}
+  else if(id==="brush"){P.armLf=1.25+.3*S(t*7.5);P.armLs=-.95+.35*S(t*7.5+1.2);
+    P.armRs=.3;P.twist=.38;P.headTilt=-.22;P.bend=.12;}
+  else if(id==="shiver"){P.armLf=.85;P.armLs=-.8;P.armRf=.85;P.armRs=-.8;
+    P.tilt=.07*S(t*42);P.twist=.05*S(t*37);P.headFwd=.38;P.bend=.22;
+    P.legLf=.16;P.legRf=.16;P.bounce=.012*Math.abs(S(t*21));}
+  else if(id==="bow"){const k=smooth(Math.min(u/.28,(1-u)/.28,1));
+    P.bend=1.02*k;P.headFwd=.3*k;P.armLs=.32*k;P.armRs=.32*k;
+    P.armLf=-.45*k;P.armRf=-.45*k;}
+  else if(id==="laugh"){P.headBack=.55;P.bend=-.16+.13*S(t*11);
+    P.armLf=.72;P.armLs=-.55;P.armRf=.72;P.armRs=-.55;
+    P.bounce=.035*Math.abs(S(t*11));P.headTilt=.1*S(t*5.5);}
+  else if(id==="cheer"){P.armLs=2.9;P.armRs=2.9;P.headBack=.22;
+    P.bounce=.24*Math.abs(S(t*5.6));P.legLf=.35*Math.max(0,S(t*5.6));
+    P.legRf=.35*Math.max(0,-S(t*5.6));P.bend=-.08;}
+  else if(id==="dance"){P.armLs=2.15+.85*S(t*6.2);P.armRs=2.15+.85*S(t*6.2+Math.PI);
+    P.armLf=.55*S(t*6.2+Math.PI);P.armRf=.55*S(t*6.2);
+    P.twist=.48*S(t*3.1);P.tilt=.2*S(t*6.2);P.headTilt=.28*S(t*3.1);
+    P.bounce=.1*Math.abs(S(t*6.2));
+    P.legLf=.5*Math.max(0,S(t*6.2));P.legRf=.5*Math.max(0,-S(t*6.2));}
+  else if(id==="spin"){const e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    P.spin=e*Math.PI*4;P.armLs=1.5;P.armRs=1.5;P.headBack=.16;
+    P.bounce=.07*Math.abs(S(u*Math.PI*4));}
+  return P;
+}
+function applyPose(av,P,b){
+  if(av.model&&av.bones){ /* GLB：面向 +Z，左手 +x；mixer 之後疊加 */
+    const B=av.bones;
+    if(B["arm-left"]){B["arm-left"].rotation.x+=-P.armLf*b;B["arm-left"].rotation.z+=P.armLs*b;}
+    if(B["arm-right"]){B["arm-right"].rotation.x+=-P.armRf*b;B["arm-right"].rotation.z+=-P.armRs*b;}
+    if(B["leg-left"])B["leg-left"].rotation.x+=-P.legLf*b;
+    if(B["leg-right"])B["leg-right"].rotation.x+=-P.legRf*b;
+    if(B.torso){B.torso.rotation.x+=P.bend*b;B.torso.rotation.y+=P.twist*b;B.torso.rotation.z+=P.tilt*b;}
+    if(B.head){B.head.rotation.x+=(-P.headBack+P.headFwd)*b;B.head.rotation.z+=P.headTilt*b;}
+    av.model.rotation.y=(av.modelBaseRotY!=null?av.modelBaseRotY:Math.PI)+P.spin*b;
+    av.model.position.y=(av.modelBaseY!=null?av.modelBaseY:0)+P.bounce*b;
+  }else if(av.fallback){ /* 方塊後備：面向 -Z，左手 -x */
+    av.armL.rotation.x+=P.armLf*b;av.armL.rotation.z+=-P.armLs*b;
+    av.armR.rotation.x+=P.armRf*b;av.armR.rotation.z+=P.armRs*b;
+    av.legL.rotation.x+=P.legLf*b;av.legR.rotation.x+=P.legRf*b;
+    av.fallback.rotation.x=(-P.bend+P.headBack*.45-P.headFwd*.3)*b;
+    av.fallback.rotation.y=(P.twist+P.spin)*b;
+    av.fallback.rotation.z=(P.tilt+P.headTilt*.5)*b;
+    av.fallback.position.y=P.bounce*b;
+  }
+}
+window.__nsApplyEmotePose=function(av,dt,speed){
+  if(!av||!av.emote)return;
+  /* 行緊就停（自己撳移動掣嗰陣 keydown/pointerdown 已停，呢度係保險+remote） */
+  if(speed>.65){const wasSelf=av._isSelf&&selfState&&selfState.av===av;
+    clearAvatarEmote(av);if(wasSelf)finishSelf();return;}
+  av.emote.t+=dt;
+  const e=av.emote;
+  if(e.t>=e.dur){const wasSelf=av._isSelf&&selfState&&selfState.av===av;
+    clearAvatarEmote(av);if(wasSelf)finishSelf();return;}
+  const blend=smooth(Math.min(e.t/.15,(e.dur-e.t)/.22,1));
+  applyPose(av,poseFor(e.id,e.t,e.dur),blend);
+};
+function playOnAvatar(av,id,t0){
+  const def=emoteOf(id);if(!av||!def)return false;
+  av.emote={id:id,t:Math.max(0,t0||0),dur:def.dur};
+  return true;
+}
+/* 其他玩家（多人 remote / 大堂 others）播同一個 emote；Boss 唔播 */
+window.__nsRemoteEmote=function(av,emote,emoteAt,role){
+  if(!av)return;
+  if(role==="ghost"){if(av.emote)clearAvatarEmote(av);return;}
+  if(!emote){if(av.emote){clearAvatarEmote(av);av._emoteAt=0;}return;}
+  if(av._emoteAt===emoteAt&&av.emote)return;
+  const def=emoteOf(emote);if(!def)return;
+  const age=(Date.now()-(emoteAt||0))/1000;
+  if(age>def.dur+.3)return; /* 舊訊號唔重播 */
+  av._emoteAt=emoteAt;
+  playOnAvatar(av,emote,Math.min(age,def.dur-.15));
+};
+
+/* ---------- 自己播 / 停 ---------- */
+function finishSelf(){ /* 自然播完或俾移動打斷（pose hook 呼叫） */
+  if(!selfState)return;
+  selfState=null;window.__nsEmoting=false;
+  if(selfAv)selfAv.group.visible=false;
+  syncSelfEmote();
+}
+function stopSelf(){
+  if(!selfState)return;
+  if(selfState.av)clearAvatarEmote(selfState.av);
+  finishSelf();
+}
+window.__nsStopEmote=stopSelf;
+function ensureSelfAv(){
+  if(selfAv&&selfAvSkin!==save.skin){disposeAvatar(selfAv);selfAv=null;}
+  if(!selfAv){selfAv=makeAvatar(save.skin,false,null);selfAvSkin=save.skin;selfAv._isSelf=true;}
+  return selfAv;
+}
+window.__nsEmoteHideSelf=function(){if(selfAv&&!selfState)selfAv.group.visible=false;};
+/* 遊戲入面 emoting 第三身鏡頭（loop 呼叫，return true = 已處理鏡頭） */
+window.__nsEmoteCamStep=function(f,bob,dt){
+  if(!selfState||selfState.context!=="game")return false;
+  if(!G.playing||G.role!=="student"||!G.alive){stopSelf();return false;}
+  const av=ensureSelfAv();selfState.av=av;
+  av.group.visible=true;
+  av.group.position.set(G.x,G.stairY||0,G.z);
+  av.group.rotation.y=Math.atan2(-f.x,-f.z);
+  animateAvatar(av,0,dt);
+  const camD=3.9;
+  camera.position.set(G.x-f.x*camD,2.5+bob,G.z-f.z*camD);
+  camera.lookAt(G.x+f.x*1.4,1.3,G.z+f.z*1.4);
+  return true;
+};
+function emoteSound(id){
+  try{
+    audio();
+    if(id==="dance"||id==="cheer"){tone(523,.12,"triangle",.1);setTimeout(()=>tone(659,.12,"triangle",.1),130);
+      setTimeout(()=>tone(784,.16,"triangle",.1),260);}
+    else if(id==="laugh"){tone(700,.09,"square",.05,900);setTimeout(()=>tone(760,.09,"square",.05,980),120);}
+    else tone(660,.1,"triangle",.07,880);
+  }catch(e){}
+}
+function playSelf(id){
+  const def=emoteOf(id);if(!def)return false;
+  if(!ownedEmotes().includes(id)){toast("未買「"+def.zh+" "+def.en+"」，去商店用 "+def.price+" 金幣買啦。");return false;}
+  let av=null,context=null;
+  if(typeof G!=="undefined"&&G.playing){
+    if(G.role!=="student"){toast("Boss 唔可以做動作，專心捉人啦。");return false;}
+    if(!G.alive||G.downed||G.dead||G.hidden||G.crawlT>0){toast("而家做唔到動作。");return false;}
+    av=ensureSelfAv();context="game";
+  }else{
+    av=window.__nsLobbyAvatar?window.__nsLobbyAvatar():null;
+    if(!av){toast("角色載入緊，等一陣再撳。");return false;}
+    context="lobby";
+  }
+  if(selfState&&selfState.av&&selfState.av!==av)clearAvatarEmote(selfState.av);
+  av._isSelf=true;
+  playOnAvatar(av,id,0);
+  selfState={id:id,at:Date.now(),dur:def.dur,av:av,context:context};
+  window.__nsEmoting=true;
+  emoteSound(id);
+  syncSelfEmote(); /* 即刻同步俾其他人睇，唔等下一輪位置同步 */
+  return true;
+}
+window.__nsPlayEmote=playSelf;
+/* watchdog：avatar 俾人 dispose / 入咗遊戲 / 變 boss 等情況唔好卡住 emoting 狀態 */
+setInterval(()=>{
+  if(!selfState)return;
+  if(Date.now()-selfState.at>(selfState.dur+.8)*1000){stopSelf();return;}
+  if(selfState.context==="game"&&(!G.playing||G.role!=="student"))stopSelf();
+  if(selfState.context==="lobby"&&typeof G!=="undefined"&&G.playing)stopSelf();
+},400);
+
+/* ---------- 停止條件：joystick / 任何 button / 移動鍵 ---------- */
+document.addEventListener("pointerdown",e=>{
+  if(!selfState)return;
+  if(e.target.closest&&e.target.closest("#emoteScr"))return; /* 揀 emote 嗰下唔停自己 */
+  if(e.target.closest&&e.target.closest("button,#joy"))stopSelf();
+},true);
+document.addEventListener("keydown",e=>{
+  if(!selfState)return;
+  const k=(e.key||"").toLowerCase();
+  if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright","shift"].includes(k))stopSelf();
+},true);
+
+/* ---------- Wheel UI ---------- */
+const scr=document.getElementById("emoteScr");
+const svg=document.getElementById("emoteSvg");
+const labs=document.getElementById("emoteLabs");
+const centerName=document.getElementById("emoteCenterName");
+function polar(cx,cy,r,deg){const a=deg*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function sectorPath(i){
+  const c=-90+i*45,gap=1.7,a0=c-22.5+gap,a1=c+22.5-gap,R=192,r=60,C=200;
+  const [x0,y0]=polar(C,C,R,a0),[x1,y1]=polar(C,C,R,a1);
+  const [x2,y2]=polar(C,C,r,a1),[x3,y3]=polar(C,C,r,a0);
+  return "M"+x0.toFixed(1)+" "+y0.toFixed(1)+" A"+R+" "+R+" 0 0 1 "+x1.toFixed(1)+" "+y1.toFixed(1)+
+    " L"+x2.toFixed(1)+" "+y2.toFixed(1)+" A"+r+" "+r+" 0 0 0 "+x3.toFixed(1)+" "+y3.toFixed(1)+" Z";
+}
+function buildWheel(){
+  const owned=ownedEmotes();
+  svg.innerHTML="";labs.innerHTML="";
+  centerName.textContent="揀動作";
+  EMOTES.forEach((def,i)=>{
+    const has=owned.includes(def.id);
+    const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+    path.setAttribute("d",sectorPath(i));
+    path.setAttribute("class","sector"+(has?"":" locked"));
+    path.addEventListener("mouseenter",()=>{centerName.textContent=has?(def.zh+" "+def.en):"未買 · "+def.price+" 金幣";});
+    path.addEventListener("click",e=>{
+      e.stopPropagation();
+      if(!has){toast("空格嚟㗎——「"+def.zh+" "+def.en+"」去商店用 "+def.price+" 金幣買，買咗就會出現喺呢格。");
+        try{tone(200,.2,"square",.12);}catch(err){}return;}
+      closeWheel();
+      playSelf(def.id);
+    });
+    svg.appendChild(path);
+    if(has){
+      const c=-90+i*45,[lx,ly]=polar(50,50,31.5,c);
+      const lab=document.createElement("div");
+      lab.className="emote-lab";lab.style.left=lx+"%";lab.style.top=ly+"%";
+      lab.innerHTML='<div class="e">'+def.icon+'</div><div class="n">'+def.zh+" "+def.en+"</div>";
+      labs.appendChild(lab);
+    }
+  });
+}
+function openWheel(){
+  if(typeof authGateOpen!=="undefined"&&authGateOpen)return;
+  if(typeof G!=="undefined"&&G.playing&&G.role!=="student"){
+    toast("Boss 唔可以做動作，專心捉人啦。");return;}
+  if(typeof G!=="undefined"&&G.playing&&(!G.alive||G.downed||G.dead)){
+    toast("而家做唔到動作。");return;}
+  buildWheel();
+  scr.classList.remove("hidden");
+  window.__nsWheelOpen=true;
+  try{audio();tone(740,.07,"sine",.07);}catch(e){}
+}
+function closeWheel(){
+  scr.classList.add("hidden");
+  window.__nsWheelOpen=false;
+}
+window.__nsOpenEmoteWheel=openWheel;
+scr.addEventListener("click",e=>{if(e.target===scr)closeWheel();});
+document.addEventListener("keydown",e=>{
+  const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if(typing)return;
+  if(e.key==="Escape"&&window.__nsWheelOpen){closeWheel();return;}
+  if((e.key==="b"||e.key==="B")&&!e.repeat){
+    if(window.__nsWheelOpen)closeWheel();
+    else if((typeof G!=="undefined"&&G.playing)||!document.getElementById("menuScr").classList.contains("hidden"))openWheel();
+  }
+});
+const btnGame=document.getElementById("btnEmote");
+if(btnGame){
+  btnGame.addEventListener("pointerdown",e=>{e.stopPropagation();});
+  btnGame.addEventListener("click",e=>{e.stopPropagation();openWheel();});
+}
+const btnLobby=document.getElementById("btnEmoteLobby");
+if(btnLobby)btnLobby.addEventListener("click",()=>openWheel());
+
+/* ---------- 商店 / 背包 ---------- */
+window.__nsRenderEmoteShop=function(){
+  const grid=document.getElementById("emoteGrid");if(!grid)return;
+  grid.innerHTML="";
+  const owned=ownedEmotes();
+  EMOTES.forEach(def=>{
+    const has=owned.includes(def.id);
+    const d=document.createElement("div");
+    d.className="shop-item"+(has?" equipped":" locked");
+    d.innerHTML=(has?'<div class="badge">已擁有</div>':"")+
+      '<div class="pv emote-pv">'+def.icon+'</div>'+
+      '<div class="nm">'+def.zh+" "+def.en+'</div>'+
+      '<div class="pr">'+(has?"已擁有":(def.price===0?"免費":COIN_SVG+def.price+" 金幣"))+"</div>";
+    const b=document.createElement("button");
+    b.textContent=has?"已擁有 ✓":"解鎖";
+    b.className=has?"on":"buy";
+    b.onclick=()=>{
+      audio();
+      if(has)return;
+      if(save.coins<def.price){toast("金幣唔夠！贏一局 +100，拎鎖匙 +20。");tone(200,.2,"square",.12);return;}
+      save.coins-=def.price;save.emotes.push(def.id);
+      persist();renderShop();
+      toast("解鎖咗「"+def.zh+" "+def.en+"」！撳「動作」掣開 wheel 用啦。");sPickup();
+    };
+    d.appendChild(b);grid.appendChild(d);
+  });
+};
+window.__nsRenderEmoteInv=function(){
+  const grid=document.getElementById("invEmoteGrid");if(!grid)return;
+  grid.innerHTML="";
+  const owned=ownedEmotes();
+  EMOTES.filter(def=>owned.includes(def.id)).forEach(def=>{
+    const d=document.createElement("div");
+    d.className="shop-item";
+    d.innerHTML='<div class="pv emote-pv">'+def.icon+'</div>'+
+      '<div class="nm">'+def.zh+" "+def.en+'</div><div class="pr">已擁有</div>';
+    const b=document.createElement("button");
+    b.textContent="播一次";
+    b.onclick=()=>{
+      audio();
+      document.getElementById("invScr").classList.add("hidden");
+      playSelf(def.id);
+    };
+    d.appendChild(b);grid.appendChild(d);
+  });
+};
+})();
+</script>
+
+<script>
+/* ================= v26 Admin Panel（UID 鎖死） =================
+   判定：Firebase auth.uid === ADMIN_UID 先係 admin，唔再睇登入名；
+   本機帳戶 fallback 冇 UID，一律唔係 admin。
+   非 admin 唔顯示掣；每個功能執行前再驗 UID，唔淨係藏 UI。
+   跨 client 指令經 Firebase admin/ 節點同步（rules：只有該 UID 可寫，
+   已登入用戶可讀）；封鎖寫 banned/$uid，登入／入房時檢查。 */
 (function(){
 "use strict";
-var pendingTp=null,pendingSummon=false;
-function isAdmin(){
+var ADMIN_UID="SaAfkiAhnfgREecFf3QhCYfBiEx1";
+var pendingTp=null,pendingSummon=false,pendingOpenDoors=false;
+var bootAt=Date.now(),seenSig={},sigInit=false,listenUid=null,banUid=null,kicked=false,lastFbTry=0;
+function authUid(){
   try{
-    if(!currentAccount||!currentAccount.username)return false;
-    var u=String(currentAccount.username).trim().toLowerCase();
-    return u==="admin"||u.indexOf("admin@")===0;
-  }catch(e){return false;}
+    if(typeof firebase!=="undefined"&&firebase.apps&&firebase.apps.length&&firebase.auth){
+      var u=firebase.auth().currentUser;
+      return u?u.uid:null; /* Firebase 已載入就以 auth 為準，登出即冇權 */
+    }
+  }catch(e){}
+  return (typeof currentAccount!=="undefined"&&currentAccount&&currentAccount.uid)||null;
 }
+function isAdminUid(uid){return !!uid&&uid===ADMIN_UID;}
+function isAdmin(){return isAdminUid(authUid());}
 function el(id){return document.getElementById(id);}
 function refreshAdminBtn(){
   var b=el("btnAdmin");if(!b)return;
   b.style.display=isAdmin()?"":"none";
   if(!isAdmin()){var p=el("adminScr");if(p)p.classList.add("hidden");}
-  var g=el("btnAdminGod"),sp=el("btnAdminSpeed");
+  var g=el("btnAdminGod"),sp=el("btnAdminSpeed"),fz=el("btnAdminFreeze");
   if(g){g.textContent="無敵："+(G.adminGod?"開":"關");g.classList.toggle("on",!!G.adminGod);}
   if(sp){sp.textContent="加速："+(G.adminSpeed?"開":"關");sp.classList.toggle("on",!!G.adminSpeed);}
+  if(fz){fz.textContent="定住 Boss："+(G.adminBossFreeze?"開":"關");fz.classList.toggle("on",!!G.adminBossFreeze);}
 }
 function guard(){
   if(isAdmin())return true;
-  refreshAdminBtn();toast("Admin 功能淨係 admin 帳戶用到。");return false;
+  refreshAdminBtn();toast("Admin 功能淨係 Admin UID 帳戶用到。");return false;
 }
+function fb(){return (typeof db!=="undefined"&&db)?db:null;}
+function adminWrite(path,val,okMsg){
+  var d=fb();
+  if(!d){toast("未連到 Firebase，Admin 指令傳唔到。");return Promise.resolve(false);}
+  return d.ref(path).set(val).then(function(){if(okMsg)toast(okMsg);return true;})
+    .catch(function(e){toast("Admin 指令失敗（"+((e&&e.code)||"權限／連線問題")+"）。Firebase rules 發布咗未？");return false;});
+}
+/* ---------- 玩家名單（房間 + 在線） ---------- */
+function refreshPlayerList(){
+  var sel=el("adminPlayerSel");if(!sel)return;
+  var prev=sel.value;
+  sel.innerHTML="";
+  function add(value,label){
+    var o=document.createElement("option");o.value=value;o.textContent=label;sel.appendChild(o);
+  }
+  add("","— 揀玩家 —");
+  var roomPlayers={};
+  function fillOnline(){
+    try{
+      var users=(window.__nsPresence&&window.__nsPresence.users())||{};
+      var now=Date.now(),seenUid={};
+      Object.keys(roomPlayers).forEach(function(id){if(roomPlayers[id].uid)seenUid[roomPlayers[id].uid]=1;});
+      Object.keys(users).forEach(function(uid){
+        var u=users[uid];
+        if(!u||now-(u.ts||0)>=90000||seenUid[uid])return;
+        add("online|"+uid+"|",((u.name||"學生")+"（在線"+(uid===ADMIN_UID?" · Admin":"")+"）"));
+      });
+    }catch(e){}
+    if(prev)sel.value=prev;
+  }
+  if(typeof playersRef!=="undefined"&&playersRef&&G.mode==="mp"){
+    playersRef.once("value").then(function(snap){
+      roomPlayers=snap.val()||{};
+      Object.keys(roomPlayers).forEach(function(id){
+        var p=roomPlayers[id]||{};
+        add("room|"+(p.uid||"")+"|"+id,
+          ((p.name||"學生")+(id===G.myId?"（你）":"")+" · "+(p.role==="ghost"?"Boss":"學生")+" · 房間 "+(G.room||"")));
+      });
+      fillOnline();
+    }).catch(function(){fillOnline();});
+  }else fillOnline();
+}
+function selectedPlayer(){
+  var sel=el("adminPlayerSel");
+  if(!sel||!sel.value)return null;
+  var parts=sel.value.split("|");
+  var label=sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].textContent:"玩家";
+  return {kind:parts[0],uid:parts[1]||"",playerId:parts[2]||"",label:label};
+}
+/* ---------- 踢 / 封鎖 ---------- */
+function kickPlayer(){
+  if(!guard())return;
+  var t=selectedPlayer();
+  if(!t||t.kind!=="room"||!t.playerId){toast("先喺名單揀房間入面嘅玩家。");return;}
+  if(t.playerId===G.myId){toast("唔可以踢自己。");return;}
+  if(!t.uid){toast("呢個玩家冇 UID（舊版 client），踢唔到，叫佢更新再入。");return;}
+  adminWrite("admin/kick/"+t.uid,{room:G.room||"",playerId:t.playerId,ts:Date.now(),by:ADMIN_UID})
+    .then(function(ok){
+      if(!ok)return;
+      try{if(playersRef)playersRef.child(t.playerId).remove();}catch(e){}
+      toast("Admin：已踢走 "+t.label);
+      setTimeout(refreshPlayerList,600);
+    });
+}
+function banPlayer(unban){
+  if(!guard())return;
+  var t=selectedPlayer();
+  if(!t||!t.uid){toast("先喺名單揀有 UID 嘅玩家（房間／在線）。");return;}
+  if(t.uid===ADMIN_UID){toast("唔可以封鎖 Admin 自己。");return;}
+  if(unban){
+    var d=fb();if(!d){toast("未連到 Firebase。");return;}
+    d.ref("banned/"+t.uid).remove()
+      .then(function(){toast("Admin：已解除封鎖 "+t.label);})
+      .catch(function(e){toast("解封失敗（"+((e&&e.code)||"權限問題")+"）。");});
+    return;
+  }
+  adminWrite("banned/"+t.uid,{name:t.label,ts:Date.now(),by:ADMIN_UID,reason:"admin ban"})
+    .then(function(ok){
+      if(!ok)return;
+      toast("Admin：已封鎖 "+t.label+"（登入／入房會被擋）");
+      if(t.kind==="room"&&t.playerId){
+        adminWrite("admin/kick/"+t.uid,{room:G.room||"",playerId:t.playerId,ts:Date.now(),by:ADMIN_UID});
+        try{if(playersRef)playersRef.child(t.playerId).remove();}catch(e){}
+      }
+      setTimeout(refreshPlayerList,600);
+    });
+}
+/* ---------- 廣播 / 世界 ---------- */
+function broadcast(){
+  if(!guard())return;
+  var inp=el("adminBroadcastIn");
+  var text=inp?String(inp.value||"").trim():"";
+  if(!text){toast("入咗廣播訊息先。");return;}
+  adminWrite("admin/broadcast",{text:text.slice(0,120),ts:Date.now(),by:ADMIN_UID},"Admin：廣播已傳送")
+    .then(function(ok){if(ok&&inp)inp.value="";});
+}
+function showBroadcast(text){
+  var b=el("adminBroadcastBanner");
+  if(!b){
+    b=document.createElement("div");b.id="adminBroadcastBanner";
+    b.style.cssText="display:none;position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);z-index:120;background:rgba(60,8,10,.95);border:1px solid #ff5545;border-radius:14px;padding:12px 20px;color:#fff;font-weight:900;text-align:center;max-width:92vw;box-sizing:border-box;pointer-events:none";
+    document.body.appendChild(b);
+  }
+  b.textContent="📣 Admin 廣播："+text;
+  b.style.display="block";
+  clearTimeout(b._t);b._t=setTimeout(function(){b.style.display="none";},7000);
+}
+function openAllDoors(silent){
+  var n=0;
+  try{
+    doors.forEach(function(d){
+      if(d.locked||!d.open){n++;}
+      d.locked=false;
+      try{setDoor(d,true,{});}catch(e){}
+      try{if(G.mode==="mp")mpSyncDoor(d);}catch(e){}
+    });
+    try{updateQuestHUD();}catch(e){}
+  }catch(e){}
+  if(!silent)toast("Admin：全部門開晒（"+n+" 道原本鎖住／閂住）");
+}
+function adminOpenDoors(){
+  if(!guard())return;
+  if(G.playing)openAllDoors(false);
+  else{pendingOpenDoors=true;toast("Admin 開門排隊：入局自動開晒全部門");}
+  adminWrite("admin/openDoors",{room:G.room||"",ts:Date.now(),by:ADMIN_UID});
+}
+function toggleFreeze(){
+  if(!guard())return;
+  G.adminBossFreeze=!G.adminBossFreeze;
+  refreshAdminBtn();
+  toast("Admin 定住 Boss："+(G.adminBossFreeze?"開（AI／玩家 Boss 都郁唔到）":"關"));
+  adminWrite("admin/bossFreeze",{on:!!G.adminBossFreeze,ts:Date.now(),by:ADMIN_UID});
+}
+function endGameNow(){
+  if(!guard())return;
+  if(!G.playing&&G.mode!=="mp"){toast("入咗遊戲先結束到一局。");return;}
+  adminWrite("admin/endGame",{room:G.room||"",ts:Date.now(),by:ADMIN_UID});
+  if(G.mode==="mp"&&typeof stateRef!=="undefined"&&stateRef){
+    stateRef.update({phase:"ended",winner:"admin"});
+    toast("Admin：即刻結束呢局");
+  }else if(G.playing){
+    endGame(false,"Admin 結束咗呢局","呢局俾 Admin 即刻結束。撳「再玩一局」返大堂再嚟。","ghost");
+  }
+}
+/* ---------- 指定 Boss ---------- */
+function makeBoss(target){
+  if(!guard())return;
+  var isSelf=!target;
+  if(G.mode==="solo"){
+    if(!isSelf){toast("單人模式淨係指定到自己做 Boss。");return;}
+    if(!G.playing){toast("入咗單人遊戲先指定到自己做 Boss。");return;}
+    G.role="ghost";G.bossKind="principal";G.downed=false;G.dead=false;G.alive=true;
+    G.adminBossOff=true;
+    try{if(aiGhost){aiGhost.active=false;aiGhost.av.group.visible=false;}}catch(e){}
+    try{ensureBossSelf();updateHUD();updatePlayerList();}catch(e){}
+    toast("Admin：你而家係小丑校長（第三身，撳攻擊掣捉隊友）");
+    return;
+  }
+  if(G.mode!=="mp"||typeof playersRef==="undefined"||!playersRef){
+    toast("入咗房間（大堂或者遊戲中）先指定到 Boss。");return;
+  }
+  var playerId=isSelf?G.myId:target.playerId;
+  var uid=isSelf?authUid():target.uid;
+  if(!playerId){toast("先喺名單揀房間入面嘅玩家。");return;}
+  /* 大堂指定：寫 forceBoss，host 開局時跟；遊戲中指定：即時改 role 同步 */
+  adminWrite("admin/forceBoss",{room:G.room||"",playerId:playerId,uid:uid||"",ts:Date.now(),by:ADMIN_UID});
+  if(!G.playing){
+    toast("Admin：下一局 Boss 指定咗 "+(isSelf?"你自己":target.label)+"（開局生效）");
+    return;
+  }
+  playersRef.once("value").then(function(snap){
+    var players=snap.val()||{},updates={};
+    Object.keys(players).forEach(function(id){
+      if(id===playerId){
+        updates[id+"/role"]="ghost";
+        updates[id+"/bossKind"]=(players[id]&&players[id].bossPref)==="nun"?"nun":"principal";
+        updates[id+"/alive"]=true;updates[id+"/downed"]=false;updates[id+"/dead"]=false;
+      }else if(players[id]&&players[id].role==="ghost"){
+        updates[id+"/role"]="student";updates[id+"/bossKind"]="";
+      }
+    });
+    return playersRef.update(updates);
+  }).then(function(){
+    try{
+      if(typeof stateRef!=="undefined"&&stateRef)
+        stateRef.update({ghostId:playerId,ghostIds:[playerId]});
+    }catch(e){}
+    toast("Admin：Boss 已指定做 "+(isSelf?"你自己":target.label));
+    setTimeout(refreshPlayerList,600);
+  }).catch(function(e){toast("指定 Boss 失敗（"+((e&&e.code)||"連線問題")+"）。");});
+}
+/* ---------- 跨 client 訊號監聽（所有登入用戶） ---------- */
+function handleSignals(v){
+  if(!v||typeof v!=="object")return;
+  var first=!sigInit;sigInit=true;
+  function fresh(key,obj){
+    if(!obj||!obj.ts)return false;
+    if(seenSig[key]===obj.ts)return false;
+    seenSig[key]=obj.ts;
+    if(first)return false; /* 首次 snapshot 唔重播舊指令 */
+    return obj.ts>bootAt-5000;
+  }
+  if(v.broadcast&&fresh("broadcast",v.broadcast)&&v.broadcast.text)
+    showBroadcast(String(v.broadcast.text));
+  if(v.bossFreeze&&v.bossFreeze.ts&&seenSig.bossFreeze!==v.bossFreeze.ts){
+    seenSig.bossFreeze=v.bossFreeze.ts;
+    G.adminBossFreeze=!!v.bossFreeze.on;
+    refreshAdminBtn();
+    if(!first)toast("Admin 定住 Boss："+(G.adminBossFreeze?"開":"關"));
+  }
+  if(v.openDoors&&fresh("openDoors",v.openDoors)){
+    if(G.playing&&v.openDoors.room&&v.openDoors.room===G.room)openAllDoors(false);
+  }
+  if(v.endGame&&fresh("endGame",v.endGame)){
+    if(G.playing&&!G.ended&&v.endGame.room&&v.endGame.room===G.room)
+      endGame(false,"Admin 結束咗呢局","呢局俾 Admin 即刻結束。撳「再玩一局」返大堂再嚟。","ghost");
+  }
+  var uid=authUid();
+  if(uid&&v.kick&&v.kick[uid]&&fresh("kick",v.kick[uid])&&!isAdmin()){
+    var k=v.kick[uid];
+    if(G.mode==="mp"&&(!k.room||k.room===G.room)&&!kicked){
+      kicked=true;
+      toast("你俾 Admin 踢出咗房間。");
+      try{leaveRoom();}catch(e){}
+      setTimeout(function(){kicked=false;},3000);
+    }
+  }
+}
+function checkBan(){
+  var uid=authUid(),d=fb();
+  if(!uid||!d||isAdminUid(uid))return;
+  d.ref("banned/"+uid).once("value").then(function(snap){
+    if(snap.exists()){
+      toast("你嘅帳戶俾 Admin 封鎖咗。");
+      try{if(G.mode==="mp")leaveRoom();}catch(e){}
+      try{logout();}catch(e){}
+      try{authMsg("你嘅帳戶俾 Admin 封鎖咗，登入唔到。","info");}catch(e){}
+    }
+  }).catch(function(){}); /* rules 未發布讀唔到就唔擋正常玩家 */
+}
+window.__nsCheckBan=checkBan;
+function ensureListeners(){
+  var uid=authUid(),d=fb();
+  if(!uid||!d){
+    if(currentAccount&&currentAccount.uid&&typeof ensureFirebase==="function"&&Date.now()-lastFbTry>15000){
+      lastFbTry=Date.now();ensureFirebase({quiet:true}).catch(function(){});
+    }
+    return;
+  }
+  if(listenUid===uid)return;
+  listenUid=uid;sigInit=false;seenSig={};
+  try{d.ref("admin").on("value",function(snap){handleSignals(snap.val());},function(){});}catch(e){}
+  if(banUid!==uid){
+    banUid=uid;
+    try{d.ref("banned/"+uid).on("value",function(snap){
+      if(snap.exists()&&!isAdminUid(uid))checkBan();
+    },function(){});}catch(e){}
+  }
+  checkBan();
+}
+/* ---------- 原有 v24 功能 ---------- */
 function teleport(x,z,label){
   if(!guard())return;
   if(G.playing&&!G.inReadyRoom){G.x=x;G.z=z;G.stairY=0;toast("Admin 傳送："+label);}
@@ -7306,10 +8014,11 @@ var actions={
   "unlock":function(){
     save.skins=SKINS.map(function(s){return s.id;});
     save.torches=TORCHES.map(function(t){return t.id;});
+    save.emotes=["wave","brush","shiver","bow","laugh","cheer","dance","spin"]; /* v25 */
     persist();refreshCoins();
     try{renderShop();}catch(e){}
     try{applySaveToUI();}catch(e){}
-    toast("Admin：全部皮膚＋電筒色解鎖晒");
+    toast("Admin：全部皮膚＋電筒色＋Emote 解鎖晒");
   },
   "tp-gate":function(){teleport(-52.5,0,"校門口");},
   "tp-f1":function(){teleport(-2,0,"地下走廊");},
@@ -7321,12 +8030,26 @@ var actions={
   "god":function(){G.adminGod=!G.adminGod;refreshAdminBtn();toast("Admin 無敵："+(G.adminGod?"開":"關"));},
   "speed":function(){G.adminSpeed=!G.adminSpeed;refreshAdminBtn();toast("Admin 加速："+(G.adminSpeed?"開":"關"));},
   "quest":completeQuestStep,
-  "escape-key":giveEscapeKey
+  "escape-key":giveEscapeKey,
+  "players-refresh":function(){refreshPlayerList();toast("Admin：玩家名單更新咗");},
+  "kick":kickPlayer,
+  "ban":function(){banPlayer(false);},
+  "unban":function(){banPlayer(true);},
+  "make-boss-sel":function(){
+    var t=selectedPlayer();
+    if(!t||t.kind!=="room"){toast("先喺名單揀房間入面嘅玩家。");return;}
+    makeBoss(t);
+  },
+  "make-boss-self":function(){makeBoss(null);},
+  "broadcast":broadcast,
+  "open-doors":adminOpenDoors,
+  "boss-freeze":toggleFreeze,
+  "end-game":endGameNow
 };
 function bind(){
   var b=el("btnAdmin"),p=el("adminScr"),c=el("btnAdminClose");
   if(!b||!p)return;
-  b.onclick=function(){if(!guard())return;refreshAdminBtn();p.classList.remove("hidden");};
+  b.onclick=function(){if(!guard())return;refreshAdminBtn();refreshPlayerList();p.classList.remove("hidden");};
   if(c)c.onclick=function(){p.classList.add("hidden");};
   p.addEventListener("click",function(e){if(e.target===p)p.classList.add("hidden");});
   Array.prototype.forEach.call(p.querySelectorAll("[data-admin]"),function(btn){
@@ -7343,6 +8066,7 @@ function bind(){
   refreshAdminBtn();
   setInterval(function(){
     refreshAdminBtn();
+    ensureListeners();
     if(pendingTp&&G.playing&&!G.inReadyRoom&&isAdmin()){
       G.x=pendingTp.x;G.z=pendingTp.z;G.stairY=0;
       toast("Admin 傳送："+pendingTp.label);pendingTp=null;
@@ -7350,11 +8074,15 @@ function bind(){
     if(pendingSummon&&G.playing&&!G.inReadyRoom&&isAdmin()){
       pendingSummon=false;summonBoss();
     }
+    if(pendingOpenDoors&&G.playing&&isAdmin()){
+      pendingOpenDoors=false;openAllDoors(false);
+    }
   },700);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);
 else bind();
-window.__nsAdmin={isAdmin:isAdmin,refresh:refreshAdminBtn};
+window.__nsAdmin={isAdmin:isAdmin,isAdminUid:isAdminUid,ADMIN_UID:ADMIN_UID,refresh:refreshAdminBtn,
+  refreshPlayers:refreshPlayerList,checkBan:checkBan};
 })();
 </script>
 </body>
