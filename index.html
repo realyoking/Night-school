@@ -3110,7 +3110,7 @@ const G={
   mode:"menu", // menu | solo | mp
   playing:false, role:"student", alive:true,
   x:-26,z:0,yaw:-Math.PI/2,pitch:0, // yaw: facing +x when -PI/2? forward=(sin? ) see move code
-  battery:100,torchOn:true,stamina:100,
+  battery:100,torchOn:true,stamina:100,exhausted:false,stamDelay:0,
   keys:0, keysTaken:[false,false,false,false,false],
   earned:0, caughtRewarded:false, ended:false,
   name:"學生", room:"", isHost:false, myId:"p"+Math.random().toString(36).slice(2,9),
@@ -3724,7 +3724,7 @@ function escapeHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"
 
 /* ================= 開局 / 結束 ================= */
 function resetWorld(){
-  G.keys=0;G.keysTaken=[false,false,false,false,false];G.battery=100;G.torchOn=true;G.stamina=100;
+  G.keys=0;G.keysTaken=[false,false,false,false,false];G.battery=100;G.torchOn=true;G.stamina=100;G.exhausted=false;G.stamDelay=0;
   G.alive=true;G.ended=false;G.earned=0;G.caughtRewarded=false;G.pitch=0;G.eventTimer=16+Math.random()*14;
   G.entered=false;G.firstMatch=!save.playedOnce;
   G.day=1;G.caughtFreeze=false;G.hidden=false;G.hideSpot=null;G.seenHide=false;G.crouch=false;
@@ -4015,7 +4015,7 @@ function onCaught(){
 }
 function respawnAtGate(){
   G.alive=true;G.x=-52.5;G.z=0;G.yaw=-Math.PI/2;G.pitch=0;
-  G.battery=Math.max(G.battery,65);G.torchOn=true;G.stamina=100;
+  G.battery=Math.max(G.battery,65);G.torchOn=true;G.stamina=100;G.exhausted=false;G.stamDelay=0;
   G.hidden=false;G.hideSpot=null;G.seenHide=false;G.crouch=false;
   G.detection=0;G.chasing=false;G.blackoutT=0;G.trapSlowT=0;G.crawlT=0;G.entered=false;
   $("hideSlats").classList.remove("on");$("crawlOverlay").classList.remove("on");
@@ -4415,7 +4415,7 @@ function updateTraps(dt){
     if(G.playing&&G.alive&&G.role==="student"&&!G.hidden&&G.crawlT<=0&&!G.caughtFreeze
       &&Math.hypot(G.x-t.x,G.z-t.z)<.48){
       t.sprung=true;t.resetT=42;t.anim=0;
-      G.trapSlowT=2.3;G.stamina=Math.max(0,G.stamina-32);
+      G.trapSlowT=2.3;G.stamina=Math.max(0,G.stamina-32);G.stamDelay=3;if(G.stamina<=0)G.exhausted=true;
       sTrap();if(navigator.vibrate)navigator.vibrate([90,40,140]);
       bigMsg("踩中捕獸夾！","#ff5545",1600);
       toast("啪！隻腳俾夾住，行唔快 — 校長聽到聲嚟緊喇！");
@@ -4966,8 +4966,18 @@ function step(dt,now){
   if(immobilized){mx=0;mz=0;len=0;}
   if(G.trapSlowT>0)G.trapSlowT-=dt;
   const wantRun=(keysDown["shift"]||touchRun)&&len>.1&&!G.crouch&&G.trapSlowT<=0;
-  const running=wantRun&&G.stamina>1&&G.role==="student"&&G.alive;
-  if(running)G.stamina=Math.max(0,G.stamina-dt*26);else G.stamina=Math.min(100,G.stamina+dt*15);
+  /* v32 體力：用晒要抖夠先跑得返（exhausted 鎖到回 30），停跑 3 秒後先開始回復 */
+  if(G.exhausted&&G.stamina>=30)G.exhausted=false;
+  const running=wantRun&&!G.exhausted&&G.stamina>0&&G.role==="student"&&G.alive;
+  if(running){
+    G.stamina=Math.max(0,G.stamina-dt*26);
+    G.stamDelay=3; /* 每次消耗體力都重置：停跑後等 3 秒先回 */
+    if(G.stamina<=0&&!G.exhausted){G.exhausted=true;toast("體力用晒！抖下先，回復到 30 先跑得返。");}
+  }else if(G.stamDelay>0){
+    G.stamDelay=Math.max(0,G.stamDelay-dt); /* 3 秒內唔回復，唔好即回即跑 */
+  }else{
+    G.stamina=Math.min(100,G.stamina+dt*15);
+  }
   let speed=G.role==="ghost"?4.05: /* v28 nerf 玩家 boss 4.32→4.05 */(running?5.3:(G.crouch?1.62:3.25));
   if(G.liftProtectT>0){G.liftProtectT-=dt;if(G.role==="student")speed*=1.35;}
   if(G.adminSpeed)speed*=1.8; // v24 admin 加速
@@ -5111,7 +5121,10 @@ function step(dt,now){
   }
   refreshInteractPrompt();
   const stamR=Math.round(G.stamina);
-  if(G._stamR!==stamR){G._stamR=stamR;$("stamFill").style.width=stamR+"%";}
+  if(G._stamR!==stamR||G._exh!==!!G.exhausted){G._stamR=stamR;G._exh=!!G.exhausted;
+    const sf=$("stamFill");sf.style.width=stamR+"%";
+    sf.style.background=G.exhausted?"linear-gradient(90deg,#5a0d10,#ff2a22)":"";
+    sf.style.opacity=G.exhausted?.55+.45*Math.abs(Math.sin(now*.006)):1;}
 
   /* --- pickups --- */
   if(G.alive&&G.role==="student"&&!G.hidden&&G.crawlT<=0&&!G.caughtFreeze){
@@ -5128,7 +5141,7 @@ function step(dt,now){
     medkitMeshes.forEach(b=>{
       if(!b.taken&&Math.hypot(G.x-b.x,G.z-b.z)<1.1){
         vmTouch("pickup");b.taken=true;b.group.visible=false;
-        G.stamina=100;G.trapSlowT=0;G.battery=Math.min(100,G.battery+15);
+        G.stamina=100;G.exhausted=false;G.stamDelay=0;G.trapSlowT=0;G.battery=Math.min(100,G.battery+15);
         if(G.mode==="solo"&&G.downed){/* 醫療包唔救倒地，要隊友扶 */}
         sBattery();tone(880,.3,"triangle",.13,1320);makeNoise(5,b.x,b.z);
         toast("執到醫療包：體力回滿、電量 +15%");updateHUD();
@@ -7024,7 +7037,7 @@ function downPlayer(source){
 const _onCaught=onCaught;
 onCaught=function(){ if(G.adminGod)return; if(G.role==="student"&&G.alive&&!G.ended&&!G.caughtFreeze){G.caughtFreeze=true;downPlayer("校長");} else _onCaught(); };
 function revivePlayer(by){
-  if(!G.downed)return;G.downed=false;G.downT=0;G.stamina=70;G.battery=Math.max(G.battery,40);
+  if(!G.downed)return;G.downed=false;G.downT=0;G.stamina=70;G.exhausted=false;G.stamDelay=0;G.battery=Math.max(G.battery,40);
   bigMsg("俾"+by+"救返！","#7dff9d",2000);toast("快走！再倒地就真死。");
   if(G.mode==="mp")mpSyncSelf(true);updateHUD();
 }
