@@ -3052,6 +3052,20 @@ let shadowFigure=null,shadowTimer=0,showcase=[];
 function refreshShowcase(){showcase.forEach(disposeAvatar);showcase=[];const st=makeAvatar(save.skin,false,null);st.group.position.set(-38.9,0,-3.3);st.group.rotation.y=Math.PI/2+.3;const gh=makeAvatar("ghost",true,null);gh.group.position.set(-38.2,0,0.1);gh.group.rotation.y=Math.PI/2-.18;showcase=[st,gh];}
 const keysDown={};
 let joyVec={x:0,y:0},touchRun=false;
+/* v30 joystick stuck 修復：放手事件有時唔送到元素（iOS 隱藏元素/切 panel/失焦），
+   joyVec 殘留令角色自己行。任何失焦/切走/全域放手都清晒輸入。 */
+const inputResetters=[];
+function resetAllInput(){
+  joyVec={x:0,y:0};touchRun=false;
+  for(const k in keysDown)keysDown[k]=false;
+  inputResetters.forEach(f=>{try{f();}catch(e){}});
+}
+window.__nsResetInput=resetAllInput;
+addEventListener("blur",resetAllInput);
+addEventListener("pagehide",resetAllInput);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)resetAllInput();});
+document.addEventListener("touchend",e=>{if(e.touches.length===0)resetAllInput();},{passive:true});
+document.addEventListener("touchcancel",resetAllInput,{passive:true});
 
 function forwardVec(){return {x:-Math.sin(G.yaw),z:-Math.cos(G.yaw)};}
 function collide(x,z,r){
@@ -3172,8 +3186,7 @@ function bindLook(el){
   el.addEventListener("pointerdown",e=>{
     if(!G.playing||window.__nsWheelOpen)return; /* v25 wheel 開住唔轉鏡 */
     if(e.target.closest("button,input,select,.panel,#joy"))return; // 搖桿/按鈕嘅手指唔入鏡頭控制
-    if(lookPointerId!==null)return; // 已有一隻手指轉緊鏡，唔搶
-    lookPointerId=e.pointerId;lastPX=e.clientX;lastPY=e.clientY;
+    lookPointerId=e.pointerId; // v30 新手指接管，唔俾舊 stuck id 霸住lastPX=e.clientX;lastPY=e.clientY;
     lookDownAt=performance.now();lookDownX=e.clientX;lookDownY=e.clientY;
   });
   addEventListener("pointermove",e=>{
@@ -3199,6 +3212,7 @@ function bindLook(el){
   };
   addEventListener("pointerup",endLook);
   addEventListener("pointercancel",endLook);
+  inputResetters.push(()=>{lookPointerId=null;});
 }
 if(matchMedia("(pointer:coarse)").matches)document.body.classList.add("touch");
 function bindJoystick(){
@@ -3212,7 +3226,7 @@ function bindJoystick(){
     setKnob(dx,dy);joyVec={x:dx/max,y:dy/max};
   }
   joy.addEventListener("pointerdown",e=>{
-    if(joyId!==null)return;
+    joyVec={x:0,y:0};setKnob(0,0); // v30 新 touch 唔繼承舊 vector，舊 id stuck 都接管到
     joyId=e.pointerId;
     try{joy.setPointerCapture(joyId);}catch(err){}
     move(e);e.preventDefault();e.stopPropagation();
@@ -3226,6 +3240,11 @@ function bindJoystick(){
     joyId=null;joyVec={x:0,y:0};setKnob(0,0);
   }
   joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
+  joy.addEventListener("lostpointercapture",end);
+  /* v30 放手喺元素外/元素被隱藏時，window 層都收到，即刻停 */
+  addEventListener("pointerup",end,true);
+  addEventListener("pointercancel",end,true);
+  inputResetters.push(()=>{joyId=null;joyVec={x:0,y:0};setKnob(0,0);});
   // 按鈕：pointerdown 即刻觸發（另一隻手指行緊搖桿都撳到），唔用 click
   function bindTap(id,fn){
     const b=$(id);
@@ -3236,10 +3255,14 @@ function bindJoystick(){
     runId=e.pointerId;touchRun=true;rb.style.background="rgba(47,174,98,.6)";
     e.preventDefault();e.stopPropagation();
   },{passive:false});
-  ["pointerup","pointercancel"].forEach(ev=>rb.addEventListener(ev,e=>{
+  const endRun=e=>{
     if(e.pointerId!==runId)return;
     runId=null;touchRun=false;rb.style.background="";
-  }));
+  };
+  ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>rb.addEventListener(ev,endRun));
+  addEventListener("pointerup",endRun,true);
+  addEventListener("pointercancel",endRun,true);
+  inputResetters.push(()=>{runId=null;touchRun=false;rb.style.background="";});
   bindTap("btnTorch",()=>toggleTorch());
   bindTap("btnInteract",()=>doInteract());
   bindTap("btnCrouch",()=>toggleCrouch());
@@ -4857,6 +4880,7 @@ function step(dt,now){
   if(keysDown["s"]||keysDown["arrowdown"])mz-=1;
   if(keysDown["a"]||keysDown["arrowleft"])mx-=1;
   if(keysDown["d"]||keysDown["arrowright"])mx+=1;
+  {const je=$("joy");if((joyVec.x||joyVec.y)&&(window.__nsWheelOpen||(je&&je.getClientRects().length===0)))resetAllInput();}
   mx+=joyVec.x;mz-=joyVec.y;
   let len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len;len=1;}
   const immobilized=G.hidden||G.crawlT>0||G.caughtFreeze||G.downed||G.stairWalk||window.__nsWheelOpen||window.__nsEmoting||(G.adminBossFreeze&&G.role==="ghost"); /* v25 + v26 admin 定住 boss */
@@ -6361,6 +6385,7 @@ window.__nsLobbyStep=function(dt,now){
   ensureOwnAvatar();
   /* 移動輸入（面板開住/打緊字就停低） */
   const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if((panelOpen()||typing)&&(joyVec.x||joyVec.y))resetAllInput(); /* v30 開 panel 即清殘留，關返唔會自己行 */
   let mx=0,mz=0;
   if(!panelOpen()&&!typing){
     if(keysDown["w"]||keysDown["arrowup"])mz+=1;
