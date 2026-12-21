@@ -134,6 +134,9 @@ kbd{background:#241a12;border:1px solid rgba(217,164,65,.5);border-bottom-width:
 #hudRole.ghost{color:#ff8a80;border-top-color:var(--red2)}#hudRole.student{color:#ffe9b0}
 #hudCoins{color:var(--gold2);font-size:15px}
 #objective{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(8,5,6,.82) 18%,rgba(8,5,6,.82) 82%,transparent);padding:7px 34px;font-size:14px;line-height:1.45;font-weight:700;color:#f3e8d2;width:min(760px,96vw);text-align:center}
+/* v34 目標指引：低調 pill，箭嘴+地點+約距，唔隔牆標 exact 位置 */
+#guideBox{position:absolute;bottom:calc(178px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:7px;background:rgba(8,5,6,.72);border:1px solid rgba(217,164,65,.45);border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:800;color:#ffe9b0;white-space:nowrap;max-width:94vw;pointer-events:none;z-index:5}
+#guideArrow{display:inline-block;color:#ffd76a;font-size:15px;line-height:1;transition:none}
 #hudPlayers{position:absolute;top:calc(108px + env(safe-area-inset-top,0px));right:12px;background:rgba(8,5,6,.62);border-right:2px solid var(--red);padding:8px 12px;font-size:12.5px;line-height:1.75;color:#e6dac2;max-width:180px;text-align:right}
 #hudPlayers .dead{color:#ff8a80;text-decoration:line-through}
 #hudPlayers .g{color:#ff8a80;font-weight:900}
@@ -457,6 +460,7 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
     <div class="hud-box" id="hudCoins"><img class="ic-hud" src="assets/icons/coin.png" alt="金幣"><span id="coinNum">0</span></div>
   </div>
   <div id="objective">由校門入學校，搵齊 5 條鎖匙</div>
+  <div id="guideBox"><span id="guideArrow">⬆</span><span id="guideText"></span></div>
   <div id="timerBox">10:00</div>
   <div id="questList"></div>
   <div id="carryBox"></div>
@@ -740,7 +744,6 @@ body.touch #tutHint{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
       <button type="button" data-admin="tp-gate">校門口</button>
       <button type="button" data-admin="tp-f1">地下走廊</button>
       <button type="button" data-admin="tp-f2">二樓</button>
-      <button type="button" data-admin="tp-f3">三樓</button>
       <button type="button" data-admin="tp-city">校門外城市</button>
     </div>
     <div class="admin-sec">Boss</div>
@@ -3162,9 +3165,8 @@ function collide(x,z,r){
   }
   const inSchool=!(x<-127.5||x>65.85||z<-23.6||z>23.6); // v16 校門外日式廢棄城市 x -127..-36
   const inHall=x>=-14.5&&x<=14.5&&z>=105.5&&z<=134.5;
-  const inF2=x>=-32.5&&x<=32.5&&z>=199.5&&z<=248.5; // v15 二樓區
-  const inF3=x>=-32.5&&x<=32.5&&z>=299.5&&z<=348.5; // v15 三樓區
-  return !inSchool&&!inHall&&!inF2&&!inF3;
+  const inF2=x>=-32.5&&x<=32.5&&z>=199.5&&z<=248.5; // v15 二樓區（v34 刪三樓）
+  return !inSchool&&!inHall&&!inF2;
 }
 function moveEntity(e,dx,dz,r){
   if(!collide(e.x+dx,e.z,r))e.x+=dx;
@@ -3174,8 +3176,8 @@ function moveEntity(e,dx,dz,r){
 let pathGridCache=null;
 function findPath(sx,sz,tx,tz,opts){
   if(window.__v15Route){const r=window.__v15Route(sx,sz,tx,tz);if(r)return r;}
-  // v17：尋路格跟樓層（之前 2/3樓座標俾夾去地面格邊，修女/隊友喺樓上行唔到）
-  const oz=sz>290?298:sz>190?198:-26, ox=oz===-26?-58:-36;
+  // v17：尋路格跟樓層（之前二樓座標俾夾去地面格邊，修女/隊友喺樓上行唔到）
+  const oz=sz>190?198:-26, ox=oz===-26?-58:-36; /* v34 刪三樓 */
   const W=oz===-26?128:72,H=52;
   const cell=(x,z)=>[Math.max(0,Math.min(W-1,Math.floor(x-ox))),Math.max(0,Math.min(H-1,Math.floor(z-oz)))];
   if(!pathGridCache)pathGridCache={};
@@ -3403,7 +3405,12 @@ function updateQuestHUD(){
   const cb=$("carryBox");
   if(G.carry&&G.playing){
     cb.style.display="block";
-    cb.textContent="拎住："+G.carry.name+"（Q / 放低掣放低）";
+    /* v34 拎住嘢講明去邊度用 */
+    const useHint={redKey:"開校長室紅門",blueKey:"開電腦室藍門",greenKey:"開醫務室綠門",
+      yellowKey:"開飯堂黃門",wrench:"修逃生門電源（地下東翼）",plank:"鋪禮堂缺口（地下東翼）",
+      hammer:"打爛逃生門封板（地下東翼）",code:"開校長室保險箱（地下）",
+      escapeKey:"開東邊逃生門逃走"}[G.carry.kind]||"";
+    cb.textContent="拎住："+G.carry.name+(useHint?" → "+useHint:"")+"（Q / 放低掣放低）";
     document.body.classList.add("carrying");
   }else{cb.style.display="none";document.body.classList.remove("carrying");}
   document.body.classList.toggle("ghost-role",G.role==="ghost"&&G.playing);
@@ -3767,11 +3774,118 @@ function objectiveText(){
   if(G.crawlT>0)return "爬緊通風管，啲鐵皮聲好大…";
   if(G.quest.final)return "逃生門開咗！衝出東邊逃生門（或者返校門）逃走！";
   if(G.x<-36)return "穿過校門，跟左邊任務清單逐步解鎖，最後開校門大閘逃走。跑會好嘈，佢聽到㗎";
-  if(G.x<-30)return "入學校大門 — 14 間房，彩色匙同工具隨機放，記住唔好踩捕獸夾";
+  if(G.x<-30)return "入學校大門 — 地下同二樓，彩色匙同工具隨機放，記住唔好踩捕獸夾"; /* v34 */
   if(!G.gateOpen&&G.fuseHeld)return "拎住保險絲去東翼閘旁邊嘅電源箱，開閘入新翼";
   const cur=questSteps().find(s=>!s.done);
   return "而家做："+(cur?cur.label:"逃走！")+"（金鎖匙 "+G.keys+"/5）· 聽到笑聲即刻匿櫃";
 }
+/* ================= v34 目標指引（公平版） =================
+   只指當前任務步嘅房/門口層面，唔隔牆標物品 exact 位置、唔俾學生知 Boss 位置。
+   搵物品嗰步只俾大概方向 + 距離取整到 5 米，入房之後自己搵。Boss 唔出。 */
+function guideFloorOf(z){return z>190?2:1;}
+function nearestLockedDoor(lock){
+  const list=doors.filter(d=>d.locked&&(!lock||d.lock===lock));
+  if(!list.length)return null;
+  /* 同層優先，唔好成日指去另一層同名房 */
+  const myFloor=guideFloorOf(G.z);
+  list.sort((a,b)=>{
+    const fa=guideFloorOf(a.z)===myFloor?0:1,fb=guideFloorOf(b.z)===myFloor?0:1;
+    if(fa!==fb)return fa-fb;
+    return Math.hypot(a.x-G.x,a.z-G.z)-Math.hypot(b.x-G.x,b.z-G.z);});
+  return list[0];
+}
+function questGuideTarget(){
+  if(!G.playing||G.role!=="student"||!G.alive||G.dead||G.downed)return null;
+  /* v34 二樓提醒後 12 秒指引指去最近升降機，之後返去任務目標，唔長期搶指引 */
+  if(G._f2GuideUntil&&performance.now()<G._f2GuideUntil&&!G._visitedF2&&guideFloorOf(G.z)===1){
+    const lifts=[[-27,0],[27,0]];
+    lifts.sort((a,b)=>Math.hypot(a[0]-G.x,a[1]-G.z)-Math.hypot(b[0]-G.x,b[1]-G.z));
+    return{x:lifts[0][0],z:lifts[0][1],label:"升降機上二樓"};
+  }
+  const doorTarget=(lock,label)=>{
+    const d=nearestLockedDoor(lock);
+    return d?{x:d.x,z:d.z,label:label||d.name+"門"}:null;};
+  const itemTarget=(kind,label)=>{
+    const it=questItems.find(i=>i.kind===kind&&i.state==="world");
+    return it?{x:it.x,z:it.z,label:label,approx:true}:null;};
+  /* 拎住嘢：指去用嘅地方 */
+  if(G.carry){
+    const k=G.carry.kind;
+    if(k==="redKey")return doorTarget("red","校長室紅門")||{x:48,z:-4,label:"校長室門"};
+    if(k==="blueKey")return doorTarget("blue","電腦室藍門")||{x:22,z:-4,label:"電腦室門"};
+    if(k==="greenKey")return doorTarget("green","醫務室綠門")||{x:60,z:4,label:"醫務室門"};
+    if(k==="yellowKey")return doorTarget("yellow","飯堂黃門")||{x:36,z:4,label:"飯堂門"};
+    if(k==="wrench")return{x:powerPanelPos.x,z:powerPanelPos.z,label:"逃生門電源箱"};
+    if(k==="plank")return{x:48,z:14,label:"禮堂缺口"};
+    if(k==="hammer")return{x:64.6,z:0,label:"逃生門封板"};
+    if(k==="code")return{x:48,z:-4,label:"校長室門（入面保險箱）"};
+    if(k==="escapeKey")return{x:64.6,z:0,label:"東邊逃生門"};
+  }
+  if(G.fuseHeld&&!G.gateOpen)return{x:panelPos.x,z:panelPos.z,label:"東翼閘電源箱"};
+  const steps=questSteps(),idx=steps.findIndex(st=>!st.done);
+  if(idx===0){ /* 金鎖匙：大概方向+5米取整，唔標 exact 房 */
+    const ks=keyMeshes.filter(k=>!k.taken);
+    if(!ks.length)return null;
+    ks.sort((a,b)=>Math.hypot(a.x-G.x,a.z-G.z)-Math.hypot(b.x-G.x,b.z-G.z));
+    return{x:ks[0].x,z:ks[0].z,label:"金鎖匙（課室一帶）",approx:true};
+  }
+  if(idx===1)return{x:7,z:4,label:"校務處門（入面有保險絲）"};
+  if(idx===2)return doorTarget(null);
+  if(idx===3)return itemTarget("plank","木板（地下課室一帶）")||{x:48,z:14,label:"禮堂缺口"};
+  if(idx===4)return itemTarget("wrench","士巴拿（地下課室一帶）")||{x:powerPanelPos.x,z:powerPanelPos.z,label:"逃生門電源箱"};
+  if(idx===5)return itemTarget("hammer","鎚仔（地下課室一帶）")||{x:64.6,z:0,label:"逃生門封板"};
+  if(idx===6)return itemTarget("code","密碼紙（地下課室一帶）")||{x:48,z:-4,label:"校長室門（入面保險箱）"};
+  if(idx===7)return{x:64.6,z:0,label:"東邊逃生門"};
+  return{x:-36,z:0,label:"校門大閘"};
+}
+function updateGuide(){
+  const box=$("guideBox");if(!box)return;
+  const t=questGuideTarget();
+  if(!t){box.style.display="none";return;}
+  const myFloor=guideFloorOf(G.z),tFloor=guideFloorOf(t.z);
+  let tx=t.x,tz=t.z,label=t.label;
+  if(myFloor!==tFloor){ /* 唔同層先指去最近升降機 */
+    const lifts=myFloor===2?[[-28,224],[28,224]]:[[-27,0],[27,0]];
+    lifts.sort((a,b)=>Math.hypot(a[0]-G.x,a[1]-G.z)-Math.hypot(b[0]-G.x,b[1]-G.z));
+    tx=lifts[0][0];tz=lifts[0][1];
+    label="升降機"+(tFloor===2?"上二樓":"落地下")+" → "+t.label;
+  }
+  const dx=tx-G.x,dz=tz-G.z,dist=Math.hypot(dx,dz);
+  const distTxt=t.approx&&myFloor===tFloor
+    ?"約 "+Math.max(5,Math.round(dist/5)*5)+" 米"
+    :Math.round(dist)+" 米";
+  const floorTxt=myFloor===tFloor?(tFloor===2?"（二樓）":"（地下）"):"";
+  const txt="去："+label+floorTxt+" · "+distTxt;
+  const gt=$("guideText");
+  if(gt.textContent!==txt)gt.textContent=txt;
+  /* 箭嘴跟玩家 yaw：⬆=正前方，目標喺邊就轉去邊 */
+  const targetYaw=Math.atan2(-dx,-dz);
+  let rel=targetYaw-G.yaw;
+  while(rel>Math.PI)rel-=Math.PI*2;while(rel<-Math.PI)rel+=Math.PI*2;
+  $("guideArrow").style.transform="rotate("+(-rel)+"rad)";
+  box.style.display="flex";
+}
+window.__nsQuestGuideTarget=questGuideTarget; /* v34 test 用 */
+/* v34 地下做得七七八八但未去過二樓 → 提醒一次搭 lift 上去。
+   觸發（學生先有，Boss 唔出，只彈一次，去過二樓永遠唔彈）：
+   入咗學校 + 未去過二樓 +（地下鎖門全部開晒 或者 入學校超過 90 秒）。
+   唔太早 spam：啱入學校唔彈；地下仲有嘢做又未夠 90 秒唔彈。 */
+function updateF2Reminder(){
+  if(!G.playing||G.role!=="student"||!G.alive||G.dead)return;
+  if(guideFloorOf(G.z)===2){G._visitedF2=true;return;}
+  if(G._visitedF2||G._f2RemindDone)return;
+  if(!G.entered)return;
+  if(!G._enteredAt)G._enteredAt=performance.now();
+  const groundLockedLeft=doors.some(d=>d.locked&&d.z<=190);
+  const longEnough=performance.now()-G._enteredAt>90000;
+  if(groundLockedLeft&&!longEnough)return;
+  G._f2RemindDone=true;
+  G._f2GuideUntil=performance.now()+12000; /* 指引暫時指 lift 12 秒 */
+  toast(groundLockedLeft
+    ?"提提你：搭升降機可以上二樓，校長室、保險箱房同電腦室喺上面！"
+    :"地下差唔多搜晒喇——搭升降機上二樓，校長室、保險箱房同電腦室喺上面！",5200);
+}
+window.__nsUpdateF2Reminder=updateF2Reminder; /* v34 test 用 */
 function updateHUD(){
   $("keyCount").textContent=G.keys+"/5";
   Array.prototype.forEach.call($("keySlots").children,(el,i)=>el.classList.toggle("on",i<G.keys));
@@ -3787,14 +3901,15 @@ function updatePlayerList(){
   const el=$("hudPlayers");
   if(G.mode==="solo"){
     if(!bots.length){el.innerHTML="";return;}
-    el.innerHTML="<div><img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>"+escapeHtml(playerDisplayName(G))+"（你）</div>"+bots.map(b=>
-      "<div class='"+(b.alive?"":"dead")+"'><img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>"+escapeHtml(playerDisplayName(b))+(b.alive?"":"（俾捉到）")+"</div>").join("");
+    el.innerHTML="<div class='"+(G.dead?"dead":"")+"'><img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>"+escapeHtml(playerDisplayName(G))+"（你）"+(G.dead?"（死咗）":G.downed?"（倒地中）":"")+"</div>"+bots.map(b=>
+      "<div class='"+(b.alive?"":"dead")+"'><img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>"+escapeHtml(playerDisplayName(b))+(!b.alive?"（死咗）":b.downed?"（倒地中）":"")+"</div>").join(""); /* v34 死者/倒地加字 */
     return;
   }
   if(G.mode!=="mp"){el.innerHTML="";return;}
-  let html="<div>"+(G.role==="ghost"?"<span class='g'>"+(G.bossKind==="nun"?"修女":"小丑校長")+(G.name?"·":""):"<img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>")+escapeHtml(G.name||"")+"（你）</span></div>";
+  let html="<div class='"+(G.dead?"dead":"")+"'>"+(G.role==="ghost"?"<span class='g'>"+(G.bossKind==="nun"?"修女":"小丑校長")+(G.name?"·":""):"<img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>")+escapeHtml(G.name||"")+"（你）"+(G.dead?"（死咗）":G.downed?"（倒地中）":"")+"</span></div>"; /* v34 */
   Object.values(remotes).forEach(p=>{
-    html+="<div class='"+(p.alive?"":"dead")+"'>"+(p.role==="ghost"?"<span class='g'>"+(p.bossKind==="nun"?"修女":"小丑校長")+(p.name?"·":""):"<img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>")+escapeHtml(p.name||(p.role==="ghost"?"":"學生"))+"</span></div>";
+    const pDead=p.dead||p.alive===false;
+    html+="<div class='"+(pDead?"dead":"")+"'>"+(p.role==="ghost"?"<span class='g'>"+(p.bossKind==="nun"?"修女":"小丑校長")+(p.name?"·":""):"<img class='ic-sm' style='width:18px;height:18px;vertical-align:-4px;margin-right:4px' src='assets/icons/character.png' alt=''>")+escapeHtml(p.name||(p.role==="ghost"?"":"學生"))+(pDead?"（死咗）":p.downed?"（倒地中）":"")+"</span></div>"; /* v34 */
   });
   el.innerHTML=html;
 }
@@ -3810,7 +3925,7 @@ function resetWorld(){
   G.detection=0;G.chasing=false;G.fuseHeld=false;G.fuseTaken=false;G.gateOpen=false;G.gateAnimT=0;
   G.blackoutT=0;G.trapSlowT=0;G.crawlT=0;G.crawlDest=null;G.flickerBoostT=0;
   G.quest={power:false,boards:false,plank:false,safe:false,final:false};
-  G.carry=null;G.attackCd=0;G.attackSwingT=0;G.endsAt=0;G.spectate=false;
+  G.carry=null;G.attackCd=0;G.attackSwingT=0;G.endsAt=0;G.spectate=false;G._deathX=null;G._deathZ=null;G._visitedF2=false;G._f2RemindDone=false;G._enteredAt=0;G._f2GuideUntil=0; /* v34 */
   doors.forEach(d=>{
     d.open=false;d.open01=0;d.locked=!!d.lock;d.ghostTimer=0;
     d.leaves.forEach(l=>l.pivot.rotation.y=0);
@@ -4234,7 +4349,7 @@ function currentInteract(){
         const kc='<span style="color:'+LOCK_COLORS[door.lock].css+'">🔑'+LOCK_COLORS[door.lock].name+'</span>';
         if(G.role==="ghost")label="撞開"+door.name+"（"+kc+"鎖）";
         else if(G.carry&&G.carry.kind===door.lock+"Key")label="用"+kc+"開"+door.name;
-        else label=door.name+'鎖住，要<span style="color:#9a8f7d">🔑'+LOCK_COLORS[door.lock].name+'（未有）</span>';
+        else label=door.name+'鎖住，要<span style="color:#9a8f7d">🔑'+LOCK_COLORS[door.lock].name+'（未有，'+LOCK_COLORS[door.lock].name+'通常喺地下課室一帶搵）</span>'; /* v34 */
       }else label=(door.open?"關":"開")+door.name+"門";
       cands.push({kind:"door",door:door,d:d,label:label});
     }
@@ -4278,9 +4393,10 @@ function refreshInteractPrompt(){
     if(el.innerHTML!==html)el.innerHTML=html;
     el.classList.remove("hidden");
     $("btnInteract").textContent=interactTarget.kind==="exitHide"?"出櫃"
+      :(interactTarget.kind==="v15reviveBot"||interactTarget.kind==="v15reviveRemote")?"扶起" /* v34 */
       :interactTarget.kind==="door"?(interactTarget.door.open?"關門":"開門")
       :interactTarget.kind==="item"?"執起":"互動";
-  }else el.classList.add("hidden");
+  }else{el.classList.add("hidden");$("btnInteract").textContent="互動";}
 }
 function doInteract(){
   if(!G.playing)return;
@@ -4607,7 +4723,7 @@ function segmentClear(x1,z1,x2,z2,r){
 function moveGhostToward(tx,tz,speed,dt){
   const gh=aiGhost;
   // v17：目標喺另一層（追人上樓/巡邏返地面）經樓梯節點，唔好直線撞牆
-  const gz=gh.z>290?3:gh.z>190?2:1, tz2=tz>290?3:tz>190?2:1;
+  const gz=gh.z>190?2:1, tz2=tz>190?2:1; /* v34 刪三樓 */
   if(gz!==tz2&&window.__v15Route){
     const route=window.__v15Route(gh.x,gh.z,tx,tz);
     if(route&&route.length){
@@ -5052,13 +5168,13 @@ function step(dt,now){
   if(G.exhausted&&G.stamina>=30)G.exhausted=false;
   const running=wantRun&&!G.exhausted&&G.stamina>0&&G.role==="student"&&G.alive;
   if(running){
-    G.stamina=Math.max(0,G.stamina-dt*26);
+    G.stamina=Math.max(0,G.stamina-dt*16); /* v34 26→16：滿體力跑約 6.25 秒，之前 3.85 秒太短 */
     G.stamDelay=3; /* 每次消耗體力都重置：停跑後等 3 秒先回 */
     if(G.stamina<=0&&!G.exhausted){G.exhausted=true;toast("體力用晒！抖下先，回復到 30 先跑得返。");}
   }else if(G.stamDelay>0){
     G.stamDelay=Math.max(0,G.stamDelay-dt); /* 3 秒內唔回復，唔好即回即跑 */
   }else{
-    G.stamina=Math.min(100,G.stamina+dt*15);
+    G.stamina=Math.min(100,G.stamina+dt*18); /* v34 回復 15→18 */
   }
   let speed=G.role==="ghost"?4.2: /* v33 玩家 boss 4.05→4.2（v28 nerf 前 4.32，唔去返咁快） */(running?5.3:(G.crouch?1.62:3.25));
   if(G.liftProtectT>0){G.liftProtectT-=dt;if(G.role==="student")speed*=1.35;}
@@ -5190,6 +5306,9 @@ function step(dt,now){
     $("batPct").textContent=batR+"%";}
   const ot=objectiveText();
   if($("objective").textContent!==ot)$("objective").textContent=ot;
+  updateGuide(); /* v34 目標指引箭嘴跟 yaw */
+  updateDeathMarkers(); /* v34 死亡標記淡出 */
+  updateF2Reminder(); /* v34 未去二樓提醒一次 */
   if(G.firstMatch)$("tutHint").textContent="教學提示："+(
     G.role==="ghost"?"近身撳攻擊掣揮爪捉人，掂到唔算":
     G.hidden?"等佢行開先出櫃，唔好出聲":
@@ -5268,13 +5387,14 @@ function step(dt,now){
       p.yaw+=dy*Math.min(1,dt*10);
       p.av.group.position.set(p.x,0,p.z);p.av.group.rotation.y=p.yaw;
       const sp=dt>0?Math.hypot(p.x-px,p.z-pz)/dt:0;
-      animateAvatar(p.av,Math.min(sp,6),dt);
-      p.av.group.visible=true;
+      const visState=applyRemoteVisual(p); /* v34 死咗隱藏、倒地瞓低，唔再無條件 visible+walk */
+      setDownMark(p,p.x,p.z,visState==="downed"); /* v34 黃色求救標記，扶起消失 */
+      animateAvatar(p.av,visState==="alive"?Math.min(sp,6):0,dt);
       if(p.role==="ghost"&&p.alive)ghostDist=Math.min(ghostDist,Math.hypot(G.x-p.x,G.z-p.z));
-      if(G.role==="ghost"&&p.role==="student"&&p.alive)
+      if(G.role==="ghost"&&p.role==="student"&&p.alive&&!p.downed) /* v34 倒地唔計追逐感 */
         ghostDist=Math.min(ghostDist,Math.hypot(G.x-p.x,G.z-p.z));
       // 遠端校長揮爪：睇到動畫 + 聽到聲；我係學生又喺範圍內就俾捉到（雙邊判定，唔靠掂）
-      if(p.atk&&p.atk!==p.lastAtk){
+      if(p.atk&&p.atk!==p.lastAtk&&p.alive&&!p.downed){ /* v34 死咗/倒地唔揮爪 */
         p.lastAtk=p.atk;
         playAvatarAttack(p.av); // 遠端校長揮爪動畫
         const d=Math.hypot(G.x-p.x,G.z-p.z);
@@ -5472,10 +5592,96 @@ function myPlayerData(){
   return {uid:(currentAccount&&currentAccount.uid)||"",name:G.name||playerDisplayName(G),x:G.x,z:G.z,yaw:G.yaw,role:G.role,alive:G.alive,downed:!!G.downed,downs:G.downs||0,dead:!!G.dead,skin:save.skin,host:G.isHost,
     ready:!!G.ready,bossPref:(document.getElementById('bossPrefSel')||{}).value||'principal',bossKind:G.bossKind||'',liftProtect:G.liftProtectT>0,atk:G.lastAtk||0,emote:(window.__nsEmoteSyncState?window.__nsEmoteSyncState().emote:""),emoteAt:(window.__nsEmoteSyncState?window.__nsEmoteSyncState().emoteAt:0),ts:Date.now()}; /* v25 emote 同步 */
 }
+/* v34 remote 外觀狀態：死咗隱藏（唔好跟住隊友行）、倒地瞓低、起身企直 */
+function applyRemoteVisual(p){
+  const dead=!!p.dead||p.alive===false;
+  if(p.av&&p.av.group){p.av.group.visible=!dead;
+    p.av.group.rotation.z=(!dead&&p.downed)?1.25:0;}
+  return dead?"dead":(p.downed?"downed":"alive");
+}
+window.__nsApplyRemoteVisual=applyRemoteVisual; /* v34 unit test 用 */
+/* ================= v34 死亡訊息 + 位置標記 / 倒地求救標記 =================
+   有人死：全員（連 Boss，佢捉死人本身知，標記對佢冇額外好處）見到
+   「💀 名 死咗 · 位置」+ 灰白骷髏標記固定喺死亡嗰點 15 秒淡出，唔永久追蹤。
+   倒地未死：黃色 ✚ 求救標記，倒地期間顯示，扶起消失，同死亡標記分清楚色。 */
+let deathMarkers=[],deathMarkTex=null,downMarkTex=null;
+function markerTex(kind){
+  if(kind==="death"&&deathMarkTex)return deathMarkTex;
+  if(kind==="down"&&downMarkTex)return downMarkTex;
+  const tex=canvasTex(128,128,c=>{
+    c.beginPath();c.arc(64,64,54,0,Math.PI*2);
+    c.fillStyle=kind==="death"?"rgba(40,40,46,.88)":"rgba(120,84,0,.9)";c.fill();
+    c.lineWidth=7;c.strokeStyle=kind==="death"?"#e8e8ee":"#ffd23c";c.stroke();
+    c.textAlign="center";c.textBaseline="middle";
+    if(kind==="death"){c.font="62px sans-serif";c.fillText("💀",64,68);}
+    else{c.fillStyle="#fff";c.font="bold 72px sans-serif";c.fillText("✚",64,68);}
+  });
+  if(kind==="death")deathMarkTex=tex;else downMarkTex=tex;
+  return tex;
+}
+function deathLocationText(x,z){
+  const floor=z>190?"二樓":z>90?"禮堂":x<-36?"校門外":"地下";
+  let best=null,bd=1e9;
+  doors.forEach(d=>{
+    if(!d.name||d.name.indexOf("相通門")>=0)return;
+    if((d.z>190)!==(z>190))return; /* 同層先計最近房 */
+    const dist=Math.hypot(d.x-x,d.z-z);
+    if(dist<bd){bd=dist;best=d;}
+  });
+  if(best&&bd<13)return floor+" · "+best.name+"附近";
+  if(z<=190&&x>30)return floor+" · 東翼";
+  return floor;
+}
+function spawnDeathMarker(x,z,lifeMs){
+  if(typeof scene==="undefined"||!scene)return null;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:markerTex("death"),
+    transparent:true,depthTest:false,depthWrite:false}));
+  sp.renderOrder=998;sp.scale.set(1.15,1.15,1);sp.position.set(x,2.25,z);
+  scene.add(sp);
+  const m={sprite:sp,x:x,z:z,born:performance.now(),life:lifeMs||15000};
+  deathMarkers.push(m);return m;
+}
+function announceDeath(name,x,z){
+  bigMsg("💀 "+name+" 死咗 · "+deathLocationText(x,z),"#e8e8ee",3000);
+  spawnDeathMarker(x,z);
+}
+function updateDeathMarkers(){
+  const now=performance.now();
+  deathMarkers=deathMarkers.filter(m=>{
+    const age=now-m.born;
+    if(age>=m.life){scene.remove(m.sprite);m.sprite.material.dispose();return false;}
+    const fade=m.life-age;
+    m.sprite.material.opacity=fade<3000?Math.max(0,fade/3000):1; /* 最後 3 秒淡出 */
+    m.sprite.position.y=2.25+Math.sin(now*.003)*.08;
+    return true;
+  });
+}
+function setDownMark(owner,x,z,on){
+  if(!owner)return;
+  if(on&&typeof scene!=="undefined"&&scene){
+    if(!owner._downMark){
+      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:markerTex("down"),
+        transparent:true,depthTest:false,depthWrite:false}));
+      sp.renderOrder=997;sp.scale.set(.85,.85,1);scene.add(sp);owner._downMark=sp;
+    }
+    owner._downMark.visible=true;
+    owner._downMark.position.set(x,2.45,z);
+  }else if(owner._downMark)owner._downMark.visible=false;
+}
+window.__nsAnnounceDeath=announceDeath;
+window.__nsSpawnDeathMarker=spawnDeathMarker;
+window.__nsDeathMarkers=function(){return deathMarkers;};
+window.__nsSetDownMark=setDownMark;
+window.__nsDeathLocationText=deathLocationText;
 function mpSyncSelf(force){
   if(G.mode!=="mp"||!playersRef)return;
   if(G.role==="ghost"&&G.attackSwingT>0)G.lastAtk=Date.now();
-  playersRef.child(G.myId).update({uid:(currentAccount&&currentAccount.uid)||"",name:G.name||playerDisplayName(G),x:+G.x.toFixed(2),z:+G.z.toFixed(2),yaw:+G.yaw.toFixed(3),
+  /* v34 死咗觀戰期間同步固定死亡位置，唔同步觀戰鏡頭位置，
+     其他人嗰邊唔會見到死者 avatar 跟住生還隊友行（再加 remote dead 隱藏，雙保險） */
+  if(G.dead&&G._deathX==null){G._deathX=G.x;G._deathZ=G.z;}
+  const syncX=G.dead&&G._deathX!=null?G._deathX:G.x;
+  const syncZ=G.dead&&G._deathZ!=null?G._deathZ:G.z;
+  playersRef.child(G.myId).update({uid:(currentAccount&&currentAccount.uid)||"",name:G.name||playerDisplayName(G),x:+syncX.toFixed(2),z:+syncZ.toFixed(2),yaw:+G.yaw.toFixed(3),
     alive:G.alive,downed:!!G.downed,downs:G.downs||0,dead:!!G.dead,role:G.role,skin:save.skin,ready:!!G.ready,bossPref:(document.getElementById('bossPrefSel')||{}).value||'principal',bossKind:G.bossKind||'',atk:G.lastAtk||0,emote:(window.__nsEmoteSyncState?window.__nsEmoteSyncState().emote:""),emoteAt:(window.__nsEmoteSyncState?window.__nsEmoteSyncState().emoteAt:0),ts:Date.now()}); /* v25 */
 }
 function mpSyncDoor(door){
@@ -5549,6 +5755,39 @@ async function joinRoom(create){
   listenRoom();
 }
 let roomListenersOn=false;
+/* v34 多人救援：被扶者 client 處理自己 downed true→false。
+   扶人嗰邊寫 {downed:false,alive:true,revivedAt}；自己 mpSyncSelf 每 1/12 秒
+   寫 downed 狀態，可能同救援寫入鬥快，所以用 revivedAt 時間戳認救援，
+   扶起後 3 秒內忽略舊嘅 downed:true（downs 冇增加嗰啲），唔好俾自己 sync 蓋返。 */
+function handleSelfSync(p){
+  if(!p)return;
+  if(p.revivedAt&&p.revivedAt>(G._lastRevivedAt||0)){
+    G._lastRevivedAt=p.revivedAt;
+    if(G.playing&&G.downed&&!G.dead){
+      G._reviveGuardUntil=Date.now()+3000;
+      if(typeof revivePlayer==="function")revivePlayer("隊友");
+      else{G.downed=false;G.downT=0;G.stamina=70;G.exhausted=false;G.stamDelay=0;
+        try{updateHUD();}catch(e){}}
+      const dEl=document.getElementById("v15down");if(dEl)dEl.style.display="none";
+      return;
+    }
+  }
+  if(G.playing&&p.downed===false&&G.downed&&!G.dead&&G.role==="student"){
+    /* 冇 revivedAt 嘅舊版扶人寫入都認 */
+    G._reviveGuardUntil=Date.now()+3000;
+    if(typeof revivePlayer==="function")revivePlayer("隊友");
+    else{G.downed=false;G.downT=0;G.stamina=70;G.exhausted=false;G.stamDelay=0;
+      try{updateHUD();}catch(e){}}
+    const dEl=document.getElementById("v15down");if(dEl)dEl.style.display="none";
+    return;
+  }
+  if(G.playing&&p.downed&&!G.downed&&G.alive&&G.role==="student"){
+    if(Date.now()<(G._reviveGuardUntil||0)&&(p.downs||0)<=(G.downs||0))return; /* 舊 sync，唔係新捉 */
+    G.downs=Math.max(G.downs||0,(p.downs||1)-1);onCaught();
+  }
+  if(p.dead){G.dead=true;G.alive=false;G.downed=false;G.spectate=true;}
+}
+window.__nsHandleSelfSync=handleSelfSync; /* v34 unit test 用 */
 function listenRoom(){
   if(roomListenersOn)return;roomListenersOn=true;
   playersRef.on("value",snap=>{
@@ -5572,16 +5811,20 @@ function listenRoom(){
           try{ensureBossSelf();}catch(e){} try{updateHUD();updatePlayerList();}catch(e){}
           toast(p.role==="ghost"?"Admin 指定你做 Boss！":"Admin 將你變返學生。");
         }
-        if(G.playing&&p.downed&&!G.downed&&G.alive&&G.role==="student"){G.downs=Math.max(G.downs||0,(p.downs||1)-1);onCaught();}
-        if(p.dead){G.dead=true;G.alive=false;G.downed=false;G.spectate=true;}
+        handleSelfSync(p); /* v34：含被扶起 true→false，之前冇處理所以永遠倒地 */
         return;
       }
-      if(!remotes[id]){
-        remotes[id]={id:id,av:makeAvatar(p.skin,p.role==="ghost",playerDisplayName(p),p.bossKind==="nun"?"nun":null),bossKind:p.bossKind||"",x:p.x||0,z:p.z||0,tx:p.x||0,tz:p.z||0,yaw:p.yaw||0,tyaw:p.yaw||0,name:playerDisplayName(p),role:p.role,alive:p.alive!==false,skin:p.skin};
+      const isNewRemote=!remotes[id];
+      if(isNewRemote){
+        remotes[id]={id:id,av:makeAvatar(p.skin,p.role==="ghost",playerDisplayName(p),p.bossKind==="nun"?"nun":null),bossKind:p.bossKind||"",x:p.x||0,z:p.z||0,tx:p.x||0,tz:p.z||0,yaw:p.yaw||0,tyaw:p.yaw||0,name:playerDisplayName(p),role:p.role,alive:p.alive!==false,skin:p.skin,dead:!!p.dead,downed:!!p.downed};
         remotes[id].av.group.visible=G.playing;
       }
       const r=remotes[id];
+      const wasDead=!!r.dead||r.alive===false;
       r.tx=p.x;r.tz=p.z;r.tyaw=p.yaw;r.name=playerDisplayName(p);r.uid=p.uid||"";r.atk=p.atk||0;r.downed=!!p.downed;r.downs=p.downs||0;r.dead=!!p.dead;
+      /* v34 朋友死咗：transition 先彈一次訊息+死亡位置標記（中途入房見到已死唔彈） */
+      if(!isNewRemote&&!wasDead&&(p.dead||p.alive===false)&&G.playing)
+        announceDeath(playerDisplayName(p),p.x||r.x,p.z||r.z);
       if(r.role!==p.role||r.skin!==p.skin||r.bossKind!==(p.bossKind||"")){r.bossKind=p.bossKind||"";
         disposeAvatar(r.av);r.av=makeAvatar(p.skin,p.role==="ghost",playerDisplayName(p),p.bossKind==="nun"?"nun":null);r.role=p.role;r.skin=p.skin;
         r.av.group.position.set(r.x,0,r.z);
@@ -6634,19 +6877,19 @@ window.__nsOnEnterHome=function(){
 })();
 </script>
 <script>
-/* ================= v15 大更新：2/3樓、修女、開門、逃生劇情、救援、聰明隊友 =================
-   地圖引擎係平面 x/z + 2D 碰撞/尋路，所以二/三樓用獨立樓層區（z 200-248 / 300-348）
-   加兩邊樓梯傳送節點；視覺上係完整樓層，AI 經樓梯節點上落，唔卡梯。 */
+/* ================= v15 大更新：二樓、修女、開門、逃生劇情、救援、聰明隊友 =================
+   地圖引擎係平面 x/z + 2D 碰撞/尋路，所以二樓用獨立樓層區（z 200-248）
+   加兩邊升降機節點；視覺上係完整樓層，AI 經節點上落，唔卡梯。
+   v34：用戶要求刪三樓，淨係地下（1樓）+ 二樓；zoneOf z>190 一律當二樓（冇入口去更遠）。 */
 (function(){
 "use strict";
-const F2=224,F3=324;
-const zoneOf=(x,z)=>z>290?3:z>190?2:z>90?9:1;
+const F2=224;
+const zoneOf=(x,z)=>z>190?2:z>90?9:1;
 const STAIRS=[
  {x:-27,z:0,tx:-28,tz:F2,label:"上二樓"}, {x:27,z:0,tx:28,tz:F2,label:"上二樓"},
- {x:-28,z:F2,tx:-27,tz:0,label:"落地下"}, {x:28,z:F2,tx:28,tz:F3,label:"上三樓"},
- {x:-28,z:F3,tx:-28,tz:F2,label:"落二樓"}, {x:28,z:F3,tx:28,tz:F2,label:"落二樓"}];
+ {x:-28,z:F2,tx:-27,tz:0,label:"落地下"}, {x:28,z:F2,tx:27,tz:0,label:"落地下"}];
 /* v19 可步行樓梯：貼牆程序樓梯級（唔擋走廊中線）+ 行入範圍自動平滑上落，唔使撳掣。
-   引擎係平面分區（地面/2樓/3樓分開 z 區），所以真 y 分層做唔到；
+   引擎係平面分區（地面/2樓分開 z 區），所以真 y 分層做唔到；
    做到：玩家自己行入樓梯、鏡頭跟樓梯高度升、喺梯頂平滑過渡去另一層再行落嚟。 */
 function stairLaneZ(s){return s.x<0?-3:3;}
 const liftDoors=[];
@@ -6671,16 +6914,14 @@ const liftPanel=document.createElement("div");
 liftPanel.id="liftPanel";
 liftPanel.innerHTML='<span class="lift-title">🛗 去邊層？</span>'
  +'<button type="button" data-lift-floor="1">地下</button>'
- +'<button type="button" data-lift-floor="2">2樓</button>'
- +'<button type="button" data-lift-floor="3">3樓</button>';
+ +'<button type="button" data-lift-floor="2">2樓</button>'; /* v34 刪三樓掣 */
 document.body.appendChild(liftPanel);
 let liftNear=null;
 function liftDest(side,floor){
-  if(floor===1)return{x:side*27,z:0};
   if(floor===2)return{x:side*28,z:F2};
-  return{x:side*28,z:F3};
+  return{x:side*27,z:0}; /* v34 淨係地下+二樓 */
 }
-function floorName(f){return f===2?"二樓":f===3?"三樓":"地下";}
+function floorName(f){return f===2?"二樓":"地下";}
 liftPanel.querySelectorAll("[data-lift-floor]").forEach(btn=>{
   btn.onclick=()=>{
     if(stairWalk||!liftNear||portalCd>0)return;
@@ -6803,7 +7044,7 @@ function buildFloor(cz,floor,rooms){
   // 走廊天花燈（模型+自發光，唔加 point light 保效能）
   [-24,-8,8,24].forEach(x=>addProp("ceiling-lamp",x,3.3,cz,0,1.45,"w",
     {tiltX:Math.PI,emissive:0xffd9a0,emissiveIntensity:.85,emissiveWhiteOnly:true,shadow:false,fallbackColor:0xdfe8ee,fbH:.12}));
-  sign(0,2.9,cz-3.72,0,floor===2?"二 樓":"三 樓",floor===2?"修女喺度巡邏…":"唔好開電腦");
+  sign(0,2.9,cz-3.72,0,"二 樓","修女喺度巡邏…"); /* v34 刪三樓 */
   const PROP_FIT={desk:.85,mannequin:1.78,piano:1.3,"bookshelf-old":1.95,box:.9,chair:.92,
     table:.78,computer:.62,skeleton:1.75,laptop:.5};
   rooms.forEach((r,i)=>{
@@ -7062,16 +7303,14 @@ function buildCity(){
 function buildWorld(){
   if(built||!window.scene&&typeof scene==="undefined")return;
   built=true;
+  /* v34 刪三樓：任務必需房搬晒去二樓（電腦室藍鎖+PC、校長室紅鎖、保險箱房電子鎖），
+     其餘保留圖書館/美術室/音樂室/醫務室/飯堂，彩色鎖同 questSteps 文案一致
+     （紅校長室/藍電腦室/綠醫務室/黃飯堂）。地下本身亦有同名房，任務鏈兩層都完成到。 */
   buildFloor(F2,2,[
-    {name:"二樓課室",prop:"desk",lock:"yellow"},{name:"美術室",prop:"mannequin",lock:"green"},
-    {name:"音樂室",prop:"piano",lock:"red"},{name:"圖書館",prop:"bookshelf-old",lock:"blue"},
-    {name:"二樓課室 B",prop:"desk",lock:"green"},{name:"美術儲物室",prop:"box",electronic:true},
-    {name:"音樂練習室",prop:"chair",lock:"yellow"},{name:"閱覽室",prop:"table"}]);
-  buildFloor(F3,3,[
-    {name:"電腦室",prop:"computer",pc:true,lock:"blue"},{name:"科學實驗室",prop:"skeleton",lock:"yellow"},
-    {name:"校長室",prop:"desk",lock:"red"},{name:"保險箱房",prop:"box",safe:true,electronic:true},
-    {name:"電腦室 B",prop:"laptop",pc:true,lock:"green"},{name:"實驗準備室",prop:"box",lock:"yellow"},
-    {name:"教員室",prop:"table"},{name:"檔案室",prop:"bookshelf-old",electronic:true,lock:"red"}]);
+    {name:"電腦室",prop:"computer",pc:true,lock:"blue"},{name:"校長室",prop:"desk",lock:"red"},
+    {name:"保險箱房",prop:"box",safe:true,electronic:true},{name:"圖書館",prop:"bookshelf-old",lock:"yellow"},
+    {name:"美術室",prop:"mannequin",lock:"green"},{name:"音樂室",prop:"piano"},
+    {name:"醫務室",prop:"table",lock:"green"},{name:"飯堂",prop:"table",lock:"yellow"}]);
   buildCity();
   buildStairFlights(); // v21 升降機
   // 地下樓梯口標示
@@ -7122,20 +7361,24 @@ const _onCaught=onCaught;
 onCaught=function(){ if(G.adminGod)return; if(G.role==="student"&&G.alive&&!G.ended&&!G.caughtFreeze){G.caughtFreeze=true;downPlayer("校長");} else _onCaught(); };
 function revivePlayer(by){
   if(!G.downed)return;G.downed=false;G.downT=0;G.stamina=70;G.exhausted=false;G.stamDelay=0;G.battery=Math.max(G.battery,40);
+  G._downRescueT=0;G._downTeleportDone=false; /* v34 重置 AI 救援計時 */
+  const _dEl=$id("v15down");if(_dEl)_dEl.style.display="none";
   bigMsg("俾"+by+"救返！","#7dff9d",2000);toast("快走！再倒地就真死。");
   if(G.mode==="mp")mpSyncSelf(true);updateHUD();
 }
 function downBot(b,source){
   if(!b.alive||b.downed)return;b.downs=(b.downs||0)+1;
   if(b.downs>=2){b.alive=false;b.downed=false;b.av.group.visible=false;
-    bigMsg(b.name+" 死咗…","#ff7b7b",2200);}
+    if(window.__nsSetDownMark)window.__nsSetDownMark(b,b.x,b.z,false);
+    if(window.__nsAnnounceDeath)window.__nsAnnounceDeath(b.name,b.x,b.z); /* v34 死亡訊息+標記 */
+    else bigMsg(b.name+" 死咗…","#ff7b7b",2200);}
   else{b.downed=true;b.downT=45;bigMsg(b.name+" 倒地！去救佢","#ffb03a",2200);
     toast(b.name+" 俾"+source+"捉到倒地，行近撳互動扶佢。");}
   updatePlayerList();
 }
 /* ---------- 開門方法 ---------- */
-function startChannel(label,dur,noise,done){
-  if(channel)return;channel={label:label,t:0,dur:dur,noise:noise,done:done,x:G.x,z:G.z,noiseT:0};
+function startChannel(label,dur,noise,done,maxDist){
+  if(channel)return;channel={label:label,t:0,dur:dur,noise:noise,done:done,x:G.x,z:G.z,noiseT:0,maxDist:maxDist||2.6}; /* v34 maxDist：扶人放寬到 3.4 */
   $id("v15bar").style.display="block";$id("v15barLabel").textContent=label;
 }
 function cancelChannel(msg){if(!channel)return;channel=null;$id("v15bar").style.display="none";if(msg)toast(msg);}
@@ -7152,7 +7395,7 @@ function doorAttempt(door){
   const helper=bots.find(b=>b.alive&&!b.downed&&Math.hypot(b.x-door.x,b.z-door.z)<2.2&&otherSide(b.x,b.z))
     ||Object.values(remotes).find(p=>p.alive&&Math.hypot(p.x-door.x,p.z-door.z)<2.2&&otherSide(p.x,p.z));
   if(helper){door.locked=false;setDoor(door,true);if(G.mode==="mp")mpSyncDoor(door);toast(helper.name+" 喺另一邊幫你開咗門！");return true;}
-  toast(door.name+"鎖住。要"+LOCK_COLORS[door.lock].name+"，或者撬棍/鎚仔/士巴拿"+(door.electronic?"/密碼紙/保險絲":"")+"，電腦室 PC 都 hack 到。");
+  toast(door.name+"鎖住。要"+LOCK_COLORS[door.lock].name+"（通常喺地下課室一帶搵），或者撬棍/鎚仔/士巴拿"+(door.electronic?"/密碼紙/保險絲":"")+"，電腦室 PC 都 hack 到。"); /* v34 */
   return false;
 }
 /* ---------- 互動擴充 ---------- */
@@ -7162,13 +7405,16 @@ currentInteract=function(){
     const cands=[];
     if(G.quest.final&&!G.gateFinalOpen&&Math.hypot(G.x+36,G.z)<3)
       cands.push({kind:"v15gate",d:Math.hypot(G.x+36,G.z),label:"用逃生匙開校門大閘（要時間，好嘈）"});
-    const pcSpots=[[22,-12],[-24,F3-14],[-8,F3+14]];
+    const pcSpots=[[22,-12],[-27.6,F2-18.5]]; /* v34 地下電腦室 + 二樓電腦室 PC 位 */
     pcSpots.forEach(p=>{const d=Math.hypot(G.x-p[0],G.z-p[1]);
       if(d<2.4&&doors.some(dr=>dr.locked))cands.push({kind:"v15pc",d:d,label:"用電腦 hack 解鎖最近一道鎖門（要時間）"});});
-    bots.forEach(b=>{if(b.downed){const d=Math.hypot(G.x-b.x,G.z-b.z);
-      if(d<2)cands.push({kind:"v15reviveBot",bot:b,d:d,label:"扶起"+b.name+"（倒地中）"});}});
-    Object.values(remotes).forEach(p=>{if(p.downed){const d=Math.hypot(G.x-p.x,G.z-p.z);
-      if(d<2)cands.push({kind:"v15reviveRemote",remote:p,d:d,label:"扶起"+p.name+"（倒地中）"});}});
+    /* v34 扶人：2.8 米、永遠最優先（連大閘都排後，救人要緊，扶完 prompt 自然返嚟） */
+    const reviveCands=[];
+    bots.forEach(b=>{if(b.downed&&b.alive){const d=Math.hypot(G.x-b.x,G.z-b.z);
+      if(d<2.8)reviveCands.push({kind:"v15reviveBot",bot:b,d:d,label:"扶起"+b.name+"（倒地中）"});}});
+    Object.values(remotes).forEach(p=>{if(p.downed&&!p.dead){const d=Math.hypot(G.x-p.x,G.z-p.z);
+      if(d<2.8)reviveCands.push({kind:"v15reviveRemote",remote:p,d:d,label:"扶起"+p.name+"（倒地中）"});}});
+    if(reviveCands.length){reviveCands.sort((a,b)=>a.d-b.d);return reviveCands[0];}
     cands.sort((a,b)=>a.d-b.d);
     const base=_cur();
     if(cands.length&&(!base||cands[0].d<base.d+.4))return cands[0];
@@ -7180,7 +7426,7 @@ doInteract=function(){
   const t=interactTarget||currentInteract();
   if(t&&t.kind&&t.kind.indexOf("v15")===0){
     if(t.kind==="v15stair"){G.x=t.stair.tx;G.z=t.stair.tz;portalCd=1.2;makeNoise(5,G.x,G.z);
-      bigMsg(zoneOf(G.x,G.z)===2?"二樓":zoneOf(G.x,G.z)===3?"三樓":"地下","#ffd76a",1400);return;}
+      bigMsg(zoneOf(G.x,G.z)===2?"二樓":"地下","#ffd76a",1400);return;} /* v34 */
     if(t.kind==="v15gate"){
       if(!(G.carry&&G.carry.kind==="escapeKey")&&!G.quest.final){toast("要逃生匙先開到大閘。");return;}
       startChannel("開緊校門大閘…佢哋嚟緊！",5,22,()=>{
@@ -7196,11 +7442,14 @@ doInteract=function(){
         locked.locked=false;setDoor(locked,true);if(G.mode==="mp")mpSyncDoor(locked);
         toast("Hack 成功，"+locked.name+"開咗！");});
       return;}
-    if(t.kind==="v15reviveBot"){startChannel("扶緊"+t.bot.name+"起身…",3,5,()=>{
-      t.bot.downed=false;t.bot.downT=0;bigMsg(t.bot.name+" 起返身！","#7dff9d",1800);updatePlayerList();});return;}
-    if(t.kind==="v15reviveRemote"){startChannel("扶緊"+t.remote.name+"起身…",3,5,()=>{
-      if(playersRef)playersRef.child(t.remote.id).update({downed:false,alive:true});
-      bigMsg(t.remote.name+" 起返身！","#7dff9d",1800);});return;}
+    if(t.kind==="v15reviveBot"){startChannel("扶緊"+t.bot.name+"起身…",2.2,5,()=>{ /* v34 3→2.2 秒 */
+      if(!t.bot.downed)return;
+      t.bot.downed=false;t.bot.downT=0;if(t.bot.av)t.bot.av.group.rotation.z=0;
+      if(window.__nsSetDownMark)window.__nsSetDownMark(t.bot,t.bot.x,t.bot.z,false);
+      bigMsg(t.bot.name+" 起返身！","#7dff9d",1800);updatePlayerList();},3.4);return;}
+    if(t.kind==="v15reviveRemote"){startChannel("扶緊"+t.remote.name+"起身…",2.2,5,()=>{
+      if(playersRef)playersRef.child(t.remote.id).update({downed:false,alive:true,revivedAt:Date.now()}); /* v34 revivedAt 俾對方 client 認救援 */
+      bigMsg(t.remote.name+" 起返身！","#7dff9d",1800);},3.4);return;}
   }
   if(t&&t.kind==="door"&&t.door.locked&&G.role==="student"
      &&!(G.carry&&G.carry.kind===t.door.lock+"Key")){doorAttempt(t.door);refreshInteractPrompt();return;}
@@ -7211,23 +7460,72 @@ const _updateBots=updateBots;
 updateBots=function(dt){
   // 先處理救援/任務/集合，唔得先行原有跟隨/搵匙邏輯
   let handled=false;
+  /* v34 AI 救援分配：玩家倒地最優先（最近 bot 去扶），其他 bot 扶倒地 bot；
+     一隻 bot 一個目標，唔好全部衝去同一個人、其他人冇人救。 */
+  const rescueAssign=new Map();
+  if(G.playing&&G.mode==="solo"){
+    const free=bots.filter(b=>b.alive&&!b.downed);
+    const nearestFree=(x,z)=>free.filter(b=>!rescueAssign.has(b))
+      .sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z))[0];
+    if(G.downed&&!G.dead){
+      G._downRescueT=(G._downRescueT||0)+dt;
+      const rescuer=nearestFree(G.x,G.z);
+      if(rescuer){
+        rescueAssign.set(rescuer,{kind:"player",x:G.x,z:G.z});
+        /* v34 保險：12 秒都去唔到（卡門/唔同層）就傳送去玩家背後/側邊 2.2 米，
+           唔好喺視線正中彈出，確保 help 真係 work，唔使等 downT 完死。 */
+        if(G._downRescueT>12&&!G._downTeleportDone&&Math.hypot(rescuer.x-G.x,rescuer.z-G.z)>2.2){
+          const f=forwardVec(),r={x:-f.z,z:f.x};
+          const spots=[[-f.x,-f.z],[r.x,r.z],[-r.x,-r.z],[f.x,f.z]];
+          for(const[ox,oz]of spots){
+            const nx=G.x+ox*2.2,nz=G.z+oz*2.2;
+            if(!collide(nx,nz,.36)){rescuer.x=nx;rescuer.z=nz;rescuer.path=[];rescuer.repath=0;
+              rescuer.av.group.position.set(nx,0,nz);break;}
+          }
+          G._downTeleportDone=true;
+        }
+      }
+    }else{G._downRescueT=0;G._downTeleportDone=false;}
+    bots.filter(b=>b.alive&&b.downed).forEach(downedBot=>{
+      const rescuer=nearestFree(downedBot.x,downedBot.z);
+      if(rescuer)rescueAssign.set(rescuer,{kind:"bot",bot:downedBot,x:downedBot.x,z:downedBot.z});
+    });
+  }
   bots.forEach(b=>{
     b.av.group.visible=G.playing&&G.mode==="solo"&&b.alive;
     if(!G.playing||G.mode!=="solo"||!b.alive)return;
     if(b.downed){b.downT-=dt;animateAvatar(b.av,0,dt);b.av.group.position.set(b.x,0,b.z);
+      if(window.__nsSetDownMark)window.__nsSetDownMark(b,b.x,b.z,true); /* v34 求救標記 */
       b.av.group.rotation.z=1.25;
-      if(b.downT<=0){b.downed=false;b.alive=false;b.av.group.visible=false;bigMsg(b.name+" 冇人救，死咗…","#ff7b7b",2200);updatePlayerList();}
+      if(b.downT<=0){b.downed=false;b.alive=false;b.av.group.visible=false;
+        if(window.__nsSetDownMark)window.__nsSetDownMark(b,b.x,b.z,false);
+        if(window.__nsAnnounceDeath)window.__nsAnnounceDeath(b.name,b.x,b.z); /* v34 */
+        else bigMsg(b.name+" 冇人救，死咗…","#ff7b7b",2200);
+        updatePlayerList();}
       handled=true;return;}
     b.av.group.rotation.z=0;
+    if(window.__nsSetDownMark)window.__nsSetDownMark(b,b.x,b.z,false); /* v34 起身收求救標記 */
     const bossD=Math.min(aiGhost&&aiGhost.active?Math.hypot(aiGhost.x-b.x,aiGhost.z-b.z):999,
       nun&&nun.active?Math.hypot(nun.x-b.x,nun.z-b.z):999);
     let tx=null,tz=null,speed=3.6;
-    if(G.downed){tx=G.x;tz=G.z;speed=4.6;
-      if(Math.hypot(tx-b.x,tz-b.z)<1.7){b.reviveT=(b.reviveT||0)+dt;animateAvatar(b.av,0,dt);
-        if(b.reviveT>2.6){b.reviveT=0;revivePlayer(b.name);}handled=true;return;}}
+    const rescue=rescueAssign.get(b);
+    if(rescue){ /* v34 救玩家或者救倒地 bot，判定 2.2 米、扶 2.2 秒 */
+      const rx=rescue.kind==="player"?G.x:rescue.bot.x,rz=rescue.kind==="player"?G.z:rescue.bot.z;
+      tx=rx;tz=rz;speed=4.6;
+      if(Math.hypot(tx-b.x,tz-b.z)<2.2){b.reviveT=(b.reviveT||0)+dt;animateAvatar(b.av,0,dt);
+        b.yaw=Math.atan2(-(tx-b.x),-(tz-b.z));b.av.group.rotation.y=b.yaw;
+        if(b.reviveT>2.2){b.reviveT=0;
+          if(rescue.kind==="player")revivePlayer(b.name);
+          else if(rescue.bot.downed){rescue.bot.downed=false;rescue.bot.downT=0;
+            rescue.bot.av.group.rotation.z=0;
+            if(window.__nsSetDownMark)window.__nsSetDownMark(rescue.bot,rescue.bot.x,rescue.bot.z,false);
+            bigMsg(b.name+" 扶起咗 "+rescue.bot.name+"！","#7dff9d",1800);updatePlayerList();}}
+        handled=true;return;}
+      b.reviveT=0;
+    }
     else if(bossD<6.5){ // 避 boss：向反方向走廊位跑
       const bx=(aiGhost&&Math.hypot(aiGhost.x-b.x,aiGhost.z-b.z)<6.5)?aiGhost:nun;
-      tx=b.x+(b.x-bx.x)*2;tz=zoneOf(b.x,b.z)===1?0:(zoneOf(b.x,b.z)===2?F2:F3);speed=4.7;}
+      tx=b.x+(b.x-bx.x)*2;tz=zoneOf(b.x,b.z)===1?0:F2;speed=4.7;} /* v34 */
     else if(G.gateFinalOpen){tx=-116;tz=b.z>0?2:-2;speed=4.8;}
     else if(G.quest.final){tx=-34;tz=b.z>0?2.5:-2.5;}
     else if(!b.carryKind){
@@ -7437,7 +7735,7 @@ function tick(now){
     if(typeof scene!=="undefined"&&scene)buildWorld();
     portalCd=Math.max(0,portalCd-dt);
     if(channel){
-      if(!G.playing||G.downed||Math.hypot(G.x-channel.x,G.z-channel.z)>2.6)cancelChannel("中斷咗，唔好行開。");
+      if(!G.playing||G.downed||Math.hypot(G.x-channel.x,G.z-channel.z)>(channel.maxDist||2.6))cancelChannel("中斷咗，唔好行開。"); /* v34 */
       else{channel.t+=dt;channel.noiseT-=dt;
         if(channel.noiseT<=0){channel.noiseT=1;makeNoise(channel.noise,G.x,G.z);}
         $id("v15barFill").style.width=Math.min(100,channel.t/channel.dur*100)+"%";
@@ -7476,13 +7774,13 @@ window.__v15={zoneOf:zoneOf,STAIRS:STAIRS,downPlayer:downPlayer,revivePlayer:rev
 <script>
 /* ================= v17 效能：區域剔除 + 燈光上限 + 距離剔除 + 碰撞格 =================
    根源實測（v16）：3244 meshes / 47 燈（43 point）/ 大堂 2320 draw calls。
-   地面+2樓+3樓+禮堂+城市全部同一 scene 每幀一齊 render，point light 全部計入 shader。
+   地面+2樓+禮堂+城市全部同一 scene 每幀一齊 render，point light 全部計入 shader。
    v17：唔喺同一區域嘅物件唔 render；point light 只開最近 N 盞；遠 prop 隱藏。 */
 (function(){
 "use strict";
 let classified=false,lastCull=0,lastClassify=0;
 const pointLights=[];
-function zoneOfPos(x,z){return z>290?3:z>190?2:z>90?9:x<-36?0:1;} // 0城市 1地面 2/3樓 9禮堂
+function zoneOfPos(x,z){return z>190?2:z>90?9:x<-36?0:1;} // 0城市 1地面 2樓 9禮堂（v34 刪三樓）
 function dynamicSet(){
   const set=new Set();
   if(typeof liveAvatars!=="undefined")liveAvatars.forEach(av=>set.add(av.group));
@@ -7592,9 +7890,8 @@ collide=function(x,z,r){
   }
   const inSchool=!(x<-127.5||x>65.85||z<-23.6||z>23.6);
   const inHall=x>=-14.5&&x<=14.5&&z>=105.5&&z<=134.5;
-  const inF2=x>=-32.5&&x<=32.5&&z>=199.5&&z<=248.5;
-  const inF3=x>=-32.5&&x<=32.5&&z>=299.5&&z<=348.5;
-  return !inSchool&&!inHall&&!inF2&&!inF3;
+  const inF2=x>=-32.5&&x<=32.5&&z>=199.5&&z<=248.5; /* v34 刪三樓 */
+  return !inSchool&&!inHall&&!inF2;
 };
 /* 視線：先用包圍盒快速篩走唔相交嘅牆 */
 hasLOS=function(x1,z1,x2,z2){
@@ -7631,9 +7928,13 @@ body.ghost-role #btnEmote{display:none!important} /* v25 Boss 冇 emote 掣 */
 #emoteWheel .sector:hover{fill:rgba(74,58,84,.95);stroke:rgba(255,215,106,.65)}
 #emoteWheel .sector.locked{fill:rgba(8,8,10,.55);cursor:default}
 #emoteWheel .sector.locked:hover{fill:rgba(20,18,22,.7);stroke:rgba(255,255,255,.09)}
-.emote-lab{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#fff;width:26%}
-.emote-lab .e{font-size:clamp(26px,7vw,40px);line-height:1.05;text-shadow:0 3px 10px #000}
-.emote-lab .n{font-size:clamp(10px,2.6vw,13px);font-weight:800;text-shadow:0 2px 6px #000;white-space:nowrap}
+/* v34 label 收窄 + 只顯示中文名，8 格全滿都唔重疊（英文名喺中心顯示） */
+.emote-lab{position:absolute;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#fff;width:21%}
+.emote-lab .e{font-size:clamp(22px,6vw,34px);line-height:1.05;text-shadow:0 3px 10px #000}
+.emote-lab .n{font-size:clamp(10px,2.4vw,12px);font-weight:800;line-height:1.15;text-shadow:0 2px 6px #000;word-break:keep-all;overflow-wrap:anywhere}
+#emotePager{display:none;align-items:center;gap:14px;color:#ffe9b0;font-weight:900;font-size:14px}
+#emotePager.show{display:flex}
+#emotePager button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,215,106,.5);background:rgba(12,12,16,.9);color:#ffe9b0;font-size:22px;font-weight:900;cursor:pointer}
 #emoteCenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:29%;aspect-ratio:1/1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;color:#ffe9b0;font-weight:900;font-size:clamp(12px,3vw,16px);text-align:center;text-shadow:0 2px 8px #000}
 #emoteCenter .c{font-size:clamp(20px,5vw,30px);line-height:1.1}
 @media (max-width:560px){.icon-row{gap:6px;flex-wrap:nowrap;width:100%}.icon-btn{flex:1 1 0;min-width:0;padding:7px 2px;font-size:11.5px}.icon-btn .ic-img{width:36px;height:36px}}
@@ -7645,6 +7946,7 @@ body.ghost-role #btnEmote{display:none!important} /* v25 Boss 冇 emote 掣 */
     <div id="emoteLabs"></div>
     <div id="emoteCenter"><div class="c">😀</div><div id="emoteCenterName">揀動作</div></div>
   </div>
+  <div id="emotePager"><button id="emotePrev" aria-label="上一頁動作">‹</button><span id="emotePageInfo">1 / 1</span><button id="emoteNext" aria-label="下一頁動作">›</button></div>
   <div id="emoteHint">撳動作即播 · 未買嘅空格去商店買 · Esc 閂</div>
 </div>
 <script>
@@ -7893,18 +8195,33 @@ function sectorPath(i){
   return "M"+x0.toFixed(1)+" "+y0.toFixed(1)+" A"+R+" "+R+" 0 0 1 "+x1.toFixed(1)+" "+y1.toFixed(1)+
     " L"+x2.toFixed(1)+" "+y2.toFixed(1)+" A"+r+" "+r+" 0 0 0 "+x3.toFixed(1)+" "+y3.toFixed(1)+" Z";
 }
+let wheelPage=0; /* v34：emote 多過 8 個分頁，唔好全部塞入 8 格重疊 */
 function buildWheel(){
   const owned=ownedEmotes();
+  const ownedDefs=EMOTES.filter(d=>owned.includes(d.id));
+  const lockedDefs=EMOTES.filter(d=>!owned.includes(d.id));
+  const pages=ownedDefs.length>8?Math.ceil(ownedDefs.length/8):1;
+  wheelPage=Math.max(0,Math.min(pages-1,wheelPage));
+  /* 擁有 ≤8：擁有嘅 + 未買空格補到 8；擁有 >8：每頁 8 個擁有嘅，尾頁用未買/空格補 */
+  let slots=ownedDefs.length>8?ownedDefs.slice(wheelPage*8,wheelPage*8+8):ownedDefs.slice();
+  for(const d of lockedDefs){if(slots.length>=8)break;slots.push(d);}
+  while(slots.length<8)slots.push(null);
+  const pager=document.getElementById("emotePager");
+  if(pager){pager.classList.toggle("show",pages>1);
+    document.getElementById("emotePageInfo").textContent=(wheelPage+1)+" / "+pages;}
   svg.innerHTML="";labs.innerHTML="";
   centerName.textContent="揀動作";
-  EMOTES.forEach((def,i)=>{
-    const has=owned.includes(def.id);
+  slots.forEach((def,i)=>{
+    const has=!!def&&owned.includes(def.id);
     const path=document.createElementNS("http://www.w3.org/2000/svg","path");
     path.setAttribute("d",sectorPath(i));
     path.setAttribute("class","sector"+(has?"":" locked"));
-    path.addEventListener("mouseenter",()=>{centerName.textContent=has?(def.zh+" "+def.en):"未買 · "+def.price+" 金幣";});
+    const showCenter=()=>{centerName.textContent=!def?"空格":has?(def.zh+" "+def.en):"未買 · "+def.price+" 金幣";};
+    path.addEventListener("mouseenter",showCenter);
+    path.addEventListener("pointerdown",showCenter); /* v34 手指撳嗰陣中心顯示全名 */
     path.addEventListener("click",e=>{
       e.stopPropagation();
+      if(!def)return;
       if(!has){toast("空格嚟㗎——「"+def.zh+" "+def.en+"」去商店用 "+def.price+" 金幣買，買咗就會出現喺呢格。");
         try{tone(200,.2,"square",.12);}catch(err){}return;}
       closeWheel();
@@ -7915,18 +8232,20 @@ function buildWheel(){
       const c=-90+i*45,[lx,ly]=polar(50,50,31.5,c);
       const lab=document.createElement("div");
       lab.className="emote-lab";lab.style.left=lx+"%";lab.style.top=ly+"%";
-      lab.innerHTML='<div class="e">'+def.icon+'</div><div class="n">'+def.zh+" "+def.en+"</div>";
+      lab.innerHTML='<div class="e">'+def.icon+'</div><div class="n">'+def.zh+"</div>"; /* v34 wheel 只顯示中文，唔重疊 */
       labs.appendChild(lab);
     }
   });
 }
+document.getElementById("emotePrev").addEventListener("click",e=>{e.stopPropagation();wheelPage--;buildWheel();});
+document.getElementById("emoteNext").addEventListener("click",e=>{e.stopPropagation();wheelPage++;buildWheel();});
 function openWheel(){
   if(typeof authGateOpen!=="undefined"&&authGateOpen)return;
   if(typeof G!=="undefined"&&G.playing&&G.role!=="student"){
     toast("Boss 唔可以做動作，專心捉人啦。");return;}
   if(typeof G!=="undefined"&&G.playing&&(!G.alive||G.downed||G.dead)){
     toast("而家做唔到動作。");return;}
-  buildWheel();
+  wheelPage=0;buildWheel(); /* v34 每次開 wheel 由第一頁開始 */
   scr.classList.remove("hidden");
   window.__nsWheelOpen=true;
   try{audio();tone(740,.07,"sine",.07);}catch(e){}
@@ -8377,7 +8696,6 @@ var actions={
   "tp-gate":function(){teleport(-52.5,0,"校門口");},
   "tp-f1":function(){teleport(-2,0,"地下走廊");},
   "tp-f2":function(){teleport(0,224,"二樓");},
-  "tp-f3":function(){teleport(0,324,"三樓");},
   "tp-city":function(){teleport(-80,0,"校門外城市");},
   "boss-summon":summonBoss,
   "boss-dismiss":dismissBoss,
